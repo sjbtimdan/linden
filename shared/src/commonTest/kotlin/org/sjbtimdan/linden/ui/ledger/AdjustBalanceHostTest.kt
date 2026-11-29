@@ -34,6 +34,7 @@ import org.sjbtimdan.linden.model.Entry
 import org.sjbtimdan.linden.time.FakeClock
 import org.sjbtimdan.linden.ui.onTestMain
 import org.sjbtimdan.linden.ui.testAllEntries
+import org.sjbtimdan.linden.ui.testFlowPolicy
 import org.sjbtimdan.linden.ui.testRatesProvider
 import org.sjbtimdan.linden.ui.withLedgerViewModel
 
@@ -97,6 +98,7 @@ class AdjustBalanceHostTest : StringSpec({
                     testRatesProvider(settingsDao, fxRateDao),
                     testAllEntries(entryDao),
                     clock = FakeClock(),
+                    flowPolicy = testFlowPolicy(),
                 )
                 viewModel.setPeriod(LedgerPeriod.All)
                 accountDao.create("Main", Currency.CHF, initialBalance = 10_000)

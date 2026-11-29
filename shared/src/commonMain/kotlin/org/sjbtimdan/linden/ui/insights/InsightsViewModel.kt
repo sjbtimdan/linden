@@ -27,7 +27,7 @@ import org.sjbtimdan.linden.model.Entry
 import org.sjbtimdan.linden.model.FxRate
 import org.sjbtimdan.linden.time.AppClock
 import org.sjbtimdan.linden.ui.AppViewModel
-import org.sjbtimdan.linden.util.computationDispatcher
+import org.sjbtimdan.linden.util.FlowPolicy
 
 /** Number of months in the trend window and of bars in the chart. */
 internal const val WINDOW_MONTHS = 12
@@ -51,7 +51,8 @@ class InsightsViewModel(
     private val clock: AppClock,
     private val zone: TimeZone = TimeZone.currentSystemDefault(),
     logger: AppLogger = NoOpAppLogger,
-) : AppViewModel(logger) {
+    flowPolicy: FlowPolicy = FlowPolicy.Production,
+) : AppViewModel(logger, flowPolicy) {
     /** The currency totals are displayed in, from the settings. */
     val defaultCurrency: StateFlow<Currency> = ratesProvider.defaultCurrency
 

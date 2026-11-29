@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.datetime.LocalDate
 import org.sjbtimdan.linden.model.EntryType
 import org.sjbtimdan.linden.ui.onTestMain
@@ -14,7 +15,7 @@ class LedgerFilterStateTest : StringSpec({
     "starts on the current month with no filters" {
         onTestMain {
             val scope = testScope()
-            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15))
+            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15), started = SharingStarted.Eagerly)
 
             state.periodSelection.value shouldBe PeriodSelection(LedgerPeriod.Month, LocalDate(2026, 1, 15))
             state.viewMode.value shouldBe LedgerViewMode.Entries
@@ -30,7 +31,12 @@ class LedgerFilterStateTest : StringSpec({
     "the debounced search query follows the raw query when the debounce is disabled" {
         onTestMain {
             val scope = testScope()
-            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15), searchDebounceMillis = 0)
+            val state = LedgerFilterState(
+                scope,
+                LocalDate(2026, 1, 15),
+                searchDebounceMillis = 0,
+                started = SharingStarted.Eagerly,
+            )
 
             state.debouncedSearchQuery.value shouldBe ""
 
@@ -45,7 +51,7 @@ class LedgerFilterStateTest : StringSpec({
     "periodWindow follows the selected period" {
         onTestMain {
             val scope = testScope()
-            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15))
+            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15), started = SharingStarted.Eagerly)
 
             state.periodWindow.value shouldBe PeriodWindow(LocalDate(2026, 1, 1), LocalDate(2026, 1, 31))
 
@@ -59,7 +65,7 @@ class LedgerFilterStateTest : StringSpec({
     "leaving the entries view clears category and account filters" {
         onTestMain {
             val scope = testScope()
-            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15))
+            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15), started = SharingStarted.Eagerly)
             state.setCategoryFilter(5)
             state.setAccountFilter(7)
 
@@ -75,7 +81,7 @@ class LedgerFilterStateTest : StringSpec({
     "drilling into a category or account switches to the entries view" {
         onTestMain {
             val scope = testScope()
-            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15))
+            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15), started = SharingStarted.Eagerly)
 
             state.setViewMode(LedgerViewMode.Categories)
             state.openCategory(42)
@@ -95,7 +101,7 @@ class LedgerFilterStateTest : StringSpec({
     "back from a category drill-down restores the categories view and clears the filter" {
         onTestMain {
             val scope = testScope()
-            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15))
+            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15), started = SharingStarted.Eagerly)
 
             state.setViewMode(LedgerViewMode.Categories)
             state.openCategory(42)
@@ -110,7 +116,7 @@ class LedgerFilterStateTest : StringSpec({
     "back from an account drill-down restores the accounts view and clears the filter" {
         onTestMain {
             val scope = testScope()
-            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15))
+            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15), started = SharingStarted.Eagerly)
 
             state.setViewMode(LedgerViewMode.Accounts)
             state.openAccount(9)
@@ -125,7 +131,7 @@ class LedgerFilterStateTest : StringSpec({
     "back from a filter set in the entries view keeps the entries view" {
         onTestMain {
             val scope = testScope()
-            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15))
+            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15), started = SharingStarted.Eagerly)
 
             state.setCategoryFilter(5)
             state.exitDrillDown()
@@ -139,7 +145,7 @@ class LedgerFilterStateTest : StringSpec({
     "clearing a filter chip leaves the entries view and forgets the drill origin" {
         onTestMain {
             val scope = testScope()
-            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15))
+            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15), started = SharingStarted.Eagerly)
 
             state.setViewMode(LedgerViewMode.Categories)
             state.openCategory(42)
@@ -159,7 +165,7 @@ class LedgerFilterStateTest : StringSpec({
     "period navigation moves the anchor" {
         onTestMain {
             val scope = testScope()
-            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15))
+            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15), started = SharingStarted.Eagerly)
 
             state.goToNextPeriod()
 
@@ -176,7 +182,7 @@ class LedgerFilterStateTest : StringSpec({
     "today jump re-anchors the current period without changing its granularity" {
         onTestMain {
             val scope = testScope()
-            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15))
+            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15), started = SharingStarted.Eagerly)
             state.setPeriod(LedgerPeriod.Week)
             state.goToPreviousPeriod()
 
@@ -190,7 +196,7 @@ class LedgerFilterStateTest : StringSpec({
     "the categories view treats a Transfer filter as All" {
         onTestMain {
             val scope = testScope()
-            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15))
+            val state = LedgerFilterState(scope, LocalDate(2026, 1, 15), started = SharingStarted.Eagerly)
 
             state.setTypeFilter(EntryType.Expense)
 

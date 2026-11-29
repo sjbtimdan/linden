@@ -6,6 +6,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
@@ -43,6 +44,7 @@ import org.sjbtimdan.linden.predictions.predictDescriptions
 import org.sjbtimdan.linden.predictions.predictQuickEntries
 import org.sjbtimdan.linden.predictions.predictUpcomingRecurring
 import org.sjbtimdan.linden.time.AppClock
+import org.sjbtimdan.linden.util.ScreenStateSharing
 import org.sjbtimdan.linden.util.stateFlow
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -71,6 +73,7 @@ class EntrySuggestionsProvider(
     private val scope: CoroutineScope,
     descriptionDebounceMillis: Long = DESCRIPTION_DEBOUNCE_MILLIS,
     private val clock: AppClock,
+    private val started: SharingStarted = ScreenStateSharing,
 ) {
     /** Entries of the draft's type from the last [PREDICTION_HORIZON_MONTHS] months. */
     private val predictionEntries: StateFlow<List<Entry>> = typeEntries { type ->
@@ -107,12 +110,12 @@ class EntrySuggestionsProvider(
     ) { type, categories ->
         if (type == null) emptyList() else defaultCategoryIdsFor(type, categories)
     }
-        .stateFlow(scope, emptyList())
+        .stateFlow(scope, emptyList(), started)
 
     /** Default account ids, in seeder order — the cold-start fallback. */
     private val defaultAccountIds: StateFlow<List<Long>> = accountDao.getAll()
         .map { accounts -> defaultAccountIdsFor(accounts) }
-        .stateFlow(scope, emptyList())
+        .stateFlow(scope, emptyList(), started)
 
     /** The draft's description, trailing the field by the debounce while it is enabled. */
     private val debouncedDescription: Flow<String> = draft
@@ -125,7 +128,7 @@ class EntrySuggestionsProvider(
                 descriptions.debounce(descriptionDebounceMillis.milliseconds)
             }
         }
-        .stateFlow(scope, draft.value?.description.orEmpty())
+        .stateFlow(scope, draft.value?.description.orEmpty(), started)
 
     /**
      * The draft with its description trailing the field by
@@ -137,7 +140,7 @@ class EntrySuggestionsProvider(
         draft,
         debouncedDescription,
     ) { state, description -> state?.copy(description = description) }
-        .stateFlow(scope, null)
+        .stateFlow(scope, null, started)
 
     /** Most likely account ids for the current draft, falling back to the seeded defaults on a cold start. */
     val accountSuggestions: StateFlow<List<Long>> = suggestion(
@@ -234,7 +237,7 @@ class EntrySuggestionsProvider(
             val upcomingFamilies = upcoming.map { descriptionFamily(it.entry.description) }.toSet()
             quick.filter { descriptionFamily(it.entry.description) !in upcomingFamilies }
         }
-    }.stateFlow(scope, emptyList())
+    }.stateFlow(scope, emptyList(), started)
 
     /** Entries of the draft's type, loaded via [load] whenever the type changes. */
     private fun typeEntries(load: (EntryType) -> Flow<List<Entry>>): StateFlow<List<Entry>> = draft
@@ -247,7 +250,7 @@ class EntrySuggestionsProvider(
                 load(type)
             }
         }
-        .stateFlow(scope, emptyList())
+        .stateFlow(scope, emptyList(), started)
 
     /**
      * Suggestion list for the current draft, recomputed when it, [entries] or the
@@ -272,7 +275,7 @@ class EntrySuggestionsProvider(
         }
     }
         .flowOn(Dispatchers.Default)
-        .stateFlow(scope, emptyList())
+        .stateFlow(scope, emptyList(), started)
 
     private fun horizonCutoffMillis(): Long = clock.now()
         .minus(PREDICTION_HORIZON_MONTHS, DateTimeUnit.MONTH, TimeZone.currentSystemDefault())

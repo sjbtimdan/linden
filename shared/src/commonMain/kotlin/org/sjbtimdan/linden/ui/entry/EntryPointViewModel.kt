@@ -25,6 +25,7 @@ import org.sjbtimdan.linden.predictions.QuickEntry
 import org.sjbtimdan.linden.predictions.UpcomingRecurring
 import org.sjbtimdan.linden.predictions.autoCategoryForAccount
 import org.sjbtimdan.linden.time.AppClock
+import org.sjbtimdan.linden.util.FlowPolicy
 
 class EntryPointViewModel(
     entryDao: EntryDao,
@@ -38,6 +39,7 @@ class EntryPointViewModel(
     private val zone: TimeZone = TimeZone.currentSystemDefault(),
     private val onCaptureConsumed: suspend (Long, Entry) -> Unit = { _, _ -> },
     logger: AppLogger = NoOpAppLogger,
+    flowPolicy: FlowPolicy = FlowPolicy.Production,
 ) : EntryEditorViewModel(
     entryDao,
     accountDao,
@@ -46,6 +48,7 @@ class EntryPointViewModel(
     ratesProvider,
     initialHideTotal = initialHideEntryTotal,
     logger = logger,
+    flowPolicy = flowPolicy,
 ) {
     private val suggestions = EntrySuggestionsProvider(
         entryDao,
@@ -54,6 +57,7 @@ class EntryPointViewModel(
         draft,
         viewModelScope,
         clock = clock,
+        started = flowPolicy.started,
     )
 
     /** Totals, pace forecasts and the rates warning. */
@@ -67,6 +71,7 @@ class EntryPointViewModel(
         clock = clock,
         zone = zone,
         scope = viewModelScope,
+        policy = flowPolicy,
     )
 
     /** The "already added" receipt and its undo/edit actions. */

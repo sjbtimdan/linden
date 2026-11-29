@@ -3,6 +3,7 @@ package org.sjbtimdan.linden.ui.ledger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
 import org.sjbtimdan.linden.model.EntryType
+import org.sjbtimdan.linden.util.ScreenStateSharing
 import org.sjbtimdan.linden.util.stateFlow
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -27,6 +29,7 @@ internal class LedgerFilterState(
     scope: CoroutineScope,
     initialAnchor: LocalDate,
     searchDebounceMillis: Long = SEARCH_DEBOUNCE_MILLIS,
+    private val started: SharingStarted = ScreenStateSharing,
 ) {
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
@@ -44,7 +47,7 @@ internal class LedgerFilterState(
                 query.debounce(searchDebounceMillis.milliseconds)
             }
         }
-        .stateFlow(scope, "")
+        .stateFlow(scope, "", started)
 
     private val _typeFilter = MutableStateFlow<EntryType?>(null)
     val typeFilter: StateFlow<EntryType?> = _typeFilter.asStateFlow()
@@ -66,7 +69,7 @@ internal class LedgerFilterState(
             val end = selection.period.windowEnd(selection.anchor) ?: return@map null
             PeriodWindow(start, end)
         }
-        .stateFlow(scope, null)
+        .stateFlow(scope, null, started)
 
     private val _viewMode = MutableStateFlow(LedgerViewMode.Entries)
     val viewMode: StateFlow<LedgerViewMode> = _viewMode.asStateFlow()
@@ -84,7 +87,7 @@ internal class LedgerFilterState(
     /** The type filter as the categories view applies it: Transfer counts as All. */
     val typeFilterForCategories: StateFlow<EntryType?> = _typeFilter
         .map { type -> type?.takeUnless { it == EntryType.Transfer } }
-        .stateFlow(scope, null)
+        .stateFlow(scope, null, started)
 
     fun setSearchQuery(query: String) {
         _searchQuery.value = query

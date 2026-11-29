@@ -4,9 +4,7 @@ import app.cash.sqldelight.Query
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.cash.sqldelight.coroutines.asFlow
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -16,35 +14,14 @@ import kotlinx.coroutines.flow.stateIn
 /** How long a shared flow keeps running after its last collector leaves. */
 private const val STOP_TIMEOUT_MILLIS = 5_000L
 
-private val ScreenStateSharing = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS)
-
 /**
- * Test-only override for [DefaultStateFlowStarted]; production leaves it null.
- * The unit-test harness sets [SharingStarted.Eagerly] so tests can keep reading
- * `StateFlow.value` without collecting; sharing itself is covered directly by
- * `FlowExtensionsTest`.
+ * Production sharing for UI state: start on the first collector, stop 5 s after the
+ * last one leaves. The grace period lets a rotation or a quick screen switch hand
+ * the flow over to the next collector without restarting it. Tests that read
+ * `StateFlow.value` without collecting pass [SharingStarted.Eagerly] instead, via
+ * [FlowPolicy].
  */
-internal var stateFlowStartedOverrideForTest: SharingStarted? = null
-
-/** Test-only override for [computationDispatcher]; production leaves it null. */
-internal var computationDispatcherOverrideForTest: CoroutineDispatcher? = null
-
-/**
- * Dispatcher for CPU-bound flow work (entry aggregation, sorting, formatting
- * totals). Production runs it on [Dispatchers.Default] so a large ledger never
- * stalls the main thread; tests override it with their unconfined dispatcher so
- * `StateFlow.value` reads stay synchronous (see [onTestMain]).
- */
-internal val computationDispatcher: CoroutineDispatcher
-    get() = computationDispatcherOverrideForTest ?: Dispatchers.Default
-
-/**
- * Default sharing for UI state: start on the first collector, stop 5 s after
- * the last one leaves. The grace period lets a rotation or a quick screen
- * switch hand the flow over to the next collector without restarting it.
- */
-internal val DefaultStateFlowStarted: SharingStarted
-    get() = stateFlowStartedOverrideForTest ?: ScreenStateSharing
+val ScreenStateSharing: SharingStarted = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS)
 
 /**
  * Shares this flow as a [StateFlow] owned by [scope], seeded with [initial].
@@ -56,7 +33,7 @@ internal val DefaultStateFlowStarted: SharingStarted
 fun <T> Flow<T>.stateFlow(
     scope: CoroutineScope,
     initial: T,
-    started: SharingStarted = DefaultStateFlowStarted,
+    started: SharingStarted = ScreenStateSharing,
 ): StateFlow<T> = stateIn(scope = scope, started = started, initialValue = initial)
 
 /** Emits this query's rows whenever the result set changes, awaiting the async driver's result. */

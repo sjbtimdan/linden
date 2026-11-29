@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -52,28 +53,37 @@ import org.sjbtimdan.linden.ui.ledger.LedgerPeriod
 import org.sjbtimdan.linden.ui.ledger.LedgerViewModel
 import org.sjbtimdan.linden.ui.rates.RatesViewModel
 import org.sjbtimdan.linden.ui.settings.SettingsViewModel
-import org.sjbtimdan.linden.util.computationDispatcherOverrideForTest
-import org.sjbtimdan.linden.util.stateFlowStartedOverrideForTest
+import org.sjbtimdan.linden.util.FlowPolicy
+
+/** Dispatcher created by [onTestMain] for the running test; null outside one. */
+private var testDispatcher: CoroutineDispatcher? = null
 
 @OptIn(ExperimentalCoroutinesApi::class)
 fun onTestMain(block: suspend () -> Unit) {
     val dispatcher = UnconfinedTestDispatcher()
+    testDispatcher = dispatcher
     Dispatchers.setMain(dispatcher)
-    // Tests assert on StateFlow.value without collecting, so they run the
-    // production WhileSubscribed sharing eagerly. FlowExtensionsTest covers the
-    // real sharing behavior directly. Aggregation also stays on this unconfined
-    // dispatcher so its results are available synchronously (production moves it
-    // to Dispatchers.Default).
-    computationDispatcherOverrideForTest = dispatcher
-    stateFlowStartedOverrideForTest = SharingStarted.Eagerly
     try {
         runBlocking { block() }
     } finally {
-        computationDispatcherOverrideForTest = null
-        stateFlowStartedOverrideForTest = null
+        testDispatcher = null
         Dispatchers.resetMain()
     }
 }
+
+/**
+ * The policy tests construct ViewModels with: eager sharing so `StateFlow.value`
+ * reads a computed value without a collector, and the test's Main dispatcher so
+ * aggregation resolves synchronously. Production uses [FlowPolicy.Production];
+ * `FlowExtensionsTest` covers the real sharing behaviour directly.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+fun testFlowPolicy(): FlowPolicy = FlowPolicy(
+    started = SharingStarted.Eagerly,
+    computationDispatcher = checkNotNull(testDispatcher) {
+        "testFlowPolicy() must be called inside onTestMain { }"
+    },
+)
 
 /**
  * Builds a [RatesFlowProvider] over an in-memory database for ViewModels that
@@ -84,6 +94,7 @@ internal fun testRatesProvider(settingsDao: SettingsDao, fxRateDao: FxRateDao): 
     settingsDao,
     FxRatesRepository(fxRateDao, FakeFxRatesSource(), clock = FakeClock()),
     CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+    testFlowPolicy().started,
 )
 
 /**
@@ -112,6 +123,7 @@ fun withApp(
                 initialLanguage = AppLanguage.SYSTEM,
                 firstRun = false,
                 fxRatesSource = fxRatesSource,
+                flowPolicy = testFlowPolicy(),
             )
             block(dependencies)
         }
@@ -126,7 +138,12 @@ fun withViewModel(block: suspend ComposeUiTest.(CategoryDao, EntryDao, AccountDa
             val categoryDao = CategoryDao(database.categoryQueries)
             val entryDao = EntryDao(database.entryQueries)
             val accountDao = AccountDao(database.accountQueries)
-            val viewModel = CategoryListViewModel(categoryDao, CategoryBudgetService(database), entryDao)
+            val viewModel = CategoryListViewModel(
+                categoryDao,
+                CategoryBudgetService(database),
+                entryDao,
+                flowPolicy = testFlowPolicy(),
+            )
             block(categoryDao, entryDao, accountDao, viewModel)
         }
     }
@@ -163,6 +180,7 @@ fun withAccountViewModel(
                 settingsDao,
                 testAllEntries(entryDao),
                 initialHideEntryTotal = hideEntryTotal,
+                flowPolicy = testFlowPolicy(),
             )
             block(accountDao, entryDao, categoryDao, viewModel)
         }
@@ -187,7 +205,13 @@ fun withBudgetViewModel(
             val categoryDao = CategoryDao(database.categoryQueries)
             val settingsDao = SettingsDao(database.settingsQueries)
             if (hideEntryTotal) settingsDao.setHideEntryTotal(true)
-            val viewModel = BudgetViewModel(budgetDao, categoryDao, settingsDao, initialHideEntryTotal = hideEntryTotal)
+            val viewModel = BudgetViewModel(
+                budgetDao,
+                categoryDao,
+                settingsDao,
+                initialHideEntryTotal = hideEntryTotal,
+                flowPolicy = testFlowPolicy(),
+            )
             block(budgetDao, categoryDao, viewModel)
         }
     }
@@ -223,6 +247,7 @@ fun withSettingsViewModel(
                 initialTheme = initialTheme,
                 initialCurrency = initialCurrency,
                 initialLanguage = initialLanguage,
+                flowPolicy = testFlowPolicy(),
             )
             block(viewModel)
         }
@@ -246,6 +271,7 @@ fun withRatesViewModel(
                     clock = FakeClock(),
                 ),
                 clock = FakeClock(),
+                flowPolicy = testFlowPolicy(),
             )
             block(settingsDao, viewModel)
         }
@@ -285,6 +311,7 @@ fun withEntryPoint(
                 clock = clock,
                 zone = TimeZone.UTC,
                 onCaptureConsumed = onCaptureConsumed,
+                flowPolicy = testFlowPolicy(),
             )
             block(entryDao, accountDao, categoryDao, viewModel)
         }
@@ -324,7 +351,13 @@ fun withCapturedPaymentsViewModel(
             val repository = CaptureRepository(SettingsDao(database.settingsQueries))
             val accountDao = AccountDao(database.accountQueries)
             val categoryDao = CategoryDao(database.categoryQueries)
-            val viewModel = CapturedPaymentsViewModel(repository, accountDao, categoryDao, clock)
+            val viewModel = CapturedPaymentsViewModel(
+                repository,
+                accountDao,
+                categoryDao,
+                clock,
+                flowPolicy = testFlowPolicy(),
+            )
             block(repository, accountDao, categoryDao, viewModel)
         }
     }
@@ -340,7 +373,12 @@ fun withCaptureSettingsViewModel(
             val repository = CaptureRepository(SettingsDao(database.settingsQueries))
             val accountDao = AccountDao(database.accountQueries)
             val categoryDao = CategoryDao(database.categoryQueries)
-            val viewModel = CaptureSettingsViewModel(repository, accountDao, categoryDao)
+            val viewModel = CaptureSettingsViewModel(
+                repository,
+                accountDao,
+                categoryDao,
+                flowPolicy = testFlowPolicy(),
+            )
             block(repository, accountDao, categoryDao, viewModel)
         }
     }
@@ -384,6 +422,7 @@ fun withLedgerViewModel(
                 clock = clock,
                 zone = TimeZone.UTC,
                 searchDebounceMillis = 0,
+                flowPolicy = testFlowPolicy(),
             )
             // Tests create entries with the default epoch timestamp, so they assume
             // the "All" period rather than the production default of "Month".
@@ -447,6 +486,7 @@ fun withInsightsViewModel(
                 initialHideEntryTotal = hideEntryTotal,
                 clock = clock,
                 zone = TimeZone.UTC,
+                flowPolicy = testFlowPolicy(),
             )
             block(accountDao, categoryDao, entryDao, viewModel)
         }

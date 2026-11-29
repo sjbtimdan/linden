@@ -17,7 +17,7 @@ import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.Entry
 import org.sjbtimdan.linden.model.uniqueName
 import org.sjbtimdan.linden.ui.SearchableListViewModel
-import org.sjbtimdan.linden.util.computationDispatcher
+import org.sjbtimdan.linden.util.FlowPolicy
 
 class AccountListViewModel(
     private val accountDao: AccountDao,
@@ -26,7 +26,8 @@ class AccountListViewModel(
     allEntries: StateFlow<List<Entry>>,
     initialHideEntryTotal: Boolean = false,
     logger: AppLogger = NoOpAppLogger,
-) : SearchableListViewModel(logger) {
+    flowPolicy: FlowPolicy = FlowPolicy.Production,
+) : SearchableListViewModel(logger, flowPolicy) {
     val defaultCurrency: StateFlow<Currency> = settingsDao.defaultCurrencyFlow().stateFlow(Currency.CHF)
 
     /** Whether amounts are masked by the "Hide totals" setting. */

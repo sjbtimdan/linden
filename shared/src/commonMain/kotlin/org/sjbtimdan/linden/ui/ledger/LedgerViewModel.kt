@@ -26,6 +26,7 @@ import org.sjbtimdan.linden.time.AppClock
 import org.sjbtimdan.linden.ui.entry.EntryDraft
 import org.sjbtimdan.linden.ui.entry.EntryEditorViewModel
 import org.sjbtimdan.linden.ui.insights.PaceForecast
+import org.sjbtimdan.linden.util.FlowPolicy
 import kotlin.time.Instant
 
 class LedgerViewModel(
@@ -40,6 +41,7 @@ class LedgerViewModel(
     searchDebounceMillis: Long = SEARCH_DEBOUNCE_MILLIS,
     val zone: TimeZone = TimeZone.currentSystemDefault(),
     logger: AppLogger = NoOpAppLogger,
+    flowPolicy: FlowPolicy = FlowPolicy.Production,
 ) : EntryEditorViewModel(
     entryDao,
     accountDao,
@@ -47,6 +49,7 @@ class LedgerViewModel(
     settingsDao,
     ratesProvider,
     logger = logger,
+    flowPolicy = flowPolicy,
 ) {
     /** Today in [zone], re-read on every call. */
     fun today(): LocalDate = clock.todayIn(zone)
@@ -54,7 +57,7 @@ class LedgerViewModel(
     /** Stored FX rates, exposed for the entries list's per-day totals. */
     val fxRates: StateFlow<List<FxRate>> get() = rates
 
-    private val filters = LedgerFilterState(viewModelScope, today(), searchDebounceMillis)
+    private val filters = LedgerFilterState(viewModelScope, today(), searchDebounceMillis, flowPolicy.started)
 
     /** Derived rows, totals and balances; see [LedgerAggregates]. */
     private val aggregates = LedgerAggregates(
@@ -69,6 +72,7 @@ class LedgerViewModel(
         clock = clock,
         zone = zone,
         scope = viewModelScope,
+        policy = flowPolicy,
     )
 
     val searchQuery: StateFlow<String> get() = filters.searchQuery

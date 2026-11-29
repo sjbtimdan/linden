@@ -11,6 +11,7 @@ import org.sjbtimdan.linden.data.AccountDao
 import org.sjbtimdan.linden.data.CategoryDao
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
+import org.sjbtimdan.linden.util.FlowPolicy
 import org.sjbtimdan.linden.util.stateFlow
 
 /**
@@ -22,14 +23,31 @@ class CaptureSettingsViewModel(
     private val repository: CaptureRepository,
     accountDao: AccountDao,
     categoryDao: CategoryDao,
+    private val flowPolicy: FlowPolicy = FlowPolicy.Production,
 ) : ViewModel() {
-    val rules: StateFlow<List<CaptureRule>> = repository.rulesFlow().stateFlow(viewModelScope, emptyList())
+    val rules: StateFlow<List<CaptureRule>> = repository.rulesFlow().stateFlow(
+        viewModelScope,
+        emptyList(),
+        flowPolicy.started,
+    )
 
-    val templates: StateFlow<List<CaptureTemplate>> = repository.templatesFlow().stateFlow(viewModelScope, emptyList())
+    val templates: StateFlow<List<CaptureTemplate>> = repository.templatesFlow().stateFlow(
+        viewModelScope,
+        emptyList(),
+        flowPolicy.started,
+    )
 
-    val accounts: StateFlow<List<Account>> = accountDao.getAll().stateFlow(viewModelScope, emptyList())
+    val accounts: StateFlow<List<Account>> = accountDao.getAll().stateFlow(
+        viewModelScope,
+        emptyList(),
+        flowPolicy.started,
+    )
 
-    val categories: StateFlow<List<Category>> = categoryDao.getAll().stateFlow(viewModelScope, emptyList())
+    val categories: StateFlow<List<Category>> = categoryDao.getAll().stateFlow(
+        viewModelScope,
+        emptyList(),
+        flowPolicy.started,
+    )
 
     fun setRule(packageName: String, accountId: Long) {
         viewModelScope.launch { repository.setRule(CaptureRule(packageName, accountId)) }

@@ -43,6 +43,7 @@ import org.sjbtimdan.linden.ui.insights.InsightsViewModel
 import org.sjbtimdan.linden.ui.ledger.LedgerViewModel
 import org.sjbtimdan.linden.ui.rates.RatesViewModel
 import org.sjbtimdan.linden.ui.settings.SettingsViewModel
+import org.sjbtimdan.linden.util.FlowPolicy
 import org.sjbtimdan.linden.util.stateFlow
 
 /**
@@ -62,6 +63,7 @@ class AppDependencies(
     val firstRun: Boolean,
     fxRatesSource: FxRatesSource?,
     private val logger: AppLogger = NoOpAppLogger,
+    private val flowPolicy: FlowPolicy = FlowPolicy.Production,
 ) {
     val settingsDao = SettingsDao(database.settingsQueries)
     val accountDao = AccountDao(database.accountQueries)
@@ -96,7 +98,7 @@ class AppDependencies(
      * that converts amounts, so they observe one subscription instead of each
      * screen querying the settings and rates tables independently.
      */
-    val ratesProvider = RatesFlowProvider(settingsDao, fxRatesRepository, appScope)
+    val ratesProvider = RatesFlowProvider(settingsDao, fxRatesRepository, appScope, flowPolicy.started)
 
     /**
      * Every entry as one shared state flow. The screens that need rows across all
@@ -104,7 +106,8 @@ class AppDependencies(
      * "All" period) observe this instead of each querying and re-mapping the
      * whole table independently on every change.
      */
-    val allEntries: StateFlow<List<Entry>> = entryDao.getAll().stateFlow(appScope, emptyList())
+    val allEntries: StateFlow<List<Entry>> =
+        entryDao.getAll().stateFlow(appScope, emptyList(), flowPolicy.started)
 
     val backupManager = LindenBackupManager(database)
     val csvExportManager = CsvExportManager(entryDao)
@@ -122,8 +125,15 @@ class AppDependencies(
         initialHideEntryTotal,
         initialLanguage,
         logger = logger,
+        flowPolicy = flowPolicy,
     )
-    val ratesViewModel = RatesViewModel(settingsDao, fxRatesRepository, clock = SystemClock, logger = logger)
+    val ratesViewModel = RatesViewModel(
+        settingsDao,
+        fxRatesRepository,
+        clock = SystemClock,
+        logger = logger,
+        flowPolicy = flowPolicy,
+    )
     val entryViewModel = EntryPointViewModel(
         entryDao,
         accountDao,
@@ -135,12 +145,14 @@ class AppDependencies(
         clock = SystemClock,
         onCaptureConsumed = { captureId, entry -> captureRepository.completeCapture(captureId, entry) },
         logger = logger,
+        flowPolicy = flowPolicy,
     )
     val capturedPaymentsViewModel = CapturedPaymentsViewModel(
         captureRepository,
         accountDao,
         categoryDao,
         clock = SystemClock,
+        flowPolicy = flowPolicy,
     )
 
     // Screen-scoped ViewModels are created on first use: each owns several
@@ -159,6 +171,7 @@ class AppDependencies(
             allEntries,
             clock = SystemClock,
             logger = logger,
+            flowPolicy = flowPolicy,
         )
     }
     val ledgerViewModel: LedgerViewModel by ledgerViewModelLazy
@@ -168,7 +181,7 @@ class AppDependencies(
         if (ledgerViewModelLazy.isInitialized()) ledgerViewModelLazy.value else null
 
     val categoryListViewModel: CategoryListViewModel by lazy {
-        CategoryListViewModel(categoryDao, CategoryBudgetService(database), entryDao, logger)
+        CategoryListViewModel(categoryDao, CategoryBudgetService(database), entryDao, logger, flowPolicy)
     }
     val accountListViewModel: AccountListViewModel by lazy {
         AccountListViewModel(
@@ -178,6 +191,7 @@ class AppDependencies(
             allEntries,
             initialHideEntryTotal = initialHideEntryTotal,
             logger = logger,
+            flowPolicy = flowPolicy,
         )
     }
     val budgetViewModel: BudgetViewModel by lazy {
@@ -187,6 +201,7 @@ class AppDependencies(
             settingsDao,
             initialHideEntryTotal = initialHideEntryTotal,
             logger = logger,
+            flowPolicy = flowPolicy,
         )
     }
     val insightsViewModel: InsightsViewModel by lazy {
@@ -199,10 +214,11 @@ class AppDependencies(
             initialHideEntryTotal = initialHideEntryTotal,
             clock = SystemClock,
             logger = logger,
+            flowPolicy = flowPolicy,
         )
     }
     val captureSettingsViewModel: CaptureSettingsViewModel by lazy {
-        CaptureSettingsViewModel(captureRepository, accountDao, categoryDao)
+        CaptureSettingsViewModel(captureRepository, accountDao, categoryDao, flowPolicy)
     }
 
     /**
@@ -228,7 +244,11 @@ class AppDependencies(
     }
 }
 
-suspend fun createAppDependencies(driver: SqlDriver, logger: AppLogger = NoOpAppLogger): AppDependencies {
+suspend fun createAppDependencies(
+    driver: SqlDriver,
+    logger: AppLogger = NoOpAppLogger,
+    flowPolicy: FlowPolicy = FlowPolicy.Production,
+): AppDependencies {
     val database = createLindenDatabase(driver)
     val settingsDao = SettingsDao(database.settingsQueries)
     val initialTheme = settingsDao.getTheme()
@@ -251,5 +271,6 @@ suspend fun createAppDependencies(driver: SqlDriver, logger: AppLogger = NoOpApp
         firstRun,
         null,
         logger,
+        flowPolicy,
     )
 }

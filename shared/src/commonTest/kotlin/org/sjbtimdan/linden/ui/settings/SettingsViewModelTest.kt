@@ -26,6 +26,7 @@ import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.ThemeMode
 import org.sjbtimdan.linden.time.FakeClock
 import org.sjbtimdan.linden.ui.onTestMain
+import org.sjbtimdan.linden.ui.testFlowPolicy
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -44,6 +45,7 @@ class SettingsViewModelTest : StringSpec({
                 csvExporter = CsvExportManager(EntryDao(database.entryQueries)),
                 initialTheme = ThemeMode.SYSTEM,
                 initialCurrency = Currency.CHF,
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.themeMode.value shouldBe ThemeMode.SYSTEM
@@ -65,6 +67,7 @@ class SettingsViewModelTest : StringSpec({
                 csvExporter = CsvExportManager(EntryDao(database.entryQueries)),
                 initialTheme = ThemeMode.SYSTEM,
                 initialCurrency = Currency.CHF,
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.defaultCurrency.value shouldBe Currency.CHF
@@ -87,6 +90,7 @@ class SettingsViewModelTest : StringSpec({
                 initialTheme = ThemeMode.SYSTEM,
                 initialCurrency = Currency.CHF,
                 initialLanguage = AppLanguage.SYSTEM,
+                flowPolicy = testFlowPolicy(),
             )
 
             // The first-run screen (and a restored backup) writes settings behind
@@ -112,6 +116,7 @@ class SettingsViewModelTest : StringSpec({
                 csvExporter = CsvExportManager(EntryDao(database.entryQueries)),
                 initialTheme = ThemeMode.SYSTEM,
                 initialCurrency = Currency.CHF,
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.hideEntryTotal.value shouldBe false
@@ -133,6 +138,7 @@ class SettingsViewModelTest : StringSpec({
                 csvExporter = CsvExportManager(EntryDao(database.entryQueries)),
                 initialTheme = ThemeMode.SYSTEM,
                 initialCurrency = Currency.CHF,
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.language.value shouldBe AppLanguage.SYSTEM
@@ -158,6 +164,7 @@ class SettingsViewModelTest : StringSpec({
                 initialTheme = ThemeMode.SYSTEM,
                 initialCurrency = Currency.CHF,
                 initialLanguage = dao.getLanguage(),
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.language.value shouldBe AppLanguage.CHINESE_SIMPLIFIED
@@ -174,6 +181,7 @@ class SettingsViewModelTest : StringSpec({
                 csvExporter = CsvExportManager(EntryDao(database.entryQueries)),
                 initialTheme = ThemeMode.SYSTEM,
                 initialCurrency = Currency.CHF,
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.backup.importIvy(ByteArrayInputStream(buildIvyZip(minimalIvyJson)))
@@ -199,6 +207,7 @@ class SettingsViewModelTest : StringSpec({
                 csvExporter = CsvExportManager(EntryDao(database.entryQueries)),
                 initialTheme = ThemeMode.SYSTEM,
                 initialCurrency = Currency.CHF,
+                flowPolicy = testFlowPolicy(),
             )
 
             val json = splitCurrencyIvyJson
@@ -227,6 +236,7 @@ class SettingsViewModelTest : StringSpec({
                 initialTheme = ThemeMode.SYSTEM,
                 initialCurrency = Currency.CHF,
                 logger = logger,
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.backup.importIvy(ByteArrayInputStream(buildIvyZip("this is not json")))
@@ -251,6 +261,7 @@ class SettingsViewModelTest : StringSpec({
                 csvExporter = CsvExportManager(EntryDao(database.entryQueries)),
                 initialTheme = ThemeMode.SYSTEM,
                 initialCurrency = Currency.CHF,
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.backup.importIvy(ByteArrayInputStream(buildIvyZip(minimalIvyJson)))
@@ -275,6 +286,7 @@ class SettingsViewModelTest : StringSpec({
                 csvExporter = CsvExportManager(EntryDao(database.entryQueries)),
                 initialTheme = ThemeMode.SYSTEM,
                 initialCurrency = Currency.CHF,
+                flowPolicy = testFlowPolicy(),
             )
 
             val bytes = ByteArrayOutputStream()
@@ -311,6 +323,7 @@ class SettingsViewModelTest : StringSpec({
                 csvExporter = CsvExportManager(EntryDao(database.entryQueries)),
                 initialTheme = ThemeMode.SYSTEM,
                 initialCurrency = Currency.CHF,
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.backup.restoreFrom(ByteArrayInputStream(bytes))
@@ -337,6 +350,7 @@ class SettingsViewModelTest : StringSpec({
                 csvExporter = CsvExportManager(EntryDao(database.entryQueries)),
                 initialTheme = ThemeMode.SYSTEM,
                 initialCurrency = Currency.CHF,
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.backup.restoreFrom(ByteArrayInputStream("garbage".encodeToByteArray()))
@@ -360,6 +374,7 @@ class SettingsViewModelTest : StringSpec({
                 csvExporter = CsvExportManager(EntryDao(database.entryQueries)),
                 initialTheme = ThemeMode.SYSTEM,
                 initialCurrency = Currency.CHF,
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.backup.restoreFrom(ByteArrayInputStream(buildBackupZip("""{"formatVersion": 1}""")))
@@ -382,6 +397,7 @@ class SettingsViewModelTest : StringSpec({
                 csvExporter = CsvExportManager(EntryDao(database.entryQueries)),
                 initialTheme = ThemeMode.SYSTEM,
                 initialCurrency = Currency.CHF,
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.backup.restoreFrom(ByteArrayInputStream("garbage".encodeToByteArray()))
@@ -405,6 +421,7 @@ class SettingsViewModelTest : StringSpec({
                 csvExporter = CsvExportManager(EntryDao(database.entryQueries)),
                 initialTheme = ThemeMode.SYSTEM,
                 initialCurrency = Currency.CHF,
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.backup.backupTo(ByteArrayOutputStream())
@@ -430,6 +447,7 @@ class SettingsViewModelTest : StringSpec({
                 initialTheme = ThemeMode.SYSTEM,
                 initialCurrency = Currency.CHF,
                 logger = logger,
+                flowPolicy = testFlowPolicy(),
             )
 
             val failingStream = object : OutputStream() {
@@ -459,6 +477,7 @@ class SettingsViewModelTest : StringSpec({
                 initialTheme = ThemeMode.SYSTEM,
                 initialCurrency = Currency.CHF,
                 logger = logger,
+                flowPolicy = testFlowPolicy(),
             )
 
             val failingInput = object : InputStream() {

@@ -21,6 +21,7 @@ import org.sjbtimdan.linden.model.ExpenseEntry
 import org.sjbtimdan.linden.time.FakeClock
 import org.sjbtimdan.linden.time.TEST_NOW
 import org.sjbtimdan.linden.ui.capture.CapturedPaymentsViewModel
+import org.sjbtimdan.linden.ui.testFlowPolicy
 import org.sjbtimdan.linden.ui.withEntryPoint
 
 @OptIn(ExperimentalTestApi::class)
@@ -55,6 +56,7 @@ class EntryPointCaptureTest : StringSpec({
                 accountDao,
                 categoryDao,
                 FakeClock(),
+                flowPolicy = testFlowPolicy(),
             )
             captureRepository.addPending(
                 PendingCapture(
@@ -97,6 +99,7 @@ class EntryPointCaptureTest : StringSpec({
                 accountDao,
                 categoryDao,
                 FakeClock(),
+                flowPolicy = testFlowPolicy(),
             )
             val pending = captureRepository.addPending(
                 PendingCapture(
@@ -145,6 +148,7 @@ class EntryPointCaptureTest : StringSpec({
                 accountDao,
                 categoryDao,
                 FakeClock(),
+                flowPolicy = testFlowPolicy(),
             )
             // Teach a template for this wording so the alert's Add prefills a
             // complete draft, exactly as a repeat notification would.

@@ -25,6 +25,7 @@ import org.sjbtimdan.linden.model.IncomeEntry
 import org.sjbtimdan.linden.time.FakeClock
 import org.sjbtimdan.linden.ui.onTestMain
 import org.sjbtimdan.linden.ui.testAllEntries
+import org.sjbtimdan.linden.ui.testFlowPolicy
 import org.sjbtimdan.linden.ui.testRatesProvider
 import kotlin.time.Instant
 
@@ -87,6 +88,7 @@ private suspend fun insightsFixture(): InsightsFixture {
         budgetDao,
         testAllEntries(entryDao),
         clock = FakeClock(today = LocalDate(2026, 8, 15)),
+        flowPolicy = testFlowPolicy(),
     )
     return InsightsFixture(database, accountDao, categoryDao, entryDao, budgetDao, viewModel)
 }

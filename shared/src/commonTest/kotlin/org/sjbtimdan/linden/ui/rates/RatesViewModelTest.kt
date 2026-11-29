@@ -14,6 +14,7 @@ import org.sjbtimdan.linden.model.FxRate
 import org.sjbtimdan.linden.model.FxRates
 import org.sjbtimdan.linden.time.FakeClock
 import org.sjbtimdan.linden.ui.onTestMain
+import org.sjbtimdan.linden.ui.testFlowPolicy
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
@@ -36,6 +37,7 @@ class RatesViewModelTest : StringSpec({
                     FakeClock(now = NOW),
                 ),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.refreshRates()
@@ -55,6 +57,7 @@ class RatesViewModelTest : StringSpec({
                 settingsDao = SettingsDao(database.settingsQueries),
                 fxRatesRepository = FxRatesRepository(dao, FakeFxRatesSource(), FakeClock(now = NOW)),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.refreshRates(Currency.USD)
@@ -76,6 +79,7 @@ class RatesViewModelTest : StringSpec({
                     FakeClock(now = NOW),
                 ),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.refreshRates()
@@ -98,6 +102,7 @@ class RatesViewModelTest : StringSpec({
                     FakeClock(now = NOW),
                 ),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.refreshRates()
@@ -121,6 +126,7 @@ class RatesViewModelTest : StringSpec({
                     FakeClock(now = NOW),
                 ),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             settingsDao.setDefaultCurrency(Currency.EUR)
@@ -141,6 +147,7 @@ class RatesViewModelTest : StringSpec({
                 settingsDao = SettingsDao(database.settingsQueries),
                 fxRatesRepository = FxRatesRepository(FxRateDao(database.fxRateQueries), source, FakeClock(now = NOW)),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.refreshRatesIfStale()
@@ -161,6 +168,7 @@ class RatesViewModelTest : StringSpec({
                 settingsDao = SettingsDao(database.settingsQueries),
                 fxRatesRepository = FxRatesRepository(dao, source, FakeClock(now = NOW)),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.refreshRatesIfStale()
@@ -184,6 +192,7 @@ class RatesViewModelTest : StringSpec({
                     FakeClock(now = NOW),
                 ),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.refreshRatesIfStale()
@@ -206,6 +215,7 @@ class RatesViewModelTest : StringSpec({
                     FakeClock(now = NOW),
                 ),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.refreshRatesIfStale()
@@ -228,6 +238,7 @@ class RatesViewModelTest : StringSpec({
                     FakeClock(now = NOW),
                 ),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.refreshRatesIfStale()
@@ -250,6 +261,7 @@ class RatesViewModelTest : StringSpec({
                     FakeClock(now = NOW),
                 ),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.refreshRatesIfStale()
@@ -280,6 +292,7 @@ class RatesViewModelTest : StringSpec({
                 settingsDao = SettingsDao(database.settingsQueries),
                 fxRatesRepository = FxRatesRepository(FxRateDao(database.fxRateQueries), source, FakeClock(now = NOW)),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.refreshRatesIfStale()
@@ -303,6 +316,7 @@ class RatesViewModelTest : StringSpec({
                     FakeClock(now = NOW),
                 ),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.refreshRatesIfStale()
@@ -325,6 +339,7 @@ class RatesViewModelTest : StringSpec({
                     FakeClock(now = NOW),
                 ),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.setRate(Currency.EUR, 1.5)
@@ -346,6 +361,7 @@ class RatesViewModelTest : StringSpec({
                 settingsDao = SettingsDao(database.settingsQueries),
                 fxRatesRepository = FxRatesRepository(FxRateDao(database.fxRateQueries), source, FakeClock(now = NOW)),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.setAutoUpdateRates(false)
@@ -365,6 +381,7 @@ class RatesViewModelTest : StringSpec({
                 settingsDao = SettingsDao(database.settingsQueries),
                 fxRatesRepository = FxRatesRepository(FxRateDao(database.fxRateQueries), source, FakeClock(now = NOW)),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.setAutoUpdateRates(false)
@@ -390,6 +407,7 @@ class RatesViewModelTest : StringSpec({
                 settingsDao = settingsDao,
                 fxRatesRepository = FxRatesRepository(FxRateDao(database.fxRateQueries), source, FakeClock(now = NOW)),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.setAutoUpdateRates(false)
@@ -410,6 +428,7 @@ class RatesViewModelTest : StringSpec({
                 settingsDao = SettingsDao(database.settingsQueries),
                 fxRatesRepository = FxRatesRepository(FxRateDao(database.fxRateQueries), source, FakeClock(now = NOW)),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             viewModel.setAutoUpdateRates(false)
@@ -434,6 +453,7 @@ class RatesViewModelTest : StringSpec({
                     FakeClock(now = NOW),
                 ),
                 clock = FakeClock(now = NOW),
+                flowPolicy = testFlowPolicy(),
             )
 
             settingsDao.ratesSeenFlow().first() shouldBe false

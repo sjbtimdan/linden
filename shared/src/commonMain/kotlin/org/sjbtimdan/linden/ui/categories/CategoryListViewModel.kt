@@ -11,13 +11,15 @@ import org.sjbtimdan.linden.model.CategoryIcon
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.uniqueName
 import org.sjbtimdan.linden.ui.SearchableListViewModel
+import org.sjbtimdan.linden.util.FlowPolicy
 
 class CategoryListViewModel(
     private val categoryDao: CategoryDao,
     private val categoryBudgetService: CategoryBudgetService,
     entryDao: EntryDao,
     logger: AppLogger = NoOpAppLogger,
-) : SearchableListViewModel(logger) {
+    flowPolicy: FlowPolicy = FlowPolicy.Production,
+) : SearchableListViewModel(logger, flowPolicy) {
     private val searchableCategories = categoryDao.getAll().searchable()
 
     val categories: StateFlow<List<Category>> = searchableCategories.filtered

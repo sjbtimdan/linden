@@ -16,7 +16,7 @@ import org.sjbtimdan.linden.model.FxRate
 import org.sjbtimdan.linden.model.TransferEntry
 import org.sjbtimdan.linden.time.AppClock
 import org.sjbtimdan.linden.ui.insights.PaceForecast
-import org.sjbtimdan.linden.util.computationDispatcher
+import org.sjbtimdan.linden.util.FlowPolicy
 import org.sjbtimdan.linden.util.stateFlow
 import org.sjbtimdan.linden.ui.insights.paceForecast as computePaceForecast
 
@@ -37,6 +37,7 @@ internal class EntryTotals(
     private val clock: AppClock,
     private val zone: TimeZone,
     scope: CoroutineScope,
+    private val policy: FlowPolicy,
 ) {
     /**
      * Total across all visible accounts in the default currency: initial balances plus
@@ -54,8 +55,8 @@ internal class EntryTotals(
             currency,
             rates,
         )
-    }.flowOn(computationDispatcher)
-        .stateFlow(scope, null)
+    }.flowOn(policy.computationDispatcher)
+        .stateFlow(scope, null, policy.started)
 
     /** Current-month expense pace in the default currency; null until enough history. */
     val paceForecast: StateFlow<PaceForecast?> = combine(
@@ -64,8 +65,8 @@ internal class EntryTotals(
         rates,
     ) { entries, currency, rates ->
         computePaceForecast(entries, clock.todayIn(zone), currency, rates, zone)
-    }.flowOn(computationDispatcher)
-        .stateFlow(scope, null)
+    }.flowOn(policy.computationDispatcher)
+        .stateFlow(scope, null, policy.started)
 
     /** Pace after the draft expense is saved; null unless it is a new expense with an account. */
     val paceAfterThis: StateFlow<PaceAfterThis?> = combine(
@@ -76,10 +77,10 @@ internal class EntryTotals(
         rates,
     ) { forecast, state, accounts, currency, rates ->
         paceAfterThisFor(forecast, state, accounts, currency, rates)
-    }.stateFlow(scope, null)
+    }.stateFlow(scope, null, policy.started)
 
     /** True once at least one entry exists; the hero card stays hidden until then. */
-    val hasEntries: StateFlow<Boolean> = allEntries.map { it.isNotEmpty() }.stateFlow(scope, false)
+    val hasEntries: StateFlow<Boolean> = allEntries.map { it.isNotEmpty() }.stateFlow(scope, false, policy.started)
 
     /**
      * Whether the Entry tab may show the rates warning: the user either has entries
@@ -88,7 +89,7 @@ internal class EntryTotals(
     val showRatesWarning: StateFlow<Boolean> = combine(
         allEntries.map { entries -> entries.flatMap { it.currencies() }.distinct().size > 1 },
         ratesSeen,
-    ) { multiCurrency, ratesSeen -> multiCurrency || ratesSeen }.stateFlow(scope, false)
+    ) { multiCurrency, ratesSeen -> multiCurrency || ratesSeen }.stateFlow(scope, false, policy.started)
 }
 
 /** Currencies an entry touches; transfers involve both accounts. */

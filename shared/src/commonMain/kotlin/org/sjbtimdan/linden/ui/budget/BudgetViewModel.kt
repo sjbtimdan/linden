@@ -12,6 +12,7 @@ import org.sjbtimdan.linden.model.Budget
 import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.ui.AppViewModel
+import org.sjbtimdan.linden.util.FlowPolicy
 
 class BudgetViewModel(
     private val budgetDao: BudgetDao,
@@ -19,7 +20,8 @@ class BudgetViewModel(
     settingsDao: SettingsDao,
     initialHideEntryTotal: Boolean = false,
     logger: AppLogger = NoOpAppLogger,
-) : AppViewModel(logger) {
+    flowPolicy: FlowPolicy = FlowPolicy.Production,
+) : AppViewModel(logger, flowPolicy) {
     val budgets: StateFlow<List<Budget>> = budgetDao.budgetsFlow().stateFlow(emptyList())
 
     val categories: StateFlow<List<Category>> = categoryDao.getAll().stateFlow(emptyList())

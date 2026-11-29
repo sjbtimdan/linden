@@ -42,6 +42,7 @@ class BottomBarSnackbarTest : StringSpec({
                     entryDao = entryDao,
                     settingsDao = SettingsDao(database.settingsQueries),
                     allEntries = testAllEntries(entryDao),
+                    flowPolicy = testFlowPolicy(),
                 )
 
                 setContent {
@@ -66,6 +67,7 @@ class BottomBarSnackbarTest : StringSpec({
                     categoryDao = CategoryDao(database.categoryQueries),
                     categoryBudgetService = CategoryBudgetService(database),
                     entryDao = EntryDao(database.entryQueries),
+                    flowPolicy = testFlowPolicy(),
                 )
 
                 setContent {
@@ -90,6 +92,7 @@ class BottomBarSnackbarTest : StringSpec({
                     budgetDao = BudgetDao(database.budgetQueries),
                     categoryDao = CategoryDao(database.categoryQueries),
                     settingsDao = SettingsDao(database.settingsQueries),
+                    flowPolicy = testFlowPolicy(),
                 )
 
                 setContent {

@@ -18,6 +18,7 @@ import org.sjbtimdan.linden.model.AppLanguage
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.ThemeMode
 import org.sjbtimdan.linden.ui.AppViewModel
+import org.sjbtimdan.linden.util.FlowPolicy
 
 /**
  * The Settings screen's preferences — theme, default currency, language and the
@@ -34,7 +35,8 @@ class SettingsViewModel(
     initialHideEntryTotal: Boolean = false,
     initialLanguage: AppLanguage = AppLanguage.SYSTEM,
     logger: AppLogger = NoOpAppLogger,
-) : AppViewModel(logger) {
+    flowPolicy: FlowPolicy = FlowPolicy.Production,
+) : AppViewModel(logger, flowPolicy) {
     private val _themeMode = MutableStateFlow(initialTheme)
     val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
 

@@ -3,6 +3,7 @@ package org.sjbtimdan.linden.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,7 +14,7 @@ import kotlinx.coroutines.launch
 import org.sjbtimdan.linden.log.AppFailure
 import org.sjbtimdan.linden.log.AppLogger
 import org.sjbtimdan.linden.log.NoOpAppLogger
-import org.sjbtimdan.linden.util.DefaultStateFlowStarted
+import org.sjbtimdan.linden.util.FlowPolicy
 import org.sjbtimdan.linden.util.stateFlow
 
 /**
@@ -21,9 +22,19 @@ import org.sjbtimdan.linden.util.stateFlow
  * ViewModel scope, so subclasses write `flow.stateFlow(initial)` instead of
  * repeating the `stateIn` wiring. The upstream runs only while a screen (or
  * another flow) collects it, plus a short stop-timeout grace.
+ *
+ * [flowPolicy] carries the sharing and dispatcher defaults, so a test can construct
+ * a ViewModel that shares eagerly and computes on its own dispatcher without
+ * switching a process-wide override.
  */
-abstract class AppViewModel(protected val appLogger: AppLogger = NoOpAppLogger) : ViewModel() {
-    protected fun <T> Flow<T>.stateFlow(initial: T, started: SharingStarted = DefaultStateFlowStarted): StateFlow<T> =
+abstract class AppViewModel(
+    protected val appLogger: AppLogger = NoOpAppLogger,
+    private val flowPolicy: FlowPolicy = FlowPolicy.Production,
+) : ViewModel() {
+    /** Dispatcher for CPU-bound flow work; production [kotlinx.coroutines.Dispatchers.Default]. */
+    protected val computationDispatcher: CoroutineDispatcher get() = flowPolicy.computationDispatcher
+
+    protected fun <T> Flow<T>.stateFlow(initial: T, started: SharingStarted = flowPolicy.started): StateFlow<T> =
         stateFlow(viewModelScope, initial, started)
 
     /**

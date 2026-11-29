@@ -23,6 +23,7 @@ import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.FxRate
 import org.sjbtimdan.linden.model.uniqueName
 import org.sjbtimdan.linden.ui.AppViewModel
+import org.sjbtimdan.linden.util.FlowPolicy
 import kotlin.time.Instant
 
 /**
@@ -39,7 +40,8 @@ abstract class EntryEditorViewModel(
     private val ratesProvider: RatesFlowProvider,
     initialHideTotal: Boolean = false,
     logger: AppLogger = NoOpAppLogger,
-) : AppViewModel(logger) {
+    flowPolicy: FlowPolicy = FlowPolicy.Production,
+) : AppViewModel(logger, flowPolicy) {
     /** The currency totals are displayed in, from the settings. */
     val defaultCurrency: StateFlow<Currency> = ratesProvider.defaultCurrency
 

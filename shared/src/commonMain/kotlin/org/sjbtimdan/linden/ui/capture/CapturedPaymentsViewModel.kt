@@ -22,6 +22,7 @@ import org.sjbtimdan.linden.time.AppClock
 import org.sjbtimdan.linden.ui.entry.EntryDraft
 import org.sjbtimdan.linden.ui.entry.categoriesForType
 import org.sjbtimdan.linden.ui.entry.formatAmount
+import org.sjbtimdan.linden.util.FlowPolicy
 import org.sjbtimdan.linden.util.stateFlow
 
 /**
@@ -35,6 +36,7 @@ class CapturedPaymentsViewModel(
     accountDao: AccountDao,
     categoryDao: CategoryDao,
     private val clock: AppClock,
+    private val flowPolicy: FlowPolicy = FlowPolicy.Production,
 ) : ViewModel() {
     private val pendingCaptures = MutableStateFlow<List<PendingCapture>>(emptyList())
 
@@ -65,7 +67,7 @@ class CapturedPaymentsViewModel(
         pending
             .filterNot { it.id in consumed }
             .map { capture -> rowFor(capture, rules, accounts) }
-    }.stateFlow(viewModelScope, emptyList())
+    }.stateFlow(viewModelScope, emptyList(), flowPolicy.started)
 
     init {
         viewModelScope.launch { repository.pendingFlow().collect { pendingCaptures.value = it } }

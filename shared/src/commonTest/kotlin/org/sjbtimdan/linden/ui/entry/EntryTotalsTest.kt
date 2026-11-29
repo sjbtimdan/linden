@@ -18,6 +18,7 @@ import org.sjbtimdan.linden.model.FxRate
 import org.sjbtimdan.linden.time.FakeClock
 import org.sjbtimdan.linden.time.TEST_NOW
 import org.sjbtimdan.linden.ui.onTestMain
+import org.sjbtimdan.linden.ui.testFlowPolicy
 
 class EntryTotalsTest : StringSpec({
     val zone = TimeZone.UTC
@@ -41,6 +42,7 @@ class EntryTotalsTest : StringSpec({
         clock = FakeClock(),
         zone = zone,
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+        policy = testFlowPolicy(),
     )
 
     fun expense(id: Long, account: Account) = ExpenseEntry(

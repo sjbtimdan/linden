@@ -40,6 +40,7 @@ import org.sjbtimdan.linden.time.FakeClock
 import org.sjbtimdan.linden.time.TEST_NOW
 import org.sjbtimdan.linden.ui.onTestMain
 import org.sjbtimdan.linden.ui.testAllEntries
+import org.sjbtimdan.linden.ui.testFlowPolicy
 import org.sjbtimdan.linden.ui.testRatesProvider
 import org.sjbtimdan.linden.ui.withEntryPoint
 import kotlin.time.Duration.Companion.days
@@ -345,6 +346,7 @@ class EntryPointViewModelTest : StringSpec({
                     testAllEntries(entryDao),
                     clock = FakeClock(),
                     zone = TimeZone.UTC,
+                    flowPolicy = testFlowPolicy(),
                 )
                 val (main, groceries) = seed(accountDao, categoryDao)
                 viewModel.clearDraft()
@@ -626,6 +628,7 @@ class EntryPointViewModelTest : StringSpec({
                     testAllEntries(entryDao),
                     clock = FakeClock(),
                     zone = TimeZone.UTC,
+                    flowPolicy = testFlowPolicy(),
                 )
                 val (main, groceries) = seed(accountDao, categoryDao)
                 viewModel.seedDraft()
@@ -918,6 +921,7 @@ class EntryPointViewModelTest : StringSpec({
                     testAllEntries(entryDao),
                     clock = FakeClock(),
                     zone = TimeZone.UTC,
+                    flowPolicy = testFlowPolicy(),
                 )
                 viewModel.seedDraft()
 
@@ -948,6 +952,7 @@ class EntryPointViewModelTest : StringSpec({
                     testAllEntries(entryDao),
                     clock = FakeClock(),
                     zone = TimeZone.UTC,
+                    flowPolicy = testFlowPolicy(),
                 )
                 viewModel.seedDraft()
 
@@ -1133,6 +1138,7 @@ class EntryPointViewModelTest : StringSpec({
                     testAllEntries(entryDao),
                     clock = FakeClock(),
                     zone = TimeZone.UTC,
+                    flowPolicy = testFlowPolicy(),
                 )
                 val (main, groceries) = seed(accountDao, categoryDao)
                 val rent = ExpenseEntry(
@@ -1172,6 +1178,7 @@ class EntryPointViewModelTest : StringSpec({
                     testAllEntries(entryDao),
                     clock = FakeClock(),
                     zone = TimeZone.UTC,
+                    flowPolicy = testFlowPolicy(),
                 )
                 val (main, groceries) = seed(accountDao, categoryDao)
                 val rent = ExpenseEntry(

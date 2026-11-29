@@ -33,6 +33,7 @@ import org.sjbtimdan.linden.model.TransferEntry
 import org.sjbtimdan.linden.time.FakeClock
 import org.sjbtimdan.linden.ui.onTestMain
 import org.sjbtimdan.linden.ui.testAllEntries
+import org.sjbtimdan.linden.ui.testFlowPolicy
 import org.sjbtimdan.linden.ui.testRatesProvider
 import org.sjbtimdan.linden.ui.withLedgerViewModel
 import kotlin.time.Instant
@@ -72,6 +73,7 @@ class LedgerViewModelTest : StringSpec({
                     testRatesProvider(settingsDao, FxRateDao(database.fxRateQueries)),
                     testAllEntries(entryDao),
                     clock = FakeClock(today = LocalDate(2026, 8, 15)),
+                    flowPolicy = testFlowPolicy(),
                 )
                 viewModel.periodSelection.value.period shouldBe LedgerPeriod.Month
             }
@@ -96,6 +98,7 @@ class LedgerViewModelTest : StringSpec({
                     testRatesProvider(settingsDao, FxRateDao(database.fxRateQueries)),
                     testAllEntries(entryDao),
                     clock = FakeClock(today = LocalDate(2026, 8, 15)),
+                    flowPolicy = testFlowPolicy(),
                 )
                 val (main, groceries) = seed(accountDao, categoryDao)
                 entryDao.create(
@@ -134,6 +137,7 @@ class LedgerViewModelTest : StringSpec({
                     testRatesProvider(settingsDao, FxRateDao(database.fxRateQueries)),
                     testAllEntries(entryDao),
                     clock = FakeClock(today = LocalDate(2026, 8, 15)),
+                    flowPolicy = testFlowPolicy(),
                 )
                 val (main, groceries) = seed(accountDao, categoryDao)
                 entryDao.create(
@@ -1809,6 +1813,7 @@ class LedgerViewModelTest : StringSpec({
                     testRatesProvider(settingsDao, fxRateDao),
                     testAllEntries(entryDao),
                     clock = FakeClock(),
+                    flowPolicy = testFlowPolicy(),
                 )
                 viewModel.setPeriod(LedgerPeriod.All)
                 val (main, groceries) = seed(accountDao, categoryDao)
@@ -1845,6 +1850,7 @@ class LedgerViewModelTest : StringSpec({
                     testRatesProvider(settingsDao, fxRateDao),
                     testAllEntries(entryDao),
                     clock = FakeClock(),
+                    flowPolicy = testFlowPolicy(),
                 )
                 viewModel.setPeriod(LedgerPeriod.All)
                 val (main, groceries) = seed(accountDao, categoryDao)
@@ -1880,6 +1886,7 @@ class LedgerViewModelTest : StringSpec({
                     testRatesProvider(settingsDao, fxRateDao),
                     testAllEntries(entryDao),
                     clock = FakeClock(),
+                    flowPolicy = testFlowPolicy(),
                 )
                 viewModel.setPeriod(LedgerPeriod.All)
                 val (main, groceries) = seed(accountDao, categoryDao)
@@ -1916,6 +1923,7 @@ class LedgerViewModelTest : StringSpec({
                     testRatesProvider(settingsDao, fxRateDao),
                     testAllEntries(entryDao),
                     clock = FakeClock(),
+                    flowPolicy = testFlowPolicy(),
                 )
                 viewModel.setPeriod(LedgerPeriod.All)
                 val (main, groceries) = seed(accountDao, categoryDao)
@@ -1952,6 +1960,7 @@ class LedgerViewModelTest : StringSpec({
                     testRatesProvider(settingsDao, fxRateDao),
                     testAllEntries(entryDao),
                     clock = FakeClock(),
+                    flowPolicy = testFlowPolicy(),
                 )
                 viewModel.setPeriod(LedgerPeriod.All)
                 val (main, groceries) = seed(accountDao, categoryDao)

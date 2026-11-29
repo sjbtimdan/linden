@@ -18,6 +18,7 @@ import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.FxRate
 import org.sjbtimdan.linden.time.AppClock
 import org.sjbtimdan.linden.ui.AppViewModel
+import org.sjbtimdan.linden.util.FlowPolicy
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
@@ -40,7 +41,8 @@ class RatesViewModel(
     private val fxRatesRepository: FxRatesRepository,
     private val clock: AppClock,
     logger: AppLogger = NoOpAppLogger,
-) : AppViewModel(logger) {
+    flowPolicy: FlowPolicy = FlowPolicy.Production,
+) : AppViewModel(logger, flowPolicy) {
     // Read synchronously by the startup refresh and the refresh actions, which
     // may run before any screen collects them; both are single-row settings.
     val base: StateFlow<Currency> =
