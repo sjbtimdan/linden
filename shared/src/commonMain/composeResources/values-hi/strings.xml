@@ -27,10 +27,11 @@
     <string name="first_run_choose_theme">अपनी थीम चुनें</string>
     <string name="first_run_setup_title">इसे अपना बनाएं</string>
     <string name="first_run_accounts_title">अपने खाते सेट करें</string>
-    <string name="first_run_accounts_body">लिंडन दो खातों के साथ शुरू होता है। उनके नाम बदलें, मुद्रा चुनें और अगर आप पहले से वहाँ पैसा ट्रैक करते हैं तो प्रारंभिक बैलेंस जोड़ें।</string>
+    <string name="first_run_accounts_body">लिंडन दो खातों के साथ शुरू होता है। उनके नाम बदलें, मुद्रा चुनें और प्रारंभिक बैलेंस जोड़ें। आप सेटिंग्स में कभी भी और खाते जोड़ सकते हैं।</string>
+    <string name="first_run_categories_title">श्रेणियाँ सेट करें</string>
+    <string name="first_run_categories_body">लिंडन एक उदाहरण श्रेणी के साथ शुरू होता है। आप सेटिंग्स में कभी भी और श्रेणियाँ जोड़ सकते हैं।</string>
     <string name="first_run_account_current">चालू खाता</string>
     <string name="first_run_account_savings">बचत खाता</string>
-    <string name="first_run_accounts_hint">आप सेटिंग्स में कभी भी और खाते जोड़ सकते हैं।</string>
     <string name="first_entry_coach_title">अपनी पहली प्रविष्टि के लिए तैयार?</string>
     <string name="first_entry_coach_body">अपनी बही शुरू करने के लिए खर्च, आय या हस्तांतरण जोड़ें। जैसे-जैसे आप आगे बढ़ेंगे, सुझाव दिखेंगे।</string>
     <string name="first_run_continue">जारी रखें</string>

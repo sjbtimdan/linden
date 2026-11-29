@@ -27,10 +27,11 @@
     <string name="first_run_choose_theme">Wähle dein Design</string>
     <string name="first_run_setup_title">Mach es zu deinem</string>
     <string name="first_run_accounts_title">Konten einrichten</string>
-    <string name="first_run_accounts_body">Linden startet mit zwei Konten. Benenne sie um, wähle eine Währung und gib einen Anfangssaldo ein, wenn du dort bereits Geld verwaltest.</string>
+    <string name="first_run_accounts_body">Linden startet mit zwei Konten. Benenne sie um, wähle eine Währung und gib einen Anfangssaldo ein. Weitere Konten kannst du jederzeit in den Einstellungen hinzufügen.</string>
+    <string name="first_run_categories_title">Kategorien einrichten</string>
+    <string name="first_run_categories_body">Linden beginnt mit einer Beispielkategorie. Weitere Kategorien kannst du jederzeit in den Einstellungen hinzufügen.</string>
     <string name="first_run_account_current">Girokonto</string>
     <string name="first_run_account_savings">Sparkonto</string>
-    <string name="first_run_accounts_hint">Weitere Konten kannst du jederzeit in den Einstellungen hinzufügen.</string>
     <string name="first_entry_coach_title">Bereit für deinen ersten Eintrag?</string>
     <string name="first_entry_coach_body">Füge eine Ausgabe, Einnahme oder Überweisung hinzu, um dein Journal zu starten. Vorschläge erscheinen nach und nach.</string>
     <string name="first_run_continue">Weiter</string>

@@ -224,7 +224,7 @@ class AppDependencies(
 
     /**
      * Completes the first-run setup: persists the chosen language, theme and
-     * default currency, then seeds the starter categories and the accounts the
+     * default currency, then seeds the sample category and the accounts the
      * user set up in the wizard. Called once from the first-run screen before
      * the app is shown. [accounts] is null only for callers outside the wizard
      * (tests), which keep the historical default pair.

@@ -120,9 +120,11 @@ git describe). It is generated code — never edit it.
   step (language and theme preview live via `ApplyLanguageOverride`/`LindenTheme`; the currency is preselected from the
   device locale by `suggestedCurrency` in `ui/FirstRunCurrency.kt`, with an `initialCurrency` seam for tests). An Accounts
   step (`ui/FirstRunAccounts.kt`) then offers two editable presets — name, per-account currency and opening balance —
-  validated before Continue and saved across rotation by `accountDraftListSaver`; `completeFirstRun(language, currency,
-  theme, accounts)` writes the settings and seeds those accounts plus the default categories. A fresh user sees the
-  `FirstEntryCoach` card on Entry until they dismiss it or add an entry (saveable, so rotation cannot replay it).
+  validated before Continue and saved across rotation by `accountDraftListSaver`; a sample-only Categories step
+  (`ui/FirstRunCategories.kt`) shows the one Groceries category a fresh install gets. `completeFirstRun(language,
+  currency, theme, accounts)` writes the settings and seeds those accounts plus the single Groceries category. A fresh
+  user sees the `FirstEntryCoach` card on Entry until they dismiss it or add an entry (saveable, so rotation cannot
+  replay it).
   Nothing is written at startup otherwise. Where the platform
   supports it, the same screen introduces payment capture and offers the system notification-access grant
   (`NotificationAccess` passed in for tests); the step lists how to finish setup and add a banking app (Settings →

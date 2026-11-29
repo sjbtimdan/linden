@@ -27,10 +27,11 @@
     <string name="first_run_choose_theme">選擇您的主題</string>
     <string name="first_run_setup_title">個人化設定</string>
     <string name="first_run_accounts_title">設定你的帳戶</string>
-    <string name="first_run_accounts_body">Linden 預設了兩個帳戶。你可以重新命名、選擇幣種，如已有資金記錄亦可填寫期初結餘。</string>
+    <string name="first_run_accounts_body">Linden 預設了兩個帳戶。你可以重新命名、選擇幣種並填寫期初結餘。你可以隨時在「設定」中新增更多帳戶。</string>
+    <string name="first_run_categories_title">設定分類</string>
+    <string name="first_run_categories_body">Linden 預設了一個範例分類。你可以隨時在「設定」中新增更多分類。</string>
     <string name="first_run_account_current">活期帳戶</string>
     <string name="first_run_account_savings">儲蓄帳戶</string>
-    <string name="first_run_accounts_hint">你可以隨時在「設定」中新增更多帳戶。</string>
     <string name="first_entry_coach_title">準備好記錄第一筆了嗎？</string>
     <string name="first_entry_coach_body">新增支出、收入或轉帳，開始你的帳本。隨著記錄增加，會出現智能建議。</string>
     <string name="first_run_continue">繼續</string>

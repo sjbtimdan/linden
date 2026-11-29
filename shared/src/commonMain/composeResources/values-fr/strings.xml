@@ -27,10 +27,11 @@
     <string name="first_run_choose_theme">Choisissez votre thème</string>
     <string name="first_run_setup_title">Personnalisez</string>
     <string name="first_run_accounts_title">Configurez vos comptes</string>
-    <string name="first_run_accounts_body">Linden démarre avec deux comptes. Renommez-les, choisissez une devise et ajoutez un solde initial si vous y suivez déjà votre argent.</string>
+    <string name="first_run_accounts_body">Linden démarre avec deux comptes. Renommez-les, choisissez une devise et ajoutez un solde initial. Vous pouvez ajouter d'autres comptes à tout moment dans les Paramètres.</string>
+    <string name="first_run_categories_title">Configurez vos catégories</string>
+    <string name="first_run_categories_body">Linden démarre avec une catégorie d'exemple. Vous pouvez en ajouter d'autres à tout moment dans les Paramètres.</string>
     <string name="first_run_account_current">Compte courant</string>
     <string name="first_run_account_savings">Compte d'épargne</string>
-    <string name="first_run_accounts_hint">Vous pouvez ajouter d'autres comptes à tout moment dans les Paramètres.</string>
     <string name="first_entry_coach_title">Prêt pour votre première opération ?</string>
     <string name="first_entry_coach_body">Ajoutez une dépense, un revenu ou un transfert pour démarrer votre registre. Des suggestions apparaîtront au fur et à mesure.</string>
     <string name="first_run_continue">Continuer</string>

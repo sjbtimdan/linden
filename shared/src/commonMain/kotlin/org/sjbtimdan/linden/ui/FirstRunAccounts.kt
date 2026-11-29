@@ -31,7 +31,6 @@ import org.sjbtimdan.linden.resources.accounts_initial_balance
 import org.sjbtimdan.linden.resources.common_invalid_amount
 import org.sjbtimdan.linden.resources.common_name
 import org.sjbtimdan.linden.resources.first_run_accounts_body
-import org.sjbtimdan.linden.resources.first_run_accounts_hint
 import org.sjbtimdan.linden.ui.entry.filterAmountInput
 import org.sjbtimdan.linden.ui.entry.parseAmount
 
@@ -109,11 +108,6 @@ internal fun AccountsStep(
         )
         Spacer(modifier = Modifier.height(12.dp))
     }
-    Text(
-        text = stringResource(Res.string.first_run_accounts_hint),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 @Composable

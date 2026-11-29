@@ -53,6 +53,7 @@ import org.sjbtimdan.linden.resources.first_run_capture_later
 import org.sjbtimdan.linden.resources.first_run_capture_step_access
 import org.sjbtimdan.linden.resources.first_run_capture_step_add
 import org.sjbtimdan.linden.resources.first_run_capture_step_finish
+import org.sjbtimdan.linden.resources.first_run_categories_title
 import org.sjbtimdan.linden.resources.first_run_choose_currency
 import org.sjbtimdan.linden.resources.first_run_choose_language
 import org.sjbtimdan.linden.resources.first_run_choose_theme
@@ -65,13 +66,14 @@ import org.sjbtimdan.linden.ui.entry.platformLocaleTag
 import org.sjbtimdan.linden.ui.theme.LindenTheme
 
 /** The ordered steps of the first-run wizard. */
-internal enum class FirstRunStep { Welcome, Setup, Accounts, Capture }
+internal enum class FirstRunStep { Welcome, Setup, Accounts, Categories, Capture }
 
 /** The wizard steps; payment capture is only offered where the platform supports it. */
 internal fun firstRunSteps(captureSupported: Boolean): List<FirstRunStep> = buildList {
     add(FirstRunStep.Welcome)
     add(FirstRunStep.Setup)
     add(FirstRunStep.Accounts)
+    add(FirstRunStep.Categories)
     if (captureSupported) add(FirstRunStep.Capture)
 }
 
@@ -80,9 +82,10 @@ internal fun firstRunSteps(captureSupported: Boolean): List<FirstRunStep> = buil
  * with what Linden does, then collects language, currency and theme together
  * on one screen so the three choices can be made side by side, then lets the
  * user name two starter accounts, give each its own currency and enter an
- * opening balance. The language and theme preview live — picking one
- * re-composes every step in it — and nothing is persisted until the last step's
- * Continue, which passes the choices and the accounts to [onComplete]; the
+ * opening balance, then see the one sample category a fresh install starts with.
+ * The language and theme preview live — picking one re-composes every step in
+ * it — and nothing is persisted until the last step's Continue, which passes
+ * the choices and the accounts to [onComplete]; the
  * resolved system language, a currency suggested by the device locale and the
  * System theme are pre-selected so the wizard always reaches the end.
  *
@@ -180,6 +183,8 @@ fun FirstRunScreen(
                             onDraftsChange = { accountDrafts = it },
                         )
 
+                        FirstRunStep.Categories -> CategoriesStep()
+
                         FirstRunStep.Capture -> CaptureStep(
                             access = access,
                             onChooseApps = { onComplete(language, currency, theme, accountSeeds, true) },
@@ -210,6 +215,7 @@ fun FirstRunScreen(
 private fun stepTitle(step: FirstRunStep): String = when (step) {
     FirstRunStep.Setup -> stringResource(Res.string.first_run_setup_title)
     FirstRunStep.Accounts -> stringResource(Res.string.first_run_accounts_title)
+    FirstRunStep.Categories -> stringResource(Res.string.first_run_categories_title)
     FirstRunStep.Capture -> stringResource(Res.string.capture_title)
     FirstRunStep.Welcome -> ""
 }

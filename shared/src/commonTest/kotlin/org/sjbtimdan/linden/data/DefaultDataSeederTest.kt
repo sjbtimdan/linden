@@ -9,7 +9,7 @@ import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 
 class DefaultDataSeederTest : StringSpec({
-    "seeds the default categories and accounts into an empty database" {
+    "seeds the Groceries sample category and accounts into an empty database" {
         val database = lindenDatabase()
         val categoryDao = CategoryDao(database.categoryQueries)
         val accountDao = AccountDao(database.accountQueries)
@@ -17,42 +17,9 @@ class DefaultDataSeederTest : StringSpec({
         DefaultDataSeeder(database).seedIfEmpty(Currency.CHF)
 
         val categories = categoryDao.getAll().first()
-        categories.map { it.name } shouldContainExactly listOf(
-            "Bills",
-            "Car",
-            "Education",
-            "Gifts",
-            "Groceries",
-            "Holidays",
-            "House",
-            "Interest",
-            "Pets",
-            "Public Transport",
-            "Refunds",
-            "Restaurants",
-            "Salary",
-        )
-        categories.filter { it.type == CategoryType.Expense }.map { it.name } shouldContainExactly listOf(
-            "Bills",
-            "Car",
-            "Education",
-            "Groceries",
-            "Holidays",
-            "House",
-            "Pets",
-            "Public Transport",
-            "Restaurants",
-        )
-        categories.filter { it.type == CategoryType.Income }.map { it.name } shouldContainExactly listOf(
-            "Gifts",
-            "Interest",
-            "Refunds",
-            "Salary",
-        )
-        categories.first { it.name == "Groceries" }.icon shouldBe CategoryIcon.ShoppingCart
-        categories.first { it.name == "Public Transport" }.icon shouldBe CategoryIcon.DirectionsBus
-        categories.first { it.name == "Salary" }.icon shouldBe CategoryIcon.Savings
-        categories.first { it.name == "Gifts" }.icon shouldBe CategoryIcon.FavoriteBorder
+        categories.map { it.name } shouldContainExactly listOf("Groceries")
+        categories.single().type shouldBe CategoryType.Expense
+        categories.single().icon shouldBe CategoryIcon.ShoppingCart
 
         accountDao.getAll().first().map { it.name } shouldContainExactly
             listOf("Current Account", "Savings Account")
@@ -117,7 +84,7 @@ class DefaultDataSeederTest : StringSpec({
         seeder.seedIfEmpty(Currency.CHF)
         seeder.seedIfEmpty(Currency.CHF)
 
-        categoryDao.getAll().first().size shouldBe 13
+        categoryDao.getAll().first().size shouldBe 1
         accountDao.getAll().first().size shouldBe 2
     }
 })

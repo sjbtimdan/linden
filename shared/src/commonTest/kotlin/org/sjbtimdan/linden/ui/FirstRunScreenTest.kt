@@ -55,12 +55,47 @@ private fun access(supported: Boolean, granted: Boolean = false, onOpen: () -> U
 @OptIn(ExperimentalTestApi::class)
 class FirstRunScreenTest : StringSpec({
 
-    "firstRunSteps opens on welcome, collects preferences and accounts, then optional capture" {
+    "firstRunSteps opens on welcome, collects preferences, accounts and categories, then optional capture" {
         firstRunSteps(captureSupported = false) shouldBe
-            listOf(FirstRunStep.Welcome, FirstRunStep.Setup, FirstRunStep.Accounts)
+            listOf(FirstRunStep.Welcome, FirstRunStep.Setup, FirstRunStep.Accounts, FirstRunStep.Categories)
 
         firstRunSteps(captureSupported = true) shouldBe
-            listOf(FirstRunStep.Welcome, FirstRunStep.Setup, FirstRunStep.Accounts, FirstRunStep.Capture)
+            listOf(
+                FirstRunStep.Welcome,
+                FirstRunStep.Setup,
+                FirstRunStep.Accounts,
+                FirstRunStep.Categories,
+                FirstRunStep.Capture,
+            )
+    }
+
+    "the categories step shows the one sample category a fresh install starts with" {
+        runFirstRunTest {
+            setContent {
+                FirstRunScreen(onComplete = { _, _, _, _, _ -> })
+            }
+
+            advance(3)
+
+            onNodeWithText("Set up your categories").assertIsDisplayed()
+            onNodeWithText("Linden starts with one sample category. You can add more at any time in the Settings.")
+                .assertIsDisplayed()
+            onNodeWithTag("firstRunCategorySample").assertIsDisplayed()
+            onNodeWithText("Groceries").assertIsDisplayed()
+        }
+    }
+
+    "back returns from the categories step to the accounts step" {
+        runFirstRunTest {
+            setContent {
+                FirstRunScreen(onComplete = { _, _, _, _, _ -> })
+            }
+
+            advance(3)
+            onNodeWithTag("firstRunBack").performClick()
+
+            onNodeWithText("Set up your accounts").assertIsDisplayed()
+        }
     }
 
     "starts on the welcome step with the app's promise and features" {
@@ -117,7 +152,7 @@ class FirstRunScreenTest : StringSpec({
                 }
             }
 
-            advance(3)
+            advance(4)
 
             completed shouldBe Triple(AppLanguage.ENGLISH, Currency.USD, ThemeMode.SYSTEM)
             accounts shouldBe listOf(
@@ -136,7 +171,7 @@ class FirstRunScreenTest : StringSpec({
 
             advance()
             onNodeWithTag("firstRunCurrency-CHF").performClick()
-            advance(2)
+            advance(3)
 
             completed shouldBe Currency.CHF
         }
@@ -154,7 +189,7 @@ class FirstRunScreenTest : StringSpec({
             advance()
             onNodeWithTag("firstRunLanguage-FRENCH").performClick()
             onNodeWithTag("firstRunTheme-DARK").performClick()
-            advance(2)
+            advance(3)
 
             completed shouldBe Triple(AppLanguage.FRENCH, Currency.USD, ThemeMode.DARK)
         }
@@ -169,7 +204,7 @@ class FirstRunScreenTest : StringSpec({
 
             advance()
             onNodeWithTag("firstRunTheme-AMOLED").performClick()
-            advance(2)
+            advance(3)
 
             completed shouldBe ThemeMode.AMOLED
         }
@@ -242,7 +277,7 @@ class FirstRunScreenTest : StringSpec({
 
             advance()
             onNodeWithTag("firstRunCurrency-JPY").performClick()
-            advance(2)
+            advance(3)
 
             accounts shouldBe listOf(
                 AccountSeed("Current Account", Currency.JPY),
@@ -266,7 +301,7 @@ class FirstRunScreenTest : StringSpec({
             onNodeWithTag("firstRunAccountName-1").performTextClearance()
             onNodeWithTag("firstRunAccountName-1").performTextInput("Rainy day")
             onNodeWithTag("firstRunAccountBalance-1").performTextInput("2.50")
-            advance()
+            advance(2)
 
             accounts shouldBe listOf(
                 AccountSeed("Everyday", Currency.JPY, 1_250_000),
@@ -284,7 +319,7 @@ class FirstRunScreenTest : StringSpec({
 
             advance(2)
             onNodeWithTag("firstRunAccountBalance-0").performTextInput("abc1x00.5")
-            advance()
+            advance(2)
 
             accounts?.first()?.initialBalance shouldBe 10_050
         }
@@ -335,7 +370,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(3)
+            advance(4)
             onNodeWithText("Payment capture").assertIsDisplayed()
             onNodeWithTag("firstRunCaptureAccess").assertIsDisplayed()
             onNodeWithTag("firstRunCaptureFind").assertIsDisplayed()
@@ -357,7 +392,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(3)
+            advance(4)
 
             onNodeWithText("Payment capture").assertDoesNotExist()
             onNodeWithTag("firstRunCaptureAccess").assertDoesNotExist()
@@ -374,7 +409,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(3)
+            advance(4)
             onNodeWithTag("firstRunCaptureAllowed").assertIsDisplayed()
             onNodeWithTag("firstRunCaptureAccess").assertDoesNotExist()
             onNodeWithTag("firstRunCaptureFind").assertDoesNotExist()
@@ -390,7 +425,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(3)
+            advance(4)
 
             onNodeWithText("How it works").assertIsDisplayed()
             onNodeWithText("Grant access to Linden.").assertIsDisplayed()
@@ -419,7 +454,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(3)
+            advance(4)
             onNodeWithTag("firstRunCaptureChooseApps").performClick()
 
             completed shouldBe Triple(AppLanguage.ENGLISH, Currency.USD, ThemeMode.SYSTEM)
@@ -437,7 +472,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(4)
+            advance(5)
 
             openCapture shouldBe false
         }
@@ -471,7 +506,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(3)
+            advance(4)
             onNodeWithText("Payment capture").assertIsDisplayed()
             waitForIdle()
 
@@ -479,7 +514,7 @@ class FirstRunScreenTest : StringSpec({
             systemBack!!.invoke()
             waitForIdle()
 
-            onNodeWithText("Set up your accounts").assertIsDisplayed()
+            onNodeWithText("Set up your categories").assertIsDisplayed()
         }
     }
 })
