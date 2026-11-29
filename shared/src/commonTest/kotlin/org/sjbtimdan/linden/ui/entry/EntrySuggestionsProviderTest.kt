@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
@@ -33,6 +34,7 @@ import org.sjbtimdan.linden.predictions.UPCOMING_ENABLED
 import org.sjbtimdan.linden.time.FakeClock
 import org.sjbtimdan.linden.time.TEST_NOW
 import org.sjbtimdan.linden.ui.onTestMain
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalTestApi::class)
@@ -366,6 +368,40 @@ class EntrySuggestionsProviderTest : StringSpec({
 
             provider.accountSuggestions.awaitNotEmpty() shouldContainExactly listOf(current.id)
             provider.categorySuggestions.awaitNotEmpty() shouldContainExactly listOf(groceries.id)
+        }
+    }
+
+    "the injected zone decides which entries count as entered today" {
+        onTestMain {
+            runComposeUiTest {
+                val database = lindenDatabase()
+                val entryDao = EntryDao(database.entryQueries)
+                val accountDao = AccountDao(database.accountQueries)
+                val categoryDao = CategoryDao(database.categoryQueries)
+                val (main, groceries) = seed(accountDao, categoryDao)
+                val now = Instant.parse("2026-11-30T23:30:00Z")
+                // At `now`, Zurich is already Dec 1 while UTC is still Nov 30,
+                // so the first entry counts as "entered today" only in UTC.
+                val morning = Instant.parse("2026-11-30T00:30:00Z")
+                entryDao.create(ExpenseEntry(0, groceries, "Coffee", main, 450, createdAt = morning))
+                entryDao.create(
+                    ExpenseEntry(0, groceries, "Coffee", main, 450, createdAt = morning.minus(1.days)),
+                )
+                val draft = MutableStateFlow(EntryDraft.forNew(EntryType.Expense, clock = FakeClock(now = now)))
+                fun provider(zone: TimeZone) = EntrySuggestionsProvider(
+                    entryDao,
+                    categoryDao,
+                    accountDao,
+                    draft,
+                    CoroutineScope(Dispatchers.Main),
+                    descriptionDebounceMillis = 0,
+                    clock = FakeClock(now = now),
+                    zone = zone,
+                )
+
+                provider(TimeZone.of("Europe/Zurich")).quickEntries.awaitDescriptions(listOf("Coffee"))
+                provider(TimeZone.UTC).quickEntries.awaitEquals(emptyList())
+            }
         }
     }
 })

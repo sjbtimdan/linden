@@ -73,6 +73,7 @@ class EntrySuggestionsProvider(
     private val scope: CoroutineScope,
     descriptionDebounceMillis: Long = DESCRIPTION_DEBOUNCE_MILLIS,
     private val clock: AppClock,
+    private val zone: TimeZone = TimeZone.currentSystemDefault(),
     private val started: SharingStarted = ScreenStateSharing,
 ) {
     /** Entries of the draft's type from the last [PREDICTION_HORIZON_MONTHS] months. */
@@ -151,7 +152,7 @@ class EntrySuggestionsProvider(
             entries = entries,
             input = state.fieldInput(),
             now = clock.now(),
-            timeZone = TimeZone.currentSystemDefault(),
+            timeZone = zone,
             topN = PREDICTION_TOP_N,
             fallback = fallback,
         )
@@ -166,7 +167,7 @@ class EntrySuggestionsProvider(
             entries = entries,
             input = state.fieldInput(),
             now = clock.now(),
-            timeZone = TimeZone.currentSystemDefault(),
+            timeZone = zone,
             topN = PREDICTION_TOP_N,
             fallback = fallback,
         )
@@ -197,7 +198,7 @@ class EntrySuggestionsProvider(
             entries = entries,
             input = state.fieldInput(),
             now = clock.now(),
-            timeZone = TimeZone.currentSystemDefault(),
+            timeZone = zone,
             topN = QUICK_ENTRY_TOP_N,
             target = state.createdAt,
             suppressed = suppressed,
@@ -218,7 +219,7 @@ class EntrySuggestionsProvider(
                 entries = entries,
                 type = state.type,
                 now = clock.now(),
-                timeZone = TimeZone.currentSystemDefault(),
+                timeZone = zone,
                 suppressed = suppressed,
             )
         }
@@ -278,7 +279,7 @@ class EntrySuggestionsProvider(
         .stateFlow(scope, emptyList(), started)
 
     private fun horizonCutoffMillis(): Long = clock.now()
-        .minus(PREDICTION_HORIZON_MONTHS, DateTimeUnit.MONTH, TimeZone.currentSystemDefault())
+        .minus(PREDICTION_HORIZON_MONTHS, DateTimeUnit.MONTH, zone)
         .toEpochMilliseconds()
 
     private fun EntryDraft.fieldInput(): FieldPredictionInput = FieldPredictionInput(

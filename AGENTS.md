@@ -96,7 +96,8 @@ git describe). It is generated code — never edit it.
 - **Time is always injected, never read statically** (since 2026-09-12): new code that needs "now"/"today" takes
   `clock: AppClock = SystemClock` (`time/AppClock.kt`: `now(): Instant` + `todayIn(zone): LocalDate`) and must not call
   `Clock.System.now()`/`todayIn` directly. Tests inject `FakeClock` (mutable `now`/`today`, shared `TEST_NOW`).
-  Zone reads (`TimeZone.currentSystemDefault()`) stay static — only *time* is injected.
+  Zone is injected alongside the clock as `zone: TimeZone = TimeZone.currentSystemDefault()` — new code takes the injected
+  zone rather than reading it at the use site.
   Enforced by `ArchitectureInvariantsTest` (jvmTest) for app sources; the only allowed `Clock.System` caller is
   `time/AppClock.kt` itself.
 - **State must survive configuration changes** (since 2026-09-10): `App` keeps the active `Screen` in

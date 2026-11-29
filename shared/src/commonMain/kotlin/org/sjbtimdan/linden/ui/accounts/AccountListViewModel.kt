@@ -25,6 +25,7 @@ class AccountListViewModel(
     settingsDao: SettingsDao,
     allEntries: StateFlow<List<Entry>>,
     initialHideEntryTotal: Boolean = false,
+    zone: TimeZone = TimeZone.currentSystemDefault(),
     logger: AppLogger = NoOpAppLogger,
     flowPolicy: FlowPolicy = FlowPolicy.Production,
 ) : SearchableListViewModel(logger, flowPolicy) {
@@ -50,7 +51,7 @@ class AccountListViewModel(
         searchableAccounts.all,
         allEntries,
     ) { accounts, entries ->
-        accountBalancesAtEnd(entries, cutoff = null, accounts, TimeZone.currentSystemDefault())
+        accountBalancesAtEnd(entries, cutoff = null, accounts, zone)
             .associate { item -> item.account.id to item.balance }
     }.flowOn(computationDispatcher)
         .stateFlow(emptyMap())

@@ -57,6 +57,7 @@ class EntryPointViewModel(
         draft,
         viewModelScope,
         clock = clock,
+        zone = zone,
         started = flowPolicy.started,
     )
 
