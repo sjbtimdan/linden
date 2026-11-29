@@ -5,11 +5,13 @@
     "paths": ["../compose-kotlin-agent-skills"]
   },
   "mcp": {
-    "intellij": {
-      "type": "remote",
-      "url": "http://127.0.0.1:64342/sse",
-      "headers": {
-        "IJ_MCP_SERVER_PROJECT_PATH": "/Users/steve/Dev/linden"
+    "servers": {
+      "intellij": {
+        "type": "local",
+        "command": ["sh", "scripts/mcp-intellij.sh"],
+        "timeout": {
+          "startup": 60000
+        }
       }
     }
   }
