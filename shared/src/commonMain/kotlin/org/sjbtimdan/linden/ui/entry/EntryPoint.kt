@@ -100,6 +100,16 @@ fun EntryPoint(
         }
     }
 
+    // The first-entry coach points a freshly set-up user at the form. Saveable
+    // so a rotation does not reopen it, and retired for good once an entry exists
+    // — even if that entry is later deleted.
+    val hasEntries by viewModel.hasEntries.collectAsState()
+    var firstEntryCoachDismissed by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(hasEntries) {
+        if (hasEntries) firstEntryCoachDismissed = true
+    }
+    val showFirstEntryCoach = setupComplete && !firstEntryCoachDismissed && !hasEntries
+
     var fieldFocused by remember { mutableStateOf(false) }
 
     // Once the user starts a draft the hero card and the rates banner shrink to
@@ -223,6 +233,11 @@ fun EntryPoint(
                 onSetRates = onNavigateToRates,
                 onNavigateToInsights = onNavigateToInsights,
             )
+
+            if (showFirstEntryCoach) {
+                Spacer(modifier = Modifier.height(12.dp))
+                FirstEntryCoach(onDismiss = { firstEntryCoachDismissed = true })
+            }
         }
         if (fieldFocused) {
             Row(

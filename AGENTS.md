@@ -118,8 +118,11 @@ git describe). It is generated code — never edit it.
 - **First-run flow**: `AppRoot`/`AppRootViewModel` start in `Loading`, then `FirstRun` (no default currency set) or
   `Ready`. `FirstRunScreen` opens on a Welcome step, then collects language, currency and theme together on one Setup
   step (language and theme preview live via `ApplyLanguageOverride`/`LindenTheme`; the currency is preselected from the
-  device locale by `suggestedCurrency` in `ui/FirstRunCurrency.kt`, with an `initialCurrency` seam for tests), then
-  `completeFirstRun(language, currency, theme)` writes them and triggers `DefaultDataSeeder` (default categories/accounts).
+  device locale by `suggestedCurrency` in `ui/FirstRunCurrency.kt`, with an `initialCurrency` seam for tests). An Accounts
+  step (`ui/FirstRunAccounts.kt`) then offers two editable presets — name, per-account currency and opening balance —
+  validated before Continue and saved across rotation by `accountDraftListSaver`; `completeFirstRun(language, currency,
+  theme, accounts)` writes the settings and seeds those accounts plus the default categories. A fresh user sees the
+  `FirstEntryCoach` card on Entry until they dismiss it or add an entry (saveable, so rotation cannot replay it).
   Nothing is written at startup otherwise. Where the platform
   supports it, the same screen introduces payment capture and offers the system notification-access grant
   (`NotificationAccess` passed in for tests); the step lists how to finish setup and add a banking app (Settings →

@@ -119,9 +119,10 @@ class AppRootTest : StringSpec({
 
                     onNodeWithTag("firstRunScreen").assertIsDisplayed()
 
-                    // Welcome → Make it yours (then completes).
+                    // Welcome → Make it yours → Accounts (then completes).
                     onNodeWithTag("firstRunContinue").performClick()
                     onNodeWithTag("firstRunCurrency-USD").performClick()
+                    onNodeWithTag("firstRunContinue").performClick()
                     onNodeWithTag("firstRunContinue").performClick()
                     waitForIdle()
 

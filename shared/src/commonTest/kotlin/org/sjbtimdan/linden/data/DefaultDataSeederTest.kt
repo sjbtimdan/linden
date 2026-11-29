@@ -69,6 +69,25 @@ class DefaultDataSeederTest : StringSpec({
         accounts.all { it.initialBalance == 0L } shouldBe true
     }
 
+    "seeds the accounts supplied by the wizard with their own currencies and balances" {
+        val database = lindenDatabase()
+        val accountDao = AccountDao(database.accountQueries)
+
+        DefaultDataSeeder(database).seedIfEmpty(
+            Currency.CHF,
+            listOf(
+                AccountSeed("Everyday", Currency.EUR, 125_000),
+                AccountSeed("Savings", Currency.USD, 5_000),
+            ),
+        )
+
+        val accounts = accountDao.getAll().first()
+        accounts.map { Triple(it.name, it.currency, it.initialBalance) } shouldBe listOf(
+            Triple("Everyday", Currency.EUR, 125_000L),
+            Triple("Savings", Currency.USD, 5_000L),
+        )
+    }
+
     "does not seed when the database already has an account" {
         val database = lindenDatabase()
         val categoryDao = CategoryDao(database.categoryQueries)

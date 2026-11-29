@@ -5,6 +5,7 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import org.sjbtimdan.linden.data.AccountDao
+import org.sjbtimdan.linden.data.AccountSeed
 import org.sjbtimdan.linden.data.FakeFxRatesSource
 import org.sjbtimdan.linden.data.SettingsDao
 import org.sjbtimdan.linden.data.lindenDatabase
@@ -103,6 +104,26 @@ class AppRootViewModelTest : StringSpec({
             accounts.map { it.currency } shouldBe listOf(Currency.EUR, Currency.EUR)
             ready.startInCaptureSettings shouldBe false
             ready.justCompletedSetup shouldBe true
+        }
+    }
+
+    "completeFirstRun seeds the accounts chosen in the wizard" {
+        onTestMain {
+            val viewModel = AppRootViewModel { testDependencies(firstRun = true) }
+            val dependencies = (viewModel.state.value as AppRootState.FirstRun).dependencies
+            val seeds = listOf(
+                AccountSeed("Everyday", Currency.EUR, 125_000),
+                AccountSeed("Savings", Currency.USD, 5_000),
+            )
+
+            viewModel.completeFirstRun(AppLanguage.ENGLISH, Currency.EUR, ThemeMode.SYSTEM, seeds)
+            viewModel.state.first { it is AppRootState.Ready }
+
+            val accounts = AccountDao(dependencies.database.accountQueries).getAll().first()
+            accounts.map { Triple(it.name, it.currency, it.initialBalance) } shouldBe listOf(
+                Triple("Everyday", Currency.EUR, 125_000L),
+                Triple("Savings", Currency.USD, 5_000L),
+            )
         }
     }
 

@@ -39,7 +39,11 @@ fun AppRoot(logger: AppLogger = NoOpAppLogger, createDependencies: suspend () ->
 
         // FirstRunScreen carries its own theme and language override so the
         // welcome page can preview both choices live.
-        is AppRootState.FirstRun -> FirstRunScreen(onComplete = viewModel::completeFirstRun)
+        is AppRootState.FirstRun -> FirstRunScreen(
+            onComplete = { language, currency, theme, accounts, openCapture ->
+                viewModel.completeFirstRun(language, currency, theme, accounts, openCapture)
+            },
+        )
 
         AppRootState.Failed -> MaterialTheme {
             StartupError(onRetry = viewModel::retry)

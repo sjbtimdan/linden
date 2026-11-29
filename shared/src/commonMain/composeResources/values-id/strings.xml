@@ -26,6 +26,13 @@
     <string name="first_run_choose_currency">Pilih mata uang Anda</string>
     <string name="first_run_choose_theme">Pilih tema Anda</string>
     <string name="first_run_setup_title">Sesuaikan</string>
+    <string name="first_run_accounts_title">Siapkan akun Anda</string>
+    <string name="first_run_accounts_body">Linden dimulai dengan dua akun. Ubah namanya, pilih mata uang, dan tambahkan saldo awal jika Anda sudah mencatat uang di sana.</string>
+    <string name="first_run_account_current">Rekening</string>
+    <string name="first_run_account_savings">Tabungan</string>
+    <string name="first_run_accounts_hint">Anda dapat menambahkan akun lain kapan saja di Pengaturan.</string>
+    <string name="first_entry_coach_title">Siap untuk entri pertama Anda?</string>
+    <string name="first_entry_coach_body">Tambahkan pengeluaran, pemasukan, atau transfer untuk memulai buku besar Anda. Saran akan muncul seiring berjalannya waktu.</string>
     <string name="first_run_continue">Lanjutkan</string>
     <string name="first_run_complete">Penyiapan selesai. Anda dapat mengubah bahasa, mata uang, dan tema kapan saja di Pengaturan.</string>
     <string name="first_run_capture_allowed">Akses notifikasi diizinkan</string>

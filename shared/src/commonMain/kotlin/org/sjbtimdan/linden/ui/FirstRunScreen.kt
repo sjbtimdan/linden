@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import org.sjbtimdan.linden.data.AccountSeed
 import org.sjbtimdan.linden.model.AppLanguage
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.ThemeMode
@@ -41,6 +42,9 @@ import org.sjbtimdan.linden.resources.capture_enable
 import org.sjbtimdan.linden.resources.capture_intro
 import org.sjbtimdan.linden.resources.capture_title
 import org.sjbtimdan.linden.resources.common_back
+import org.sjbtimdan.linden.resources.first_run_account_current
+import org.sjbtimdan.linden.resources.first_run_account_savings
+import org.sjbtimdan.linden.resources.first_run_accounts_title
 import org.sjbtimdan.linden.resources.first_run_capture_allowed
 import org.sjbtimdan.linden.resources.first_run_capture_choose_now
 import org.sjbtimdan.linden.resources.first_run_capture_find
@@ -61,24 +65,26 @@ import org.sjbtimdan.linden.ui.entry.platformLocaleTag
 import org.sjbtimdan.linden.ui.theme.LindenTheme
 
 /** The ordered steps of the first-run wizard. */
-internal enum class FirstRunStep { Welcome, Setup, Capture }
+internal enum class FirstRunStep { Welcome, Setup, Accounts, Capture }
 
 /** The wizard steps; payment capture is only offered where the platform supports it. */
 internal fun firstRunSteps(captureSupported: Boolean): List<FirstRunStep> = buildList {
     add(FirstRunStep.Welcome)
     add(FirstRunStep.Setup)
+    add(FirstRunStep.Accounts)
     if (captureSupported) add(FirstRunStep.Capture)
 }
 
 /**
  * Shown once on a fresh install, before the app: a short wizard that opens
  * with what Linden does, then collects language, currency and theme together
- * on one screen so the three choices can be made side by side. The language
- * and theme preview live — picking one re-composes every step in it — and
- * nothing is persisted until the last step's Continue, which passes all three
- * choices to [onComplete]; the resolved system language, a currency suggested
- * by the device locale and the System theme are pre-selected so the wizard
- * always reaches the end.
+ * on one screen so the three choices can be made side by side, then lets the
+ * user name two starter accounts, give each its own currency and enter an
+ * opening balance. The language and theme preview live — picking one
+ * re-composes every step in it — and nothing is persisted until the last step's
+ * Continue, which passes the choices and the accounts to [onComplete]; the
+ * resolved system language, a currency suggested by the device locale and the
+ * System theme are pre-selected so the wizard always reaches the end.
  *
  * Where the platform has notification capture (Android), a dedicated step
  * introduces it, explains the three steps to turn it on and offers the system
@@ -102,15 +108,27 @@ fun FirstRunScreen(
     systemBackHandler: @Composable (enabled: Boolean, onBack: () -> Unit) -> Unit = { enabled, onBack ->
         BackHandler(enabled, onBack)
     },
-    onComplete: (AppLanguage, Currency, ThemeMode, openCaptureSettings: Boolean) -> Unit,
+    onComplete: (
+        AppLanguage,
+        Currency,
+        ThemeMode,
+        accounts: List<AccountSeed>,
+        openCaptureSettings: Boolean,
+    ) -> Unit,
 ) {
     var language by rememberSaveable {
         mutableStateOf(AppLanguage.resolve(AppLanguage.SYSTEM, platformLocaleTag()))
     }
     var currency by rememberSaveable { mutableStateOf(initialCurrency) }
     var theme by rememberSaveable { mutableStateOf(ThemeMode.SYSTEM) }
+    val currentAccountName = stringResource(Res.string.first_run_account_current)
+    val savingsAccountName = stringResource(Res.string.first_run_account_savings)
+    var accountDrafts by rememberSaveable(saver = accountDraftListSaver) {
+        mutableStateOf(defaultAccountDrafts(currentAccountName, savingsAccountName))
+    }
     var stepIndex by rememberSaveable { mutableIntStateOf(0) }
 
+    val accountSeeds = accountDrafts.toAccountSeeds(currency)
     val steps = firstRunSteps(access.supported)
     val step = steps[stepIndex]
     val goBack: () -> Unit = { if (stepIndex > 0) stepIndex-- }
@@ -156,9 +174,15 @@ fun FirstRunScreen(
                             onTheme = { theme = it },
                         )
 
+                        FirstRunStep.Accounts -> AccountsStep(
+                            defaultCurrency = currency,
+                            drafts = accountDrafts,
+                            onDraftsChange = { accountDrafts = it },
+                        )
+
                         FirstRunStep.Capture -> CaptureStep(
                             access = access,
-                            onChooseApps = { onComplete(language, currency, theme, true) },
+                            onChooseApps = { onComplete(language, currency, theme, accountSeeds, true) },
                         )
                     }
                 }
@@ -166,10 +190,12 @@ fun FirstRunScreen(
                 FirstRunFooter(
                     canGoBack = stepIndex > 0,
                     isWelcome = step == FirstRunStep.Welcome,
+                    continueEnabled = step != FirstRunStep.Accounts ||
+                        accountDrafts.isValidForSetup(currency),
                     onBack = goBack,
                     onContinue = {
                         if (stepIndex == steps.lastIndex) {
-                            onComplete(language, currency, theme, false)
+                            onComplete(language, currency, theme, accountSeeds, false)
                         } else {
                             stepIndex++
                         }
@@ -183,6 +209,7 @@ fun FirstRunScreen(
 @Composable
 private fun stepTitle(step: FirstRunStep): String = when (step) {
     FirstRunStep.Setup -> stringResource(Res.string.first_run_setup_title)
+    FirstRunStep.Accounts -> stringResource(Res.string.first_run_accounts_title)
     FirstRunStep.Capture -> stringResource(Res.string.capture_title)
     FirstRunStep.Welcome -> ""
 }
@@ -324,7 +351,13 @@ private fun CaptureStepRow(number: Int, text: String) {
 }
 
 @Composable
-private fun FirstRunFooter(canGoBack: Boolean, isWelcome: Boolean, onBack: () -> Unit, onContinue: () -> Unit) {
+private fun FirstRunFooter(
+    canGoBack: Boolean,
+    isWelcome: Boolean,
+    continueEnabled: Boolean = true,
+    onBack: () -> Unit,
+    onContinue: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -342,6 +375,7 @@ private fun FirstRunFooter(canGoBack: Boolean, isWelcome: Boolean, onBack: () ->
         }
         Button(
             onClick = onContinue,
+            enabled = continueEnabled,
             modifier = Modifier
                 .weight(1f)
                 .testTag("firstRunContinue"),

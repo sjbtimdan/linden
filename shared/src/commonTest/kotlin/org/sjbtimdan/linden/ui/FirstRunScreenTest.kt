@@ -3,14 +3,20 @@ package org.sjbtimdan.linden.ui
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import org.sjbtimdan.linden.data.AccountSeed
 import org.sjbtimdan.linden.model.AppLanguage
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.ThemeMode
@@ -49,18 +55,18 @@ private fun access(supported: Boolean, granted: Boolean = false, onOpen: () -> U
 @OptIn(ExperimentalTestApi::class)
 class FirstRunScreenTest : StringSpec({
 
-    "firstRunSteps starts on welcome, collects preferences together and omits capture when unsupported" {
+    "firstRunSteps opens on welcome, collects preferences and accounts, then optional capture" {
         firstRunSteps(captureSupported = false) shouldBe
-            listOf(FirstRunStep.Welcome, FirstRunStep.Setup)
+            listOf(FirstRunStep.Welcome, FirstRunStep.Setup, FirstRunStep.Accounts)
 
         firstRunSteps(captureSupported = true) shouldBe
-            listOf(FirstRunStep.Welcome, FirstRunStep.Setup, FirstRunStep.Capture)
+            listOf(FirstRunStep.Welcome, FirstRunStep.Setup, FirstRunStep.Accounts, FirstRunStep.Capture)
     }
 
     "starts on the welcome step with the app's promise and features" {
         runFirstRunTest {
             setContent {
-                FirstRunScreen(onComplete = { _, _, _, _ -> })
+                FirstRunScreen(onComplete = { _, _, _, _, _ -> })
             }
 
             onNodeWithText("Welcome to Linden").assertIsDisplayed()
@@ -77,7 +83,7 @@ class FirstRunScreenTest : StringSpec({
     "shows language, currency and theme together with pre-selected choices" {
         runFirstRunTest {
             setContent {
-                FirstRunScreen(onComplete = { _, _, _, _ -> })
+                FirstRunScreen(onComplete = { _, _, _, _, _ -> })
             }
 
             advance()
@@ -92,7 +98,7 @@ class FirstRunScreenTest : StringSpec({
     "uses an injected initial currency instead of the locale suggestion" {
         runFirstRunTest {
             setContent {
-                FirstRunScreen(initialCurrency = Currency.JPY, onComplete = { _, _, _, _ -> })
+                FirstRunScreen(initialCurrency = Currency.JPY, onComplete = { _, _, _, _, _ -> })
             }
 
             advance()
@@ -103,15 +109,21 @@ class FirstRunScreenTest : StringSpec({
     "completes with the pre-selected choices by advancing to the end" {
         runFirstRunTest {
             var completed: Triple<AppLanguage, Currency, ThemeMode>? = null
+            var accounts: List<AccountSeed>? = null
             setContent {
-                FirstRunScreen { language, currency, theme, _ ->
+                FirstRunScreen { language, currency, theme, chosenAccounts, _ ->
                     completed = Triple(language, currency, theme)
+                    accounts = chosenAccounts
                 }
             }
 
-            advance(2)
+            advance(3)
 
             completed shouldBe Triple(AppLanguage.ENGLISH, Currency.USD, ThemeMode.SYSTEM)
+            accounts shouldBe listOf(
+                AccountSeed("Current Account", Currency.USD),
+                AccountSeed("Savings Account", Currency.USD),
+            )
         }
     }
 
@@ -119,12 +131,12 @@ class FirstRunScreenTest : StringSpec({
         runFirstRunTest {
             var completed: Currency? = null
             setContent {
-                FirstRunScreen { _, currency, _, _ -> completed = currency }
+                FirstRunScreen { _, currency, _, _, _ -> completed = currency }
             }
 
             advance()
             onNodeWithTag("firstRunCurrency-CHF").performClick()
-            advance()
+            advance(2)
 
             completed shouldBe Currency.CHF
         }
@@ -134,7 +146,7 @@ class FirstRunScreenTest : StringSpec({
         runFirstRunTest {
             var completed: Triple<AppLanguage, Currency, ThemeMode>? = null
             setContent {
-                FirstRunScreen { language, currency, theme, _ ->
+                FirstRunScreen { language, currency, theme, _, _ ->
                     completed = Triple(language, currency, theme)
                 }
             }
@@ -142,7 +154,7 @@ class FirstRunScreenTest : StringSpec({
             advance()
             onNodeWithTag("firstRunLanguage-FRENCH").performClick()
             onNodeWithTag("firstRunTheme-DARK").performClick()
-            advance()
+            advance(2)
 
             completed shouldBe Triple(AppLanguage.FRENCH, Currency.USD, ThemeMode.DARK)
         }
@@ -152,12 +164,12 @@ class FirstRunScreenTest : StringSpec({
         runFirstRunTest {
             var completed: ThemeMode? = null
             setContent {
-                FirstRunScreen { _, _, theme, _ -> completed = theme }
+                FirstRunScreen { _, _, theme, _, _ -> completed = theme }
             }
 
             advance()
             onNodeWithTag("firstRunTheme-AMOLED").performClick()
-            advance()
+            advance(2)
 
             completed shouldBe ThemeMode.AMOLED
         }
@@ -166,7 +178,7 @@ class FirstRunScreenTest : StringSpec({
     "picking a language previews it immediately" {
         runFirstRunTest {
             setContent {
-                FirstRunScreen(onComplete = { _, _, _, _ -> })
+                FirstRunScreen(onComplete = { _, _, _, _, _ -> })
             }
 
             advance()
@@ -179,7 +191,7 @@ class FirstRunScreenTest : StringSpec({
     "the combined screen renders in the picked language" {
         runFirstRunTest {
             setContent {
-                FirstRunScreen(onComplete = { _, _, _, _ -> })
+                FirstRunScreen(onComplete = { _, _, _, _, _ -> })
             }
 
             advance()
@@ -194,7 +206,7 @@ class FirstRunScreenTest : StringSpec({
     "back returns from the setup screen to the welcome step" {
         runFirstRunTest {
             setContent {
-                FirstRunScreen(onComplete = { _, _, _, _ -> })
+                FirstRunScreen(onComplete = { _, _, _, _, _ -> })
             }
 
             advance()
@@ -204,17 +216,126 @@ class FirstRunScreenTest : StringSpec({
         }
     }
 
+    "the accounts step starts with the two editable presets in the chosen currency" {
+        runFirstRunTest {
+            setContent {
+                FirstRunScreen(onComplete = { _, _, _, _, _ -> })
+            }
+
+            advance(2)
+
+            onNodeWithText("Set up your accounts").assertIsDisplayed()
+            onNodeWithTag("firstRunAccountName-0").assertTextEquals("Name", "Current Account")
+            onNodeWithTag("firstRunAccountName-1").assertTextEquals("Name", "Savings Account")
+            onNodeWithTag("firstRunAccountCurrency-0-USD").assertIsSelected()
+            onNodeWithTag("firstRunAccountCurrency-1-USD").assertIsSelected()
+            onNodeWithTag("firstRunAccountBalance-0").assertTextEquals("Initial balance", "")
+        }
+    }
+
+    "account presets follow the setup currency until given their own" {
+        runFirstRunTest {
+            var accounts: List<AccountSeed>? = null
+            setContent {
+                FirstRunScreen { _, _, _, chosenAccounts, _ -> accounts = chosenAccounts }
+            }
+
+            advance()
+            onNodeWithTag("firstRunCurrency-JPY").performClick()
+            advance(2)
+
+            accounts shouldBe listOf(
+                AccountSeed("Current Account", Currency.JPY),
+                AccountSeed("Savings Account", Currency.JPY),
+            )
+        }
+    }
+
+    "renamed accounts, per-account currencies and opening balances reach completion" {
+        runFirstRunTest {
+            var accounts: List<AccountSeed>? = null
+            setContent {
+                FirstRunScreen { _, _, _, chosenAccounts, _ -> accounts = chosenAccounts }
+            }
+
+            advance(2)
+            onNodeWithTag("firstRunAccountName-0").performTextClearance()
+            onNodeWithTag("firstRunAccountName-0").performTextInput("Everyday")
+            onNodeWithTag("firstRunAccountCurrency-0-JPY").performClick()
+            onNodeWithTag("firstRunAccountBalance-0").performTextInput("12,500")
+            onNodeWithTag("firstRunAccountName-1").performTextClearance()
+            onNodeWithTag("firstRunAccountName-1").performTextInput("Rainy day")
+            onNodeWithTag("firstRunAccountBalance-1").performTextInput("2.50")
+            advance()
+
+            accounts shouldBe listOf(
+                AccountSeed("Everyday", Currency.JPY, 1_250_000),
+                AccountSeed("Rainy day", Currency.USD, 250),
+            )
+        }
+    }
+
+    "the opening balance field filters out non-amount characters" {
+        runFirstRunTest {
+            var accounts: List<AccountSeed>? = null
+            setContent {
+                FirstRunScreen { _, _, _, chosenAccounts, _ -> accounts = chosenAccounts }
+            }
+
+            advance(2)
+            onNodeWithTag("firstRunAccountBalance-0").performTextInput("abc1x00.5")
+            advance()
+
+            accounts?.first()?.initialBalance shouldBe 10_050
+        }
+    }
+
+    "continue stays disabled while an account name or balance is invalid" {
+        runFirstRunTest {
+            setContent {
+                FirstRunScreen(onComplete = { _, _, _, _, _ -> })
+            }
+
+            advance(2)
+            onNodeWithTag("firstRunAccountName-0").performTextClearance()
+            onNodeWithTag("firstRunContinue").assertIsNotEnabled()
+
+            onNodeWithTag("firstRunAccountName-0").performTextInput("Everyday")
+            onNodeWithTag("firstRunAccountCurrency-0-JPY").performClick()
+            onNodeWithTag("firstRunAccountBalance-0").performTextInput("1000.50")
+            onNodeWithText("Enter a valid amount").assertIsDisplayed()
+            onNodeWithTag("firstRunContinue").assertIsNotEnabled()
+
+            onNodeWithTag("firstRunAccountBalance-0").performTextClearance()
+            onNodeWithTag("firstRunAccountBalance-0").performTextInput("1,000")
+            onNodeWithTag("firstRunContinue").assertIsEnabled()
+        }
+    }
+
+    "back returns from the accounts step to the setup screen" {
+        runFirstRunTest {
+            setContent {
+                FirstRunScreen(onComplete = { _, _, _, _, _ -> })
+            }
+
+            advance(2)
+            onNodeWithTag("firstRunBack").performClick()
+
+            onNodeWithText("Make it yours").assertIsDisplayed()
+        }
+    }
+
     "payment capture is introduced with its grant on its own step when supported" {
         runFirstRunTest {
             var opened = false
             setContent {
                 FirstRunScreen(
-                    onComplete = { _, _, _, _ -> },
+                    onComplete = { _, _, _, _, _ -> },
                     access = access(supported = true, onOpen = { opened = true }),
                 )
             }
 
-            advance(2)
+            advance(3)
             onNodeWithText("Payment capture").assertIsDisplayed()
             onNodeWithTag("firstRunCaptureAccess").assertIsDisplayed()
             onNodeWithTag("firstRunCaptureFind").assertIsDisplayed()
@@ -231,12 +352,12 @@ class FirstRunScreenTest : StringSpec({
             var completed = false
             setContent {
                 FirstRunScreen(
-                    onComplete = { _, _, _, _ -> completed = true },
+                    onComplete = { _, _, _, _, _ -> completed = true },
                     access = access(supported = false),
                 )
             }
 
-            advance(2)
+            advance(3)
 
             onNodeWithText("Payment capture").assertDoesNotExist()
             onNodeWithTag("firstRunCaptureAccess").assertDoesNotExist()
@@ -248,12 +369,12 @@ class FirstRunScreenTest : StringSpec({
         runFirstRunTest {
             setContent {
                 FirstRunScreen(
-                    onComplete = { _, _, _, _ -> },
+                    onComplete = { _, _, _, _, _ -> },
                     access = access(supported = true, granted = true),
                 )
             }
 
-            advance(2)
+            advance(3)
             onNodeWithTag("firstRunCaptureAllowed").assertIsDisplayed()
             onNodeWithTag("firstRunCaptureAccess").assertDoesNotExist()
             onNodeWithTag("firstRunCaptureFind").assertDoesNotExist()
@@ -264,12 +385,12 @@ class FirstRunScreenTest : StringSpec({
         runFirstRunTest {
             setContent {
                 FirstRunScreen(
-                    onComplete = { _, _, _, _ -> },
+                    onComplete = { _, _, _, _, _ -> },
                     access = access(supported = true),
                 )
             }
 
-            advance(2)
+            advance(3)
 
             onNodeWithText("How it works").assertIsDisplayed()
             onNodeWithText("Grant access to Linden.").assertIsDisplayed()
@@ -290,7 +411,7 @@ class FirstRunScreenTest : StringSpec({
             var openCapture: Boolean? = null
             setContent {
                 FirstRunScreen(
-                    onComplete = { language, currency, theme, capture ->
+                    onComplete = { language, currency, theme, _, capture ->
                         completed = Triple(language, currency, theme)
                         openCapture = capture
                     },
@@ -298,7 +419,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(2)
+            advance(3)
             onNodeWithTag("firstRunCaptureChooseApps").performClick()
 
             completed shouldBe Triple(AppLanguage.ENGLISH, Currency.USD, ThemeMode.SYSTEM)
@@ -311,12 +432,12 @@ class FirstRunScreenTest : StringSpec({
             var openCapture: Boolean? = null
             setContent {
                 FirstRunScreen(
-                    onComplete = { _, _, _, capture -> openCapture = capture },
+                    onComplete = { _, _, _, _, capture -> openCapture = capture },
                     access = access(supported = true, granted = true),
                 )
             }
 
-            advance(3)
+            advance(4)
 
             openCapture shouldBe false
         }
@@ -327,7 +448,7 @@ class FirstRunScreenTest : StringSpec({
             var backEnabled: Boolean? = null
             setContent {
                 FirstRunScreen(
-                    onComplete = { _, _, _, _ -> },
+                    onComplete = { _, _, _, _, _ -> },
                     systemBackHandler = { enabled, _ -> backEnabled = enabled },
                 )
             }
@@ -344,13 +465,13 @@ class FirstRunScreenTest : StringSpec({
             var systemBack: (() -> Unit)? = null
             setContent {
                 FirstRunScreen(
-                    onComplete = { _, _, _, _ -> },
+                    onComplete = { _, _, _, _, _ -> },
                     access = access(supported = true),
                     systemBackHandler = { enabled, onBack -> if (enabled) systemBack = onBack },
                 )
             }
 
-            advance(2)
+            advance(3)
             onNodeWithText("Payment capture").assertIsDisplayed()
             waitForIdle()
 
@@ -358,7 +479,7 @@ class FirstRunScreenTest : StringSpec({
             systemBack!!.invoke()
             waitForIdle()
 
-            onNodeWithText("Make it yours").assertIsDisplayed()
+            onNodeWithText("Set up your accounts").assertIsDisplayed()
         }
     }
 })

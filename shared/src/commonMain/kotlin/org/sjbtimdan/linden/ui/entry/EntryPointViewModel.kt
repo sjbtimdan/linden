@@ -3,8 +3,11 @@ package org.sjbtimdan.linden.ui.entry
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
@@ -50,6 +53,10 @@ class EntryPointViewModel(
     logger = logger,
     flowPolicy = flowPolicy,
 ) {
+    /** Whether the ledger has any entry yet; drives the first-entry coach card. */
+    val hasEntries: StateFlow<Boolean> = allEntries.map { it.isNotEmpty() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, allEntries.value.isNotEmpty())
+
     private val suggestions = EntrySuggestionsProvider(
         entryDao,
         categoryDao,

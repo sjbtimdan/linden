@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.sjbtimdan.linden.data.AccountSeed
 import org.sjbtimdan.linden.log.AppFailure
 import org.sjbtimdan.linden.log.AppLogger
 import org.sjbtimdan.linden.log.NoOpAppLogger
@@ -68,12 +69,13 @@ class AppRootViewModel(
         language: AppLanguage,
         currency: Currency,
         theme: ThemeMode,
+        accounts: List<AccountSeed>? = null,
         openCaptureSettings: Boolean = false,
     ) {
         val dependencies = (_state.value as? AppRootState.FirstRun)?.dependencies ?: return
         viewModelScope.launch {
             try {
-                withContext(Dispatchers.IO) { dependencies.completeFirstRun(language, currency, theme) }
+                withContext(Dispatchers.IO) { dependencies.completeFirstRun(language, currency, theme, accounts) }
                 _state.value = AppRootState.Ready(
                     dependencies,
                     startInCaptureSettings = openCaptureSettings,

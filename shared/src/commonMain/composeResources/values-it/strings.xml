@@ -26,6 +26,13 @@
     <string name="first_run_choose_currency">Scegli la valuta</string>
     <string name="first_run_choose_theme">Scegli il tema</string>
     <string name="first_run_setup_title">Personalizza</string>
+    <string name="first_run_accounts_title">Configura i tuoi conti</string>
+    <string name="first_run_accounts_body">Linden parte con due conti. Rinominali, scegli una valuta e aggiungi un saldo iniziale se gestisci già denaro lì.</string>
+    <string name="first_run_account_current">Conto corrente</string>
+    <string name="first_run_account_savings">Conto risparmio</string>
+    <string name="first_run_accounts_hint">Puoi aggiungere altri conti in qualsiasi momento nelle Impostazioni.</string>
+    <string name="first_entry_coach_title">Pronto per la tua prima registrazione?</string>
+    <string name="first_entry_coach_body">Aggiungi una spesa, un'entrata o un trasferimento per avviare il tuo registro. I suggerimenti compariranno man mano.</string>
     <string name="first_run_continue">Continua</string>
     <string name="first_run_complete">Configurazione completata. Puoi cambiare lingua, valuta e tema quando vuoi nelle Impostazioni.</string>
     <string name="first_run_capture_allowed">Accesso alle notifiche consentito</string>

@@ -6,16 +6,26 @@ import org.sjbtimdan.linden.model.CategoryIcon
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 
+/** An account created at the end of first-run setup. */
+data class AccountSeed(
+    val name: String,
+    val currency: Currency,
+    val initialBalance: Long = 0,
+)
+
 /**
  * Populates a brand-new database with a starter set of categories and accounts so
  * the first launch is usable without manual setup. Seeding is skipped as soon as
  * the database holds any account or category, so a user who deletes the
- * defaults does not get them back on the next launch.
+ * defaults does not get them back on the next launch. The first-run wizard can
+ * supply the accounts the user actually chose; without them the historical
+ * default pair is created in [defaultCurrency].
  */
 class DefaultDataSeeder(private val database: LindenDatabase) {
 
-    suspend fun seedIfEmpty(defaultCurrency: Currency) {
+    suspend fun seedIfEmpty(defaultCurrency: Currency, accountSeeds: List<AccountSeed>? = null) {
         if (!isEmpty()) return
+        val seeds = accountSeeds ?: DEFAULT_ACCOUNTS.map { AccountSeed(it, defaultCurrency) }
         database.transaction {
             DEFAULT_EXPENSE_CATEGORIES.forEach { (name, icon) ->
                 database.categoryQueries.insert(name, CategoryType.Expense.name, icon.name)
@@ -23,8 +33,8 @@ class DefaultDataSeeder(private val database: LindenDatabase) {
             DEFAULT_INCOME_CATEGORIES.forEach { (name, icon) ->
                 database.categoryQueries.insert(name, CategoryType.Income.name, icon.name)
             }
-            DEFAULT_ACCOUNTS.forEach { name ->
-                database.accountQueries.insert(name, defaultCurrency.name, 0)
+            seeds.forEach { seed ->
+                database.accountQueries.insert(seed.name, seed.currency.name, seed.initialBalance)
             }
         }
     }

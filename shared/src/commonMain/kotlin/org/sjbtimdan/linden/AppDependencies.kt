@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import org.sjbtimdan.linden.backup.LindenBackupManager
 import org.sjbtimdan.linden.capture.CaptureRepository
 import org.sjbtimdan.linden.data.AccountDao
+import org.sjbtimdan.linden.data.AccountSeed
 import org.sjbtimdan.linden.data.BudgetDao
 import org.sjbtimdan.linden.data.CategoryBudgetService
 import org.sjbtimdan.linden.data.CategoryDao
@@ -223,14 +224,21 @@ class AppDependencies(
 
     /**
      * Completes the first-run setup: persists the chosen language, theme and
-     * default currency, then seeds the starter categories and accounts in that
-     * currency. Called once from the first-run screen before the app is shown.
+     * default currency, then seeds the starter categories and the accounts the
+     * user set up in the wizard. Called once from the first-run screen before
+     * the app is shown. [accounts] is null only for callers outside the wizard
+     * (tests), which keep the historical default pair.
      */
-    suspend fun completeFirstRun(language: AppLanguage, currency: Currency, theme: ThemeMode) {
+    suspend fun completeFirstRun(
+        language: AppLanguage,
+        currency: Currency,
+        theme: ThemeMode,
+        accounts: List<AccountSeed>? = null,
+    ) {
         settingsDao.setLanguage(language)
         settingsDao.setTheme(theme)
         settingsDao.setDefaultCurrency(currency)
-        seeder.seedIfEmpty(currency)
+        seeder.seedIfEmpty(currency, accounts)
     }
 
     /**

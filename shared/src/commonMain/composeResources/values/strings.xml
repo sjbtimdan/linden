@@ -26,6 +26,13 @@
     <string name="first_run_choose_currency">Choose your currency</string>
     <string name="first_run_choose_theme">Choose your theme</string>
     <string name="first_run_setup_title">Make it yours</string>
+    <string name="first_run_accounts_title">Set up your accounts</string>
+    <string name="first_run_accounts_body">Linden starts with two accounts. Rename them, pick a currency and add an opening balance if you already track money there.</string>
+    <string name="first_run_account_current">Current Account</string>
+    <string name="first_run_account_savings">Savings Account</string>
+    <string name="first_run_accounts_hint">You can add more accounts any time in Settings.</string>
+    <string name="first_entry_coach_title">Ready for your first entry?</string>
+    <string name="first_entry_coach_body">Add an expense, income or transfer to start your ledger. Suggestions will appear as you go.</string>
     <string name="first_run_continue">Continue</string>
     <string name="first_run_complete">Setup complete. You can change the language, currency and theme any time in Settings.</string>
     <string name="first_run_capture_allowed">Notification access allowed</string>
