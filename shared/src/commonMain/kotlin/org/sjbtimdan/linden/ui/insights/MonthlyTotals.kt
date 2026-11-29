@@ -3,13 +3,13 @@ package org.sjbtimdan.linden.ui.insights
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
+import org.sjbtimdan.linden.domain.money.sumInDefaultMinor
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.Entry
 import org.sjbtimdan.linden.model.EntryType
 import org.sjbtimdan.linden.model.FxRate
 import org.sjbtimdan.linden.model.dayIn
 import org.sjbtimdan.linden.ui.entry.DateLanguage
-import org.sjbtimdan.linden.ui.money.sumInDefaultMinor
 import kotlin.math.roundToLong
 
 /**

@@ -12,6 +12,9 @@ import org.sjbtimdan.linden.data.CategoryDao
 import org.sjbtimdan.linden.data.EntryDao
 import org.sjbtimdan.linden.data.RatesFlowProvider
 import org.sjbtimdan.linden.data.SettingsDao
+import org.sjbtimdan.linden.domain.accounts.AccountWithBalance
+import org.sjbtimdan.linden.domain.accounts.adjustmentEntry
+import org.sjbtimdan.linden.domain.accounts.balanceAdjustment
 import org.sjbtimdan.linden.log.AppLogger
 import org.sjbtimdan.linden.log.NoOpAppLogger
 import org.sjbtimdan.linden.model.Account
@@ -20,9 +23,6 @@ import org.sjbtimdan.linden.model.Entry
 import org.sjbtimdan.linden.model.EntryType
 import org.sjbtimdan.linden.model.FxRate
 import org.sjbtimdan.linden.time.AppClock
-import org.sjbtimdan.linden.ui.accounts.AccountWithBalance
-import org.sjbtimdan.linden.ui.accounts.adjustmentEntry
-import org.sjbtimdan.linden.ui.accounts.balanceAdjustment
 import org.sjbtimdan.linden.ui.entry.EntryDraft
 import org.sjbtimdan.linden.ui.entry.EntryEditorViewModel
 import org.sjbtimdan.linden.ui.insights.PaceForecast

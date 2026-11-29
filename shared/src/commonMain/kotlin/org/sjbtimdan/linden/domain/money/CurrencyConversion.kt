@@ -1,4 +1,4 @@
-package org.sjbtimdan.linden.ui.money
+package org.sjbtimdan.linden.domain.money
 
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.FxRate

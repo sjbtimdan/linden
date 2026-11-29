@@ -1,8 +1,11 @@
-package org.sjbtimdan.linden.ui.accounts
+package org.sjbtimdan.linden.domain.accounts
 
 import androidx.compose.runtime.Immutable
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import org.sjbtimdan.linden.domain.money.ratesByQuote
+import org.sjbtimdan.linden.domain.money.sumInDefaultMinor
+import org.sjbtimdan.linden.domain.money.toDefaultMinor
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.Entry
@@ -11,9 +14,6 @@ import org.sjbtimdan.linden.model.FxRate
 import org.sjbtimdan.linden.model.IncomeEntry
 import org.sjbtimdan.linden.model.TransferEntry
 import org.sjbtimdan.linden.model.dayIn
-import org.sjbtimdan.linden.ui.money.ratesByQuote
-import org.sjbtimdan.linden.ui.money.sumInDefaultMinor
-import org.sjbtimdan.linden.ui.money.toDefaultMinor
 
 /** An account paired with its current balance in the account's own currency (minor units). */
 @Immutable
@@ -25,8 +25,8 @@ data class AccountWithBalance(
 /**
  * Net change per account in the account's own currency (minor units): income adds,
  * expenses and transfers subtract from the source; the transfer target gains the
- * received amount (or the sent amount for same-currency transfers). Mirrors the
- * accountDeltas SQL aggregate so balances can be computed over a date range.
+ * received amount (or the sent amount for same-currency transfers). Pure, so a
+ * balance can be computed over any date range.
  */
 fun entryDeltas(entries: List<Entry>): Map<Long, Long> = buildMap {
     for (entry in entries) {
@@ -45,7 +45,7 @@ fun entryDeltas(entries: List<Entry>): Map<Long, Long> = buildMap {
 
 /**
  * Current balance of each account in its own currency (minor units): the initial
- * balance plus the net change [deltas] computed by the accountDeltas aggregate.
+ * balance plus the net change [deltas] from [entryDeltas].
  */
 fun accountBalancesMinor(deltas: Map<Long, Long>, accounts: List<Account>): Map<Long, Long> =
     accounts.associate { account -> account.id to account.initialBalance + (deltas[account.id] ?: 0) }

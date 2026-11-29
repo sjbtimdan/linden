@@ -10,6 +10,7 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import org.sjbtimdan.linden.backup.LindenBackup
+import org.sjbtimdan.linden.domain.money.sumInDefaultMinor
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.model.CategoryIcon
@@ -22,7 +23,6 @@ import org.sjbtimdan.linden.model.FxRate
 import org.sjbtimdan.linden.model.IncomeEntry
 import org.sjbtimdan.linden.model.TransferEntry
 import org.sjbtimdan.linden.model.dayIn
-import org.sjbtimdan.linden.ui.money.sumInDefaultMinor
 import java.io.File
 import java.util.Locale
 import java.util.zip.ZipInputStream

@@ -6,13 +6,13 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
+import org.sjbtimdan.linden.domain.money.ratesByQuote
+import org.sjbtimdan.linden.domain.money.toDefaultMinor
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.Entry
 import org.sjbtimdan.linden.model.EntryType
 import org.sjbtimdan.linden.model.FxRate
 import org.sjbtimdan.linden.model.dayIn
-import org.sjbtimdan.linden.ui.money.ratesByQuote
-import org.sjbtimdan.linden.ui.money.toDefaultMinor
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToLong

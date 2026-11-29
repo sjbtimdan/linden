@@ -16,6 +16,8 @@ import org.sjbtimdan.linden.data.CategoryDao
 import org.sjbtimdan.linden.data.EntryDao
 import org.sjbtimdan.linden.data.RatesFlowProvider
 import org.sjbtimdan.linden.data.SettingsDao
+import org.sjbtimdan.linden.domain.accounts.accountBalancesAtEnd
+import org.sjbtimdan.linden.domain.accounts.accountTotalMinor
 import org.sjbtimdan.linden.log.AppFailure
 import org.sjbtimdan.linden.log.AppLogger
 import org.sjbtimdan.linden.log.NoOpAppLogger
@@ -29,8 +31,6 @@ import org.sjbtimdan.linden.predictions.QuickEntry
 import org.sjbtimdan.linden.predictions.UpcomingRecurring
 import org.sjbtimdan.linden.predictions.autoCategoryForAccount
 import org.sjbtimdan.linden.time.AppClock
-import org.sjbtimdan.linden.ui.accounts.accountBalancesAtEnd
-import org.sjbtimdan.linden.ui.accounts.accountTotalMinor
 import org.sjbtimdan.linden.ui.insights.PaceForecast
 import org.sjbtimdan.linden.util.computationDispatcher
 import org.sjbtimdan.linden.ui.insights.paceForecast as computePaceForecast

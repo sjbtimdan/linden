@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import org.jetbrains.compose.resources.stringResource
+import org.sjbtimdan.linden.domain.accounts.AccountWithBalance
+import org.sjbtimdan.linden.domain.accounts.balanceAdjustment
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.resources.Res
@@ -37,8 +39,6 @@ import org.sjbtimdan.linden.resources.ledger_adjust_explainer
 import org.sjbtimdan.linden.resources.ledger_adjust_explainer_expense
 import org.sjbtimdan.linden.resources.ledger_adjust_explainer_income
 import org.sjbtimdan.linden.ui.DialogCancelButton
-import org.sjbtimdan.linden.ui.accounts.AccountWithBalance
-import org.sjbtimdan.linden.ui.accounts.balanceAdjustment
 import org.sjbtimdan.linden.ui.entry.AmountField
 import org.sjbtimdan.linden.ui.entry.HIDDEN_AMOUNT
 import org.sjbtimdan.linden.ui.entry.filterAmountInput

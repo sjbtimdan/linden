@@ -3,6 +3,7 @@ package org.sjbtimdan.linden.ui.ledger
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
+import org.sjbtimdan.linden.domain.accounts.AccountWithBalance
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.resources.Res
@@ -11,7 +12,6 @@ import org.sjbtimdan.linden.resources.ledger_accounts_all_hidden
 import org.sjbtimdan.linden.resources.ledger_accounts_no_match
 import org.sjbtimdan.linden.resources.ledger_action_create_account
 import org.sjbtimdan.linden.resources.ledger_action_manage_accounts
-import org.sjbtimdan.linden.ui.accounts.AccountWithBalance
 import org.sjbtimdan.linden.ui.entry.formatAmount
 
 /** The accounts view: period-end balances with search, conversions and Adjust Balance. */

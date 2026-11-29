@@ -2,6 +2,7 @@ package org.sjbtimdan.linden.ui.insights
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import org.sjbtimdan.linden.domain.money.sumInDefaultMinor
 import org.sjbtimdan.linden.model.Budget
 import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.model.Currency
@@ -12,7 +13,6 @@ import org.sjbtimdan.linden.model.FxRate
 import org.sjbtimdan.linden.model.IncomeEntry
 import org.sjbtimdan.linden.model.dayIn
 import org.sjbtimdan.linden.ui.budget.budgetsByCategoryName
-import org.sjbtimdan.linden.ui.money.sumInDefaultMinor
 
 /** One category of the selected month: totals, budget and previous-month total. */
 data class CategoryBreakdownRow(

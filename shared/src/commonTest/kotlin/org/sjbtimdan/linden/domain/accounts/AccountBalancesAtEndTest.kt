@@ -1,4 +1,4 @@
-package org.sjbtimdan.linden.ui.accounts
+package org.sjbtimdan.linden.domain.accounts
 
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe

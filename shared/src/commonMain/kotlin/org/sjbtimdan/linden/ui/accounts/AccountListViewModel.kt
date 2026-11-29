@@ -9,6 +9,7 @@ import org.sjbtimdan.linden.data.AccountDao
 import org.sjbtimdan.linden.data.EntryDao
 import org.sjbtimdan.linden.data.HideEntryTotalSetting
 import org.sjbtimdan.linden.data.SettingsDao
+import org.sjbtimdan.linden.domain.accounts.accountBalancesAtEnd
 import org.sjbtimdan.linden.log.AppLogger
 import org.sjbtimdan.linden.log.NoOpAppLogger
 import org.sjbtimdan.linden.model.Account

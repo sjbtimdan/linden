@@ -238,7 +238,7 @@ and editable, with no hidden state to maintain or migrate.
 
 ### Related
 - `ui/ledger/LedgerViewModel.kt` - `adjustBalance`
-- `ui/accounts/BalanceAdjustment.kt` - `balanceAdjustment`/`adjustmentEntry`
+- `domain/accounts/BalanceAdjustment.kt` - `balanceAdjustment`/`adjustmentEntry`
 
 ---
 
@@ -586,7 +586,7 @@ rewrites. v1 has no sunset date.
 - `data/FxRates.kt` - `FrankfurterRates`, `parseFxRatesResponse`, `FxRatesFetcher`, `FRANKFURTER_LATEST_URL`
 - `data/FxRatesRepository.kt` / `data/RatesFlowProvider.kt` - 24h staleness, rate flows
 - `FxRate.sq` - one-row-per-pair storage; `FxRate`/`FxRates` in `model/FxRate.kt`
-- `ui/accounts/AccountBalance.kt`, `ui/ledger/PeriodTotal.kt` - conversion sites
+- `domain/accounts/AccountBalance.kt`, `domain/ledger/PeriodTotal.kt` - conversion sites
 - `docs/privacy-policy.md` - policy wording; needs "current and historical rates" if history lands
 - `.opencode/context/project-intelligence/living-notes.md` - open question + debt row
 

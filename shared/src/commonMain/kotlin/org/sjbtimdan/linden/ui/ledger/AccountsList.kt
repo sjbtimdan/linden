@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import org.sjbtimdan.linden.domain.accounts.AccountWithBalance
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.resources.Res
 import org.sjbtimdan.linden.resources.ledger_adjust_balance
@@ -37,7 +38,6 @@ import org.sjbtimdan.linden.resources.ledger_adjust_latest_period_only
 import org.sjbtimdan.linden.resources.ledger_more_options
 import org.sjbtimdan.linden.resources.ledger_view_entries
 import org.sjbtimdan.linden.ui.LocalBottomBarContentPadding
-import org.sjbtimdan.linden.ui.accounts.AccountWithBalance
 import org.sjbtimdan.linden.ui.entry.HIDDEN_AMOUNT
 import org.sjbtimdan.linden.ui.entry.formatAmountCompact
 import org.sjbtimdan.linden.ui.pressFeedback

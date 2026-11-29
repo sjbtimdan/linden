@@ -61,6 +61,10 @@ linden/
 │       │   │   ├── AppDependencies.kt # Composition root
 │       │   │   ├── AppRoot.kt         # Async bootstrap + loading/error
 │       │   │   ├── model/             # Account, Category, Currency, Entry, FxRate, ThemeMode
+│       │   │   ├── domain/            # Pure money/ledger math (no UI imports)
+│       │   │   │   ├── money/         # CurrencyConversion: toDefaultMinor, sumInDefaultMinor, ratesByQuote
+│       │   │   │   ├── accounts/      # AccountBalance (entryDeltas, balances), BalanceAdjustment
+│       │   │   │   └── ledger/        # PeriodTotal: period/account/category totals
 │       │   │   ├── data/              # DAOs, FxRates, DatabaseDriverFactory
 │       │   │   ├── backup/            # LindenBackupManager (JSON dump/restore)
 │       │   │   ├── imports/           # IvyImporter (Ivy Wallet backup import)
@@ -68,7 +72,7 @@ linden/
 │       │   │   └── ui/                # Screens + ViewModels by feature
 │       │   │       ├── entry/         # Entry form, calculator, suggestions
 │       │   │       ├── ledger/        # Ledger (entries/accounts/categories views, adjust balance)
-│       │   │       ├── accounts/      # Account list, BalanceAdjustment helpers
+│       │   │       ├── accounts/      # Account list + account dialogs
 │       │   │       ├── categories/    # Category list
 │       │   │       ├── rates/         # FX rates
 │       │   │       ├── settings/      # Settings
@@ -86,7 +90,8 @@ linden/
 ```
 
 **Key Directories**:
-- `shared/src/commonMain/kotlin/org/sjbtimdan/linden/` - All shared code, organized by concern (model/data/backup/imports/predictions/ui)
+- `shared/src/commonMain/kotlin/org/sjbtimdan/linden/` - All shared code, organized by concern (model/domain/data/backup/imports/predictions/ui)
+- `shared/src/commonMain/kotlin/org/sjbtimdan/linden/domain/` - Pure money and ledger math; must not import `ui` (formatters that need UI stay there)
 - `shared/src/commonMain/sqldelight/org/sjbtimdan/linden/` - SQLDelight `.sq` files (schema v1; no `.sqm` yet — the first post-release DDL change adds `2.sqm`)
 - `shared/src/commonTest/` - Shared tests (run via `:shared:jvmTest`)
 
@@ -101,7 +106,7 @@ linden/
 | Balance adjustment = fresh entry | `adjustBalance` computes `balanceAdjustment(current, target)`; `adjustmentEntry` builds income/expense dated now, `description = null` | No `is_adjustment` column or per-month update — adjustments are ordinary, visible entries |
 | `expect`/`actual` for platform code | `DatabaseDriverFactory`, `BackHandler`, `formatAmount`, file pickers | Per-source-set actuals in `androidMain`/`jvmMain` |
 | Exact calculator for amount entry | `CalculatorModel`/`AmountCalculator` on reduced fractions (Long num/den), left-to-right, no precedence | `100 / 3 * 3` = 100.00 exactly; rounded only for display/commit |
-| Balance/total aggregation in SQL | `Entry.sq` `accountDeltas`/`categoryTotals` queries | Converted to default currency once per currency group |
+| Balance/total aggregation in Kotlin, in `domain/` | `domain/accounts/AccountBalance.kt` (`entryDeltas`, `accountBalancesAtEnd`), `domain/ledger/PeriodTotal.kt`; pure functions over the shared all-entries flow so per-period windows, currency grouping and the hide-future cutoff stay testable | Converted to default currency once per currency group; `Entry.sq` keeps only the row queries |
 | Composition root `AppDependencies` | DAOs/repository/start-screen ViewModels eager; screen ViewModels `by lazy`, `httpClient` lazy | Tests inject `FakeFxRatesSource`, never hit real API; unopened screens start no subscriptions |
 | Startup async via `AppRoot` | `createAppDependencies(driver)` hops to `Dispatchers.IO` | Shows `CircularProgressIndicator` (`testTag("loading")`) until ready |
 | Bottom nav order: Ledger \| Entry \| Settings | Entry is the most-used view; the center slot is easiest to reach with a thumb one-handed | `App.kt` `NavigationBar` item order (app still starts on Entry) |

@@ -1,16 +1,14 @@
-package org.sjbtimdan.linden.ui.ledger
+package org.sjbtimdan.linden.domain.ledger
 
+import org.sjbtimdan.linden.domain.accounts.entryDeltas
+import org.sjbtimdan.linden.domain.money.ratesByQuote
+import org.sjbtimdan.linden.domain.money.sumInDefaultMinor
+import org.sjbtimdan.linden.domain.money.toDefaultMinor
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.Entry
 import org.sjbtimdan.linden.model.EntryType
 import org.sjbtimdan.linden.model.FxRate
-import org.sjbtimdan.linden.ui.accounts.entryDeltas
-import org.sjbtimdan.linden.ui.entry.formatAmountCompact
-import org.sjbtimdan.linden.ui.money.ratesByQuote
-import org.sjbtimdan.linden.ui.money.sumInDefaultMinor
-import org.sjbtimdan.linden.ui.money.toDefaultMinor
-import kotlin.math.abs
 
 /**
  * Net total of [entries] (income minus expenses, transfers excluded) converted to
@@ -62,13 +60,3 @@ internal fun entriesNetInDefaultMinor(entries: List<Entry>, defaultCurrency: Cur
 internal fun sumByCurrency(entries: List<Entry>): List<Pair<Currency, Long>> = entries
     .groupBy { it.account.currency }
     .map { (currency, group) -> currency to group.sumOf { it.amount } }
-
-/** Formats [minor] as a signed amount with currency symbol, e.g. "− 12.30 CHF". */
-fun formatTotal(minor: Long, currency: Currency): String {
-    val sign = when {
-        minor < 0 -> "− "
-        minor > 0 -> "+ "
-        else -> ""
-    }
-    return "$sign${formatAmountCompact(abs(minor), currency.decimalDigits)} ${currency.symbol}"
-}

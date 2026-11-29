@@ -1,4 +1,4 @@
-package org.sjbtimdan.linden.ui.accounts
+package org.sjbtimdan.linden.domain.accounts
 
 import kotlinx.datetime.TimeZone
 import org.sjbtimdan.linden.model.Account

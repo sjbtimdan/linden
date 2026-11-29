@@ -1,4 +1,4 @@
-package org.sjbtimdan.linden.ui.money
+package org.sjbtimdan.linden.domain.money
 
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe

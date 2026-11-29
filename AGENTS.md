@@ -87,7 +87,8 @@ git describe). It is generated code — never edit it.
 
 ## Architecture & Gotchas
 
-- Package root `org.sjbtimdan.linden`. Models in `.model`, DAOs in `.data`, screens/ViewModels in `.ui.<feature>`,
+- Package root `org.sjbtimdan.linden`. Models in `.model`, pure money/ledger math in `.domain.{money,accounts,ledger}`,
+  DAOs in `.data`, screens/ViewModels in `.ui.<feature>`,
   backup/restore in `.backup` (`LindenBackupManager` — zipped JSON dump of all tables, invoked from Settings),
   CSV export in `.export` (`CsvExporter`), import in `.imports` (`IvyImporter`), entry prediction in `.predictions`
   (`DescriptionPredictor`, `FieldPredictor`, `QuickEntryPredictor`, `RecurringDetector` — heuristic scoring of past
@@ -143,7 +144,7 @@ git describe). It is generated code — never edit it.
   in any `.sq`, with `FxRate.kt`/`FxRate.sq` as the documented exception (a rate is not money).
 - Adjust Balance (accounts view of the ledger): `LedgerViewModel.adjustBalance` reconciles an account to a target
   balance by creating a fresh income/expense entry per adjustment (positive delta → income, negative delta → expense,
-  dated now, `description = null`) — pure helpers in `ui/accounts/BalanceAdjustment.kt`. No `is_adjustment` column,
+  dated now, `description = null`) — pure helpers in `domain/accounts/BalanceAdjustment.kt`. No `is_adjustment` column,
   no per-month update logic: an adjustment is just an ordinary entry.
 - Amount entry in the entry dialog uses an exact calculator (`CalculatorModel`/`AmountCalculator` in `ui/entry`):
   arithmetic on reduced fractions (Long numerator/denominator, never floats), evaluated left-to-right with no
@@ -196,10 +197,13 @@ git describe). It is generated code — never edit it.
 - `ui/BackHandler` is a `@Composable expect`: the Android actual wires `androidx.activity.compose.BackHandler` so the
   system back cancels in-progress edits; the JVM actual is a no-op. `ui/AppLocale` (apply-language override) is also
   `expect`/`actual`.
-- Balance/total aggregation happens in Kotlin (`entryDeltas` / `accountBalancesMinor` in
-  `ui/accounts/AccountBalance.kt`, `sumInDefaultMinor` in `ui/ledger/PeriodTotal.kt`), converted once per currency
-  group into the default currency. `accountsWithEntries` (`Entry.sq`) blocks changing the currency of an account
-  that has entries.
+- Balance/total aggregation happens in Kotlin outside the UI layer (`entryDeltas` / `accountBalancesMinor` in
+  `domain/accounts/AccountBalance.kt`, `sumInDefaultMinor` in `domain/ledger/PeriodTotal.kt`), converted once per
+  currency group into the default currency. `accountsWithEntries` (`Entry.sq`) blocks changing the currency of an
+  account that has entries.
+- `domain/` holds the pure money/ledger math (`money/`, `accounts/`, `ledger/`) that used to sit under `ui/`. It may
+  not import `ui` — a formatter that needs UI (e.g. `ui/ledger/TotalFormat.kt` calling `formatAmountCompact`) stays in
+  the UI layer. UI-facing form state (`ui/entry/EntryDraft`) stays in `ui/` too.
 - `IvyImporter` replaces all rows in one transaction, infers `CategoryType` (Expense/Income/Both) from usage, maps
   "initial balance"/"adjust balance" titles onto `Account.initialBalance`, and routes currency-mismatched transactions
   to split accounts named `IVY: <name> (<currency>)`.

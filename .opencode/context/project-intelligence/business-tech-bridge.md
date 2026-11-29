@@ -82,7 +82,7 @@ Existing users can switch to Linden without losing their financial history.
 
 **Technical Implementation**:
 - Solution: `LedgerViewModel.adjustBalance` (accounts view of the ledger) computes `balanceAdjustment(current, target)`
-  and turns the delta into a fresh entry via `adjustmentEntry` (`ui/accounts/BalanceAdjustment.kt`)
+  and turns the delta into a fresh entry via `adjustmentEntry` (`domain/accounts/BalanceAdjustment.kt`)
 - Architecture: No special treatment — a positive delta becomes an income entry, a negative delta an expense entry,
   dated now with `description = null`; zero delta creates nothing
 - Trade-offs: Each adjustment is an ordinary, visible, editable entry — no `is_adjustment` column, no hidden state
