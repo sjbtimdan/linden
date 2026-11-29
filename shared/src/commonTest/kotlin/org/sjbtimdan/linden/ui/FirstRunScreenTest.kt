@@ -20,13 +20,14 @@ import java.util.Locale
 /**
  * Runs a first-run test and restores the JVM locale afterwards: the screen
  * applies the language override during composition, which mutates the default
- * locale.
+ * locale. Pinning US gives the locale-based currency suggestion a fixed input.
  */
 @OptIn(ExperimentalTestApi::class)
 private fun runFirstRunTest(block: suspend ComposeUiTest.() -> Unit) {
     onTestMain {
         runComposeUiTest {
             val originalLocale = Locale.getDefault()
+            Locale.setDefault(Locale.US)
             try {
                 block()
             } finally {
@@ -48,31 +49,20 @@ private fun access(supported: Boolean, granted: Boolean = false, onOpen: () -> U
 @OptIn(ExperimentalTestApi::class)
 class FirstRunScreenTest : StringSpec({
 
-    "firstRunSteps starts on the language and omits capture when unsupported" {
+    "firstRunSteps starts on welcome, collects preferences together and omits capture when unsupported" {
         firstRunSteps(captureSupported = false) shouldBe
-            listOf(FirstRunStep.Language, FirstRunStep.Welcome, FirstRunStep.Currency, FirstRunStep.Theme)
+            listOf(FirstRunStep.Welcome, FirstRunStep.Setup)
 
         firstRunSteps(captureSupported = true) shouldBe
-            listOf(
-                FirstRunStep.Language,
-                FirstRunStep.Welcome,
-                FirstRunStep.Currency,
-                FirstRunStep.Theme,
-                FirstRunStep.Capture,
-            )
+            listOf(FirstRunStep.Welcome, FirstRunStep.Setup, FirstRunStep.Capture)
     }
 
-    "starts on the language step then shows the welcome copy and features" {
+    "starts on the welcome step with the app's promise and features" {
         runFirstRunTest {
             setContent {
                 FirstRunScreen(onComplete = { _, _, _, _ -> })
             }
 
-            onNodeWithText("Choose your language").assertIsDisplayed()
-            onNodeWithTag("firstRunBack").assertDoesNotExist()
-            onNodeWithText("Continue").assertIsDisplayed()
-
-            advance()
             onNodeWithText("Welcome to Linden").assertIsDisplayed()
             onNodeWithText("Linden helps you to track your income and expenses.").assertIsDisplayed()
             onNodeWithText("Multiple currencies").assertIsDisplayed()
@@ -80,28 +70,33 @@ class FirstRunScreenTest : StringSpec({
             onNodeWithText("Fast entry").assertIsDisplayed()
             onNodeWithText("Ledger").assertIsDisplayed()
             onNodeWithText("Get started").assertIsDisplayed()
+            onNodeWithTag("firstRunBack").assertDoesNotExist()
         }
     }
 
-    "advances through the steps with the pre-selected language, currency and theme" {
+    "shows language, currency and theme together with pre-selected choices" {
         runFirstRunTest {
             setContent {
                 FirstRunScreen(onComplete = { _, _, _, _ -> })
             }
 
-            onNodeWithText("Choose your language").assertIsDisplayed()
+            advance()
+            onNodeWithText("Make it yours").assertIsDisplayed()
             onNodeWithTag("firstRunLanguage-ENGLISH").assertIsSelected()
-
-            advance()
-            onNodeWithText("Welcome to Linden").assertIsDisplayed()
-
-            advance()
-            onNodeWithText("Choose your currency").assertIsDisplayed()
-            onNodeWithTag("firstRunCurrency-CHF").assertIsSelected()
-
-            advance()
-            onNodeWithText("Choose your theme").assertIsDisplayed()
+            onNodeWithTag("firstRunCurrency-USD").assertIsSelected()
             onNodeWithTag("firstRunTheme-SYSTEM").assertIsSelected()
+            onNodeWithText("Continue").assertIsDisplayed()
+        }
+    }
+
+    "uses an injected initial currency instead of the locale suggestion" {
+        runFirstRunTest {
+            setContent {
+                FirstRunScreen(initialCurrency = Currency.JPY, onComplete = { _, _, _, _ -> })
+            }
+
+            advance()
+            onNodeWithTag("firstRunCurrency-JPY").assertIsSelected()
         }
     }
 
@@ -114,24 +109,24 @@ class FirstRunScreenTest : StringSpec({
                 }
             }
 
-            advance(4)
+            advance(2)
 
-            completed shouldBe Triple(AppLanguage.ENGLISH, Currency.CHF, ThemeMode.SYSTEM)
+            completed shouldBe Triple(AppLanguage.ENGLISH, Currency.USD, ThemeMode.SYSTEM)
         }
     }
 
-    "completes with the selected currency" {
+    "completes with the selected currency from the combined screen" {
         runFirstRunTest {
             var completed: Currency? = null
             setContent {
                 FirstRunScreen { _, currency, _, _ -> completed = currency }
             }
 
-            advance(2)
-            onNodeWithTag("firstRunCurrency-USD").performClick()
-            advance(2)
+            advance()
+            onNodeWithTag("firstRunCurrency-CHF").performClick()
+            advance()
 
-            completed shouldBe Currency.USD
+            completed shouldBe Currency.CHF
         }
     }
 
@@ -144,12 +139,12 @@ class FirstRunScreenTest : StringSpec({
                 }
             }
 
+            advance()
             onNodeWithTag("firstRunLanguage-FRENCH").performClick()
-            advance(3)
             onNodeWithTag("firstRunTheme-DARK").performClick()
             advance()
 
-            completed shouldBe Triple(AppLanguage.FRENCH, Currency.CHF, ThemeMode.DARK)
+            completed shouldBe Triple(AppLanguage.FRENCH, Currency.USD, ThemeMode.DARK)
         }
     }
 
@@ -160,7 +155,7 @@ class FirstRunScreenTest : StringSpec({
                 FirstRunScreen { _, _, theme, _ -> completed = theme }
             }
 
-            advance(3)
+            advance()
             onNodeWithTag("firstRunTheme-AMOLED").performClick()
             advance()
 
@@ -174,42 +169,38 @@ class FirstRunScreenTest : StringSpec({
                 FirstRunScreen(onComplete = { _, _, _, _ -> })
             }
 
+            advance()
             onNodeWithTag("firstRunLanguage-FRENCH").performClick()
 
             onNodeWithText("Continuer").assertIsDisplayed()
         }
     }
 
-    "the steps after the language choice render in the picked language" {
+    "the combined screen renders in the picked language" {
         runFirstRunTest {
             setContent {
                 FirstRunScreen(onComplete = { _, _, _, _ -> })
             }
 
+            advance()
             onNodeWithTag("firstRunLanguage-FRENCH").performClick()
 
-            advance()
-            onNodeWithText("Bienvenue dans Linden").assertIsDisplayed()
-
-            advance()
+            onNodeWithText("Personnalisez").assertIsDisplayed()
             onNodeWithText("Choisissez votre devise").assertIsDisplayed()
-
-            advance()
             onNodeWithText("Choisissez votre thème").assertIsDisplayed()
         }
     }
 
-    "back returns to the language step" {
+    "back returns from the setup screen to the welcome step" {
         runFirstRunTest {
             setContent {
                 FirstRunScreen(onComplete = { _, _, _, _ -> })
             }
 
             advance()
-            onNodeWithText("Welcome to Linden").assertIsDisplayed()
             onNodeWithTag("firstRunBack").performClick()
 
-            onNodeWithText("Choose your language").assertIsDisplayed()
+            onNodeWithText("Welcome to Linden").assertIsDisplayed()
         }
     }
 
@@ -223,7 +214,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(4)
+            advance(2)
             onNodeWithText("Payment capture").assertIsDisplayed()
             onNodeWithTag("firstRunCaptureAccess").assertIsDisplayed()
             onNodeWithTag("firstRunCaptureFind").assertIsDisplayed()
@@ -237,14 +228,19 @@ class FirstRunScreenTest : StringSpec({
 
     "payment capture is not offered where the platform cannot capture" {
         runFirstRunTest {
+            var completed = false
             setContent {
-                FirstRunScreen(onComplete = { _, _, _, _ -> }, access = access(supported = false))
+                FirstRunScreen(
+                    onComplete = { _, _, _, _ -> completed = true },
+                    access = access(supported = false),
+                )
             }
 
-            advance(4)
+            advance(2)
 
             onNodeWithText("Payment capture").assertDoesNotExist()
             onNodeWithTag("firstRunCaptureAccess").assertDoesNotExist()
+            completed shouldBe true
         }
     }
 
@@ -257,7 +253,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(4)
+            advance(2)
             onNodeWithTag("firstRunCaptureAllowed").assertIsDisplayed()
             onNodeWithTag("firstRunCaptureAccess").assertDoesNotExist()
             onNodeWithTag("firstRunCaptureFind").assertDoesNotExist()
@@ -273,7 +269,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(4)
+            advance(2)
 
             onNodeWithText("How it works").assertIsDisplayed()
             onNodeWithText("Grant access to Linden.").assertIsDisplayed()
@@ -302,10 +298,10 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(4)
+            advance(2)
             onNodeWithTag("firstRunCaptureChooseApps").performClick()
 
-            completed shouldBe Triple(AppLanguage.ENGLISH, Currency.CHF, ThemeMode.SYSTEM)
+            completed shouldBe Triple(AppLanguage.ENGLISH, Currency.USD, ThemeMode.SYSTEM)
             openCapture shouldBe true
         }
     }
@@ -320,7 +316,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(5)
+            advance(3)
 
             openCapture shouldBe false
         }
@@ -336,7 +332,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            onNodeWithText("Choose your language").assertIsDisplayed()
+            onNodeWithText("Welcome to Linden").assertIsDisplayed()
             onNodeWithTag("firstRunBack").assertDoesNotExist()
 
             backEnabled shouldBe false
@@ -354,7 +350,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(4)
+            advance(2)
             onNodeWithText("Payment capture").assertIsDisplayed()
             waitForIdle()
 
@@ -362,7 +358,7 @@ class FirstRunScreenTest : StringSpec({
             systemBack!!.invoke()
             waitForIdle()
 
-            onNodeWithText("Choose your theme").assertIsDisplayed()
+            onNodeWithText("Make it yours").assertIsDisplayed()
         }
     }
 })

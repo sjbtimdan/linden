@@ -25,6 +25,7 @@
     <string name="first_run_choose_language">Choose your language</string>
     <string name="first_run_choose_currency">Choose your currency</string>
     <string name="first_run_choose_theme">Choose your theme</string>
+    <string name="first_run_setup_title">Make it yours</string>
     <string name="first_run_continue">Continue</string>
     <string name="first_run_complete">Setup complete. You can change the language, currency and theme any time in Settings.</string>
     <string name="first_run_capture_allowed">Notification access allowed</string>

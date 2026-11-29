@@ -54,32 +54,31 @@ import org.sjbtimdan.linden.resources.first_run_choose_language
 import org.sjbtimdan.linden.resources.first_run_choose_theme
 import org.sjbtimdan.linden.resources.first_run_continue
 import org.sjbtimdan.linden.resources.first_run_get_started
+import org.sjbtimdan.linden.resources.first_run_setup_title
 import org.sjbtimdan.linden.ui.capture.NotificationAccess
 import org.sjbtimdan.linden.ui.capture.rememberNotificationAccess
 import org.sjbtimdan.linden.ui.entry.platformLocaleTag
 import org.sjbtimdan.linden.ui.theme.LindenTheme
 
 /** The ordered steps of the first-run wizard. */
-internal enum class FirstRunStep { Language, Welcome, Currency, Theme, Capture }
+internal enum class FirstRunStep { Welcome, Setup, Capture }
 
 /** The wizard steps; payment capture is only offered where the platform supports it. */
 internal fun firstRunSteps(captureSupported: Boolean): List<FirstRunStep> = buildList {
-    add(FirstRunStep.Language)
     add(FirstRunStep.Welcome)
-    add(FirstRunStep.Currency)
-    add(FirstRunStep.Theme)
+    add(FirstRunStep.Setup)
     if (captureSupported) add(FirstRunStep.Capture)
 }
 
 /**
- * Shown once on a fresh install, before the app: a short wizard that starts
- * with the app language so every later step renders in the user's choice,
- * then introduces Linden and asks for the default currency and theme so the
- * app starts in a setup the user recognizes. The language and theme preview
- * live — picking one re-composes every step in it — and nothing is persisted
- * until the last step's Continue, which passes all three choices to
- * [onComplete]; the resolved system language, CHF and the System theme are
- * pre-selected so the wizard always reaches the end.
+ * Shown once on a fresh install, before the app: a short wizard that opens
+ * with what Linden does, then collects language, currency and theme together
+ * on one screen so the three choices can be made side by side. The language
+ * and theme preview live — picking one re-composes every step in it — and
+ * nothing is persisted until the last step's Continue, which passes all three
+ * choices to [onComplete]; the resolved system language, a currency suggested
+ * by the device locale and the System theme are pre-selected so the wizard
+ * always reaches the end.
  *
  * Where the platform has notification capture (Android), a dedicated step
  * introduces it, explains the three steps to turn it on and offers the system
@@ -96,6 +95,7 @@ internal fun firstRunSteps(captureSupported: Boolean): List<FirstRunStep> = buil
  */
 @Composable
 fun FirstRunScreen(
+    initialCurrency: Currency = suggestedCurrency(platformLocaleTag()),
     access: NotificationAccess = rememberNotificationAccess(),
     // Test seam: the JVM target has no system back, so the real BackHandler is a no-op
     // and tests inject a handler they can invoke.
@@ -107,7 +107,7 @@ fun FirstRunScreen(
     var language by rememberSaveable {
         mutableStateOf(AppLanguage.resolve(AppLanguage.SYSTEM, platformLocaleTag()))
     }
-    var currency by rememberSaveable { mutableStateOf(Currency.CHF) }
+    var currency by rememberSaveable { mutableStateOf(initialCurrency) }
     var theme by rememberSaveable { mutableStateOf(ThemeMode.SYSTEM) }
     var stepIndex by rememberSaveable { mutableIntStateOf(0) }
 
@@ -147,11 +147,14 @@ fun FirstRunScreen(
                     when (step) {
                         FirstRunStep.Welcome -> FirstRunWelcome()
 
-                        FirstRunStep.Language -> LanguageStep(language) { language = it }
-
-                        FirstRunStep.Currency -> CurrencyStep(currency) { currency = it }
-
-                        FirstRunStep.Theme -> ThemeStep(theme) { theme = it }
+                        FirstRunStep.Setup -> SetupStep(
+                            language = language,
+                            currency = currency,
+                            theme = theme,
+                            onLanguage = { language = it },
+                            onCurrency = { currency = it },
+                            onTheme = { theme = it },
+                        )
 
                         FirstRunStep.Capture -> CaptureStep(
                             access = access,
@@ -179,57 +182,68 @@ fun FirstRunScreen(
 
 @Composable
 private fun stepTitle(step: FirstRunStep): String = when (step) {
-    FirstRunStep.Language -> stringResource(Res.string.first_run_choose_language)
-    FirstRunStep.Currency -> stringResource(Res.string.first_run_choose_currency)
-    FirstRunStep.Theme -> stringResource(Res.string.first_run_choose_theme)
+    FirstRunStep.Setup -> stringResource(Res.string.first_run_setup_title)
     FirstRunStep.Capture -> stringResource(Res.string.capture_title)
     FirstRunStep.Welcome -> ""
 }
 
 @Composable
-private fun LanguageStep(selected: AppLanguage, onSelect: (AppLanguage) -> Unit) {
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        languageOptions.forEach { option ->
-            FilterChip(
-                selected = selected == option,
-                onClick = { onSelect(option) },
-                label = { Text(option.label()) },
-                modifier = Modifier.testTag("firstRunLanguage-${option.name}"),
-            )
+private fun SetupStep(
+    language: AppLanguage,
+    currency: Currency,
+    theme: ThemeMode,
+    onLanguage: (AppLanguage) -> Unit,
+    onCurrency: (Currency) -> Unit,
+    onTheme: (ThemeMode) -> Unit,
+) {
+    PreferenceSection(stringResource(Res.string.first_run_choose_language)) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            languageOptions.forEach { option ->
+                FilterChip(
+                    selected = language == option,
+                    onClick = { onLanguage(option) },
+                    label = { Text(option.label()) },
+                    modifier = Modifier.testTag("firstRunLanguage-${option.name}"),
+                )
+            }
         }
+    }
+    PreferenceSection(stringResource(Res.string.first_run_choose_currency)) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Currency.entries.forEach { entry ->
+                FilterChip(
+                    selected = currency == entry,
+                    onClick = { onCurrency(entry) },
+                    label = { Text(entry.name) },
+                    modifier = Modifier.testTag("firstRunCurrency-${entry.name}"),
+                )
+            }
+        }
+    }
+    PreferenceSection(stringResource(Res.string.first_run_choose_theme)) {
+        ThemeModePicker(
+            selected = theme,
+            onSelect = onTheme,
+            modifier = Modifier.fillMaxWidth(),
+            tagPrefix = "firstRunTheme-",
+        )
     }
 }
 
 @Composable
-private fun CurrencyStep(selected: Currency, onSelect: (Currency) -> Unit) {
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Currency.entries.forEach { entry ->
-            FilterChip(
-                selected = selected == entry,
-                onClick = { onSelect(entry) },
-                label = { Text(entry.name) },
-                modifier = Modifier.testTag("firstRunCurrency-${entry.name}"),
-            )
-        }
-    }
-}
-
-@Composable
-private fun ThemeStep(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
-    ThemeModePicker(
-        selected = selected,
-        onSelect = onSelect,
-        modifier = Modifier.fillMaxWidth(),
-        tagPrefix = "firstRunTheme-",
-    )
+private fun PreferenceSection(title: String, content: @Composable () -> Unit) {
+    Text(text = title, style = MaterialTheme.typography.titleSmall)
+    Spacer(modifier = Modifier.height(8.dp))
+    content()
+    Spacer(modifier = Modifier.height(24.dp))
 }
 
 @Composable

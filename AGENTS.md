@@ -115,9 +115,11 @@ git describe). It is generated code — never edit it.
   placeholder counts. Dates render from `DateLanguage` tables, not the raw locale; app language is `AppLanguage`
   (pin stored in `SettingsDao` under `language`, absent = follow system). See living-notes for the full i18n rules.
 - **First-run flow**: `AppRoot`/`AppRootViewModel` start in `Loading`, then `FirstRun` (no default currency set) or
-  `Ready`. `FirstRunScreen` prompts for language, currency and theme (language and theme preview live via
-  `ApplyLanguageOverride`/`LindenTheme`), then `completeFirstRun(language, currency, theme)` writes them and triggers
-  `DefaultDataSeeder` (default categories/accounts). Nothing is written at startup otherwise. Where the platform
+  `Ready`. `FirstRunScreen` opens on a Welcome step, then collects language, currency and theme together on one Setup
+  step (language and theme preview live via `ApplyLanguageOverride`/`LindenTheme`; the currency is preselected from the
+  device locale by `suggestedCurrency` in `ui/FirstRunCurrency.kt`, with an `initialCurrency` seam for tests), then
+  `completeFirstRun(language, currency, theme)` writes them and triggers `DefaultDataSeeder` (default categories/accounts).
+  Nothing is written at startup otherwise. Where the platform
   supports it, the same screen introduces payment capture and offers the system notification-access grant
   (`NotificationAccess` passed in for tests); the step lists how to finish setup and add a banking app (Settings →
   Payment capture → Add app → account), and once access is granted a "Choose apps now" action completes setup and opens
