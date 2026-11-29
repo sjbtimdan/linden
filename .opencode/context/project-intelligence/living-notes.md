@@ -1,4 +1,4 @@
-<!-- Context: project-intelligence/notes | Priority: high | Version: 2.3 | Updated: 2026-11-18 -->
+<!-- Context: project-intelligence/notes | Priority: high | Version: 2.4 | Updated: 2026-11-29 -->
 
 # Living Notes
 
@@ -14,7 +14,7 @@
 
 | Item | Impact | Priority | Mitigation |
 |------|--------|----------|------------|
-| Every `.sq` DDL change requires deleting the local DB | Schema is v1 with no migrations (pre-release migrations collapsed). Editing a table without deleting the persisted DB breaks it | Medium | Reinstall the Android app (or delete the JVM test DB at `~/.linden/linden.db`) after a table change |
+| No migration path yet — the first post-release schema change must add a `.sqm` | Schema is v1 with no `.sqm` files. The pre-release workaround (delete `~/.linden/linden.db`, reinstall the app) would wipe a published user's ledger, and Auto Backup is off | High (when triggered) | At the first actual DDL change, ship `Schema.version = 2` + `migrations/2.sqm` + a v1→v2 migration test — never delete a shipped user's DB |
 | Android DB with a newer schema opened by an older app | `DatabaseDriverFactory` (androidMain) overrides `onDowngrade` to no-op, so the DB opens but keeps its newer columns, re-stamped to the older `user_version`. With a single schema version this only matters across unreleased dev builds | Low | Reinstall the debug app |
 | `:shared` Android compiles via `compileAndroidMain`, not `compileDebugKotlin` | Confusing for new devs | Low | Documented in AGENTS.md |
 | Kover coverage only on JVM variant | Android target runs device tests only | Low | `koverVerifyJvm` (50% min) runs as part of `check` |
@@ -22,13 +22,13 @@
 
 ### Technical Debt Details
 
-**SQLDelight migrations are collapsed (schema v1)**  
-*Priority*: Medium  
-*Impact*: Editing an `.sq` table without deleting the persisted DB breaks it (reinstall on Android; the JVM test DB is `~/.linden/linden.db`)  
-*Root Cause*: Pre-release migrations (1–5.sqm) were collapsed onto schema v1; there are no `.sqm` files to bump  
-*Proposed Solution*: Delete the local DB after a table change; add real migrations when the app ships  
-*Effort*: Small  
-*Status*: Acknowledged
+**No migration path yet — the first post-release schema change ships a `.sqm` (2026-11-29)**  
+*Priority*: High (when triggered)  
+*Impact*: Nothing is broken today: the schema has not changed since the app shipped (v1.4.0+), so an empty `.sqm` set is correct. The next `.sq` DDL change (a new column, a renamed table, an index) cannot reach an existing install, and the pre-release workaround — delete the local DB / reinstall — would wipe a published user's ledger. `android:allowBackup="false"` means there is no automatic recovery.  
+*Root Cause*: Pre-release migrations (1–5.sqm) were collapsed onto schema v1; the app is now published, so the "delete the DB" workaround no longer applies.  
+*Rule*: The first time a schema change is actually needed, ship it with a migration instead of the wipe — bump `Schema.version` and add `sqldelight/migrations/<version>.sqm` (e.g. `2.sqm` with the `ALTER TABLE`/`CREATE TABLE` statements) plus a test that creates a v1 database, migrates it and asserts the rows survive. Do **not** pre-create empty or speculative `.sqm` files: an unused migration is dead weight, the same lesson as collapsing 1–5.sqm. The `DefaultDataSeeder`/`IvyImporter` transaction patterns show the shape a migration takes.  
+*Effort*: Small per migration  
+*Status*: Rule defined — becomes actionable at the first schema change
 
 **Android opens newer DBs via no-op `onDowngrade` (2026-09-04)**  
 *Priority*: Low  
@@ -63,7 +63,7 @@
 - **Adjust balance as ordinary entries** - Reconciliation just creates income/expense, no hidden state
 
 ### What Could Be Better
-- **No SQLDelight migrations** - Schema v1 (pre-release migrations collapsed); every `.sq` DDL change needs the local DB deleted
+- **No migration path yet** - Schema v1 (pre-release migrations collapsed), so the first schema change after release must ship `2.sqm`; deleting the local DB was only viable before the app shipped
 - **`formatAmountCompact` not parseable** - Can't pre-fill edit fields with it
 
 ### Lessons Learned

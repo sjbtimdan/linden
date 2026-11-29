@@ -1,4 +1,4 @@
-<!-- Context: project-intelligence/technical | Priority: high | Version: 2.2 | Updated: 2026-11-18 -->
+<!-- Context: project-intelligence/technical | Priority: high | Version: 2.3 | Updated: 2026-11-29 -->
 
 # Technical Domain
 
@@ -73,7 +73,7 @@ linden/
 │       │   │       ├── rates/         # FX rates
 │       │   │       ├── settings/      # Settings
 │       │   │       └── theme/         # Colors, Theme
-│       │   └── sqldelight/            # org/sjbtimdan/linden/*.sq (schema v1, no migrations)
+│       │   └── sqldelight/            # org/sjbtimdan/linden/*.sq (schema v1 — first change adds a .sqm)
 │       ├── androidMain/       # Android actuals (DatabaseDriverFactory, BackHandler, file pickers)
 │       ├── jvmMain/           # JVM actuals for the test target (DatabaseDriverFactory, BackHandler, file pickers)
 │       ├── commonTest/        # Shared tests (Kotest)
@@ -87,7 +87,7 @@ linden/
 
 **Key Directories**:
 - `shared/src/commonMain/kotlin/org/sjbtimdan/linden/` - All shared code, organized by concern (model/data/backup/imports/predictions/ui)
-- `shared/src/commonMain/sqldelight/org/sjbtimdan/linden/` - SQLDelight `.sq` files (schema v1, no migrations)
+- `shared/src/commonMain/sqldelight/org/sjbtimdan/linden/` - SQLDelight `.sq` files (schema v1; no `.sqm` yet — the first post-release DDL change adds `2.sqm`)
 - `shared/src/commonTest/` - Shared tests (run via `:shared:jvmTest`)
 
 ## Key Technical Decisions
@@ -121,7 +121,7 @@ See `decisions-log.md` for full decision history with alternatives.
 
 | Constraint | Origin | Impact |
 |------------|--------|--------|
-| Editing an `.sq` table requires deleting the local DB | Tech | Schema is v1 with no migrations; reinstall the Android app (or delete the JVM test DB at `~/.linden/linden.db`) after a DDL change |
+| The first post-release `.sq` DDL change must add a migration | Tech | Schema is v1 with no `.sqm` files (pre-release migrations collapsed); ship `Schema.version = 2` + `migrations/2.sqm` + a v1→v2 test instead of deleting the local DB (reinstall / `~/.linden/linden.db`), which would wipe a published user's ledger |
 | Accounts may be negative; entries never | Domain invariant | `initial_balance` has no CHECK (liabilities allowed); entry `amount >= 0` is CHECK-enforced since v2 |
 | `:shared` Android compiles via `compileAndroidMain`, not `compileDebugKotlin` | AGP 9 KMP plugin | `compileDebugKotlin` only exists on `:androidApp` |
 | Kover coverage only on JVM variant | Android runs device tests only | `koverVerifyJvm` (50% min) runs as part of `check` |

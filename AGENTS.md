@@ -160,9 +160,13 @@ git describe). It is generated code — never edit it.
   only the `LindenDatabase` class goes into the `packageName` set in `build.gradle.kts` (`org.sjbtimdan.linden.db`).
 - `Import.sq` declares no table — it only exposes `last_insert_rowid()`, used by `IvyImporter` to resolve
   auto-increment IDs when restoring a backup in a transaction.
-- SQLDelight schema is version 1 with no migrations (pre-release migrations were collapsed). Editing an `.sq`
-  table requires deleting the local DB (reinstall the Android app; the JVM test driver uses `~/.linden/linden.db`);
-  there are no `.sqm` migrations to bump.
+- SQLDelight schema is version 1 with no `.sqm` files (pre-release migrations were collapsed). That is correct
+  today — nothing has changed since the app shipped — but the **first** actual `.sq` DDL change must ship a migration
+  instead of the old workaround: bump `Schema.version` and add `sqldelight/migrations/<version>.sqm` (e.g. `2.sqm`)
+  plus a test that creates a v1 database, migrates it and asserts the rows survive. Deleting the local DB (reinstall
+  the app; the JVM test driver uses `~/.linden/linden.db`) was a pre-release-only remedy and would wipe a published
+  user's ledger, with Auto Backup off. Do not pre-create empty/speculative `.sqm` files — an unused migration is dead
+  weight.
   SQLite FKs are deliberately **not** declared/enforced — relationships are guarded in app code (`accountsWithEntries`,
   `requireNotNull` in `toEntry`). If FKs are ever added, `PRAGMA foreign_keys = ON` must be set in both driver actuals.
 - `AppDependencies` (from `AppDependencies.kt`) is the composition root: DAOs, repository, the start screen's

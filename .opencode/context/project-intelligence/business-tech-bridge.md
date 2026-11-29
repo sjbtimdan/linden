@@ -1,4 +1,4 @@
-<!-- Context: project-intelligence/bridge | Priority: high | Version: 2.1 | Updated: 2026-11-18 -->
+<!-- Context: project-intelligence/bridge | Priority: high | Version: 2.2 | Updated: 2026-11-29 -->
 
 # Business ↔ Tech Bridge
 
@@ -107,7 +107,7 @@ The tracker heals drift without magic: reconciling just records income/expense l
 |--------------|---------------|---------------------|
 | Money as `Double`/`BigDecimal` | Floating-point rounding in amounts | Always use integer minor units (`Long`) |
 | `formatAmountCompact` in edit fields | `parseAmount` can't parse "1.25m" | Only use compact format for read-only displays |
-| Editing `.sq` tables without deleting the local DB | JVM test DB at `~/.linden/linden.db` out of sync (schema v1, no migrations) | Delete the local DB (reinstall on Android) after a DDL change |
+| Editing an `.sq` table without a migration | JVM test DB at `~/.linden/linden.db` out of sync, and a published user's ledger would be wiped (schema v1, no `.sqm`) | From the first post-release DDL change, ship `Schema.version = 2` + `2.sqm` + a v1→v2 test instead of deleting the DB |
 | Negative entry amounts | Entry `amount` < 0 | Entries carry a type; amount is always >= 0 (CHECK-enforced) |
 | Currency change on account with entries | `accountsWithEntries` blocks it | Respect the business rule |
 
