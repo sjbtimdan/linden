@@ -176,10 +176,10 @@ class SettingsViewModelTest : StringSpec({
                 initialCurrency = Currency.CHF,
             )
 
-            viewModel.importIvy(ByteArrayInputStream(buildIvyZip(minimalIvyJson)))
+            viewModel.backup.importIvy(ByteArrayInputStream(buildIvyZip(minimalIvyJson)))
 
             val state = withTimeout(5_000.milliseconds) {
-                viewModel.importState.first { it is BackupState.Success }
+                viewModel.backup.importState.first { it is BackupState.Success }
             }
 
             val result = (state as BackupState.Success).value
@@ -203,10 +203,10 @@ class SettingsViewModelTest : StringSpec({
 
             val json = splitCurrencyIvyJson
 
-            viewModel.importIvy(ByteArrayInputStream(buildIvyZip(json)))
+            viewModel.backup.importIvy(ByteArrayInputStream(buildIvyZip(json)))
 
             val state = withTimeout(5_000.milliseconds) {
-                viewModel.importState.first { it is BackupState.Success }
+                viewModel.backup.importState.first { it is BackupState.Success }
             }
 
             val result = (state as BackupState.Success).value
@@ -229,10 +229,10 @@ class SettingsViewModelTest : StringSpec({
                 logger = logger,
             )
 
-            viewModel.importIvy(ByteArrayInputStream(buildIvyZip("this is not json")))
+            viewModel.backup.importIvy(ByteArrayInputStream(buildIvyZip("this is not json")))
 
             val state = withTimeout(5_000.milliseconds) {
-                viewModel.importState.first { it is BackupState.Error }
+                viewModel.backup.importState.first { it is BackupState.Error }
             }
 
             (state as BackupState.Error).message shouldContain "not a valid Ivy backup"
@@ -253,14 +253,14 @@ class SettingsViewModelTest : StringSpec({
                 initialCurrency = Currency.CHF,
             )
 
-            viewModel.importIvy(ByteArrayInputStream(buildIvyZip(minimalIvyJson)))
+            viewModel.backup.importIvy(ByteArrayInputStream(buildIvyZip(minimalIvyJson)))
             withTimeout(5_000.milliseconds) {
-                viewModel.importState.first { it is BackupState.Success }
+                viewModel.backup.importState.first { it is BackupState.Success }
             }
 
-            viewModel.clearImportState()
+            viewModel.backup.clearImportState()
 
-            viewModel.importState.value shouldBe BackupState.Idle
+            viewModel.backup.importState.value shouldBe BackupState.Idle
         }
     }
 
@@ -278,9 +278,9 @@ class SettingsViewModelTest : StringSpec({
             )
 
             val bytes = ByteArrayOutputStream()
-            viewModel.backupTo(bytes)
+            viewModel.backup.backupTo(bytes)
             withTimeout(5_000.milliseconds) {
-                viewModel.backupState.first { it is BackupState.Success }
+                viewModel.backup.backupState.first { it is BackupState.Success }
             }
 
             val restored = lindenDatabase()
@@ -313,9 +313,9 @@ class SettingsViewModelTest : StringSpec({
                 initialCurrency = Currency.CHF,
             )
 
-            viewModel.restoreFrom(ByteArrayInputStream(bytes))
+            viewModel.backup.restoreFrom(ByteArrayInputStream(bytes))
             val state = withTimeout(5_000.milliseconds) {
-                viewModel.restoreState.first { it is BackupState.Success }
+                viewModel.backup.restoreState.first { it is BackupState.Success }
             }
 
             (state as BackupState.Success).value.accounts shouldBe 1
@@ -339,9 +339,9 @@ class SettingsViewModelTest : StringSpec({
                 initialCurrency = Currency.CHF,
             )
 
-            viewModel.restoreFrom(ByteArrayInputStream("garbage".encodeToByteArray()))
+            viewModel.backup.restoreFrom(ByteArrayInputStream("garbage".encodeToByteArray()))
             val state = withTimeout(5_000.milliseconds) {
-                viewModel.restoreState.first { it is BackupState.Error }
+                viewModel.backup.restoreState.first { it is BackupState.Error }
             }
 
             (state as BackupState.Error).message shouldContain "not a valid Linden backup"
@@ -362,9 +362,9 @@ class SettingsViewModelTest : StringSpec({
                 initialCurrency = Currency.CHF,
             )
 
-            viewModel.restoreFrom(ByteArrayInputStream(buildBackupZip("""{"formatVersion": 1}""")))
+            viewModel.backup.restoreFrom(ByteArrayInputStream(buildBackupZip("""{"formatVersion": 1}""")))
             val state = withTimeout(5_000.milliseconds) {
-                viewModel.restoreState.first { it is BackupState.Error }
+                viewModel.backup.restoreState.first { it is BackupState.Error }
             }
 
             (state as BackupState.Error).message shouldContain "empty"
@@ -384,14 +384,14 @@ class SettingsViewModelTest : StringSpec({
                 initialCurrency = Currency.CHF,
             )
 
-            viewModel.restoreFrom(ByteArrayInputStream("garbage".encodeToByteArray()))
+            viewModel.backup.restoreFrom(ByteArrayInputStream("garbage".encodeToByteArray()))
             withTimeout(5_000.milliseconds) {
-                viewModel.restoreState.first { it is BackupState.Error }
+                viewModel.backup.restoreState.first { it is BackupState.Error }
             }
 
-            viewModel.clearRestoreState()
+            viewModel.backup.clearRestoreState()
 
-            viewModel.restoreState.value shouldBe BackupState.Idle
+            viewModel.backup.restoreState.value shouldBe BackupState.Idle
         }
     }
 
@@ -407,14 +407,14 @@ class SettingsViewModelTest : StringSpec({
                 initialCurrency = Currency.CHF,
             )
 
-            viewModel.backupTo(ByteArrayOutputStream())
+            viewModel.backup.backupTo(ByteArrayOutputStream())
             withTimeout(5_000.milliseconds) {
-                viewModel.backupState.first { it is BackupState.Success }
+                viewModel.backup.backupState.first { it is BackupState.Success }
             }
 
-            viewModel.clearBackupState()
+            viewModel.backup.clearBackupState()
 
-            viewModel.backupState.value shouldBe BackupState.Idle
+            viewModel.backup.backupState.value shouldBe BackupState.Idle
         }
     }
 
@@ -437,9 +437,9 @@ class SettingsViewModelTest : StringSpec({
                     error("stream exploded")
                 }
             }
-            viewModel.backupTo(failingStream)
+            viewModel.backup.backupTo(failingStream)
             val state = withTimeout(5_000.milliseconds) {
-                viewModel.backupState.first { it is BackupState.Error }
+                viewModel.backup.backupState.first { it is BackupState.Error }
             }
 
             (state as BackupState.Error).message shouldContain "stream exploded"
@@ -464,9 +464,9 @@ class SettingsViewModelTest : StringSpec({
             val failingInput = object : InputStream() {
                 override fun read(): Int = throw RuntimeException()
             }
-            viewModel.restoreFrom(failingInput)
+            viewModel.backup.restoreFrom(failingInput)
             val state = withTimeout(5_000.milliseconds) {
-                viewModel.restoreState.first { it is BackupState.Error }
+                viewModel.backup.restoreState.first { it is BackupState.Error }
             }
 
             (state as BackupState.Error).message shouldBe null

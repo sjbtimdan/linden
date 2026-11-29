@@ -238,8 +238,8 @@ class SettingsScreenTest : StringSpec({
 
             val json = splitCurrencyIvyJson
 
-            viewModel.importIvy(ByteArrayInputStream(buildIvyZip(json)))
-            withTimeout(5_000.milliseconds) { viewModel.importState.first { it is BackupState.Success } }
+            viewModel.backup.importIvy(ByteArrayInputStream(buildIvyZip(json)))
+            withTimeout(5_000.milliseconds) { viewModel.backup.importState.first { it is BackupState.Success } }
 
             onNodeWithText(
                 "Note: 1 transaction(s) were in a different currency than their account " +
@@ -253,8 +253,8 @@ class SettingsScreenTest : StringSpec({
         withSettingsViewModel { viewModel ->
             setContent { SettingsScreen(viewModel) }
 
-            viewModel.importIvy(ByteArrayInputStream(buildIvyZip(minimalIvyJson)))
-            withTimeout(5_000.milliseconds) { viewModel.importState.first { it is BackupState.Success } }
+            viewModel.backup.importIvy(ByteArrayInputStream(buildIvyZip(minimalIvyJson)))
+            withTimeout(5_000.milliseconds) { viewModel.backup.importState.first { it is BackupState.Success } }
 
             onNodeWithText("Imported 3 accounts, 3 categories, 5 transactions").assertExists()
             onAllNodesWithText("different currency", substring = true).assertCountEquals(0)
@@ -327,8 +327,8 @@ class SettingsScreenTest : StringSpec({
             val source = lindenDatabase()
             source.accountQueries.insert("Cash", "CHF", 0)
             val bytes = ByteArrayOutputStream().also { LindenBackupManager(source).backupTo(it) }.toByteArray()
-            viewModel.restoreFrom(ByteArrayInputStream(bytes))
-            withTimeout(5_000.milliseconds) { viewModel.restoreState.first { it is BackupState.Success } }
+            viewModel.backup.restoreFrom(ByteArrayInputStream(bytes))
+            withTimeout(5_000.milliseconds) { viewModel.backup.restoreState.first { it is BackupState.Success } }
 
             onNodeWithText("Restored 1 accounts, 0 categories, 0 entries").assertExists()
         }
@@ -338,8 +338,8 @@ class SettingsScreenTest : StringSpec({
         withSettingsViewModel { viewModel ->
             setContent { SettingsScreen(viewModel) }
 
-            viewModel.backupTo(ByteArrayOutputStream())
-            withTimeout(5_000.milliseconds) { viewModel.backupState.first { it is BackupState.Success } }
+            viewModel.backup.backupTo(ByteArrayOutputStream())
+            withTimeout(5_000.milliseconds) { viewModel.backup.backupState.first { it is BackupState.Success } }
 
             onNodeWithText("Backup saved.").assertExists()
         }
@@ -349,8 +349,8 @@ class SettingsScreenTest : StringSpec({
         withSettingsViewModel { viewModel ->
             setContent { SettingsScreen(viewModel) }
 
-            viewModel.restoreFrom(ByteArrayInputStream("garbage".encodeToByteArray()))
-            withTimeout(5_000.milliseconds) { viewModel.restoreState.first { it is BackupState.Error } }
+            viewModel.backup.restoreFrom(ByteArrayInputStream("garbage".encodeToByteArray()))
+            withTimeout(5_000.milliseconds) { viewModel.backup.restoreState.first { it is BackupState.Error } }
 
             onNodeWithText("Restore failed:", substring = true).assertExists()
         }
@@ -363,8 +363,8 @@ class SettingsScreenTest : StringSpec({
             val failingInput = object : InputStream() {
                 override fun read(): Int = throw RuntimeException()
             }
-            viewModel.restoreFrom(failingInput)
-            withTimeout(5_000.milliseconds) { viewModel.restoreState.first { it is BackupState.Error } }
+            viewModel.backup.restoreFrom(failingInput)
+            withTimeout(5_000.milliseconds) { viewModel.backup.restoreState.first { it is BackupState.Error } }
 
             onNodeWithText("Restore failed: unknown error").assertExists()
         }

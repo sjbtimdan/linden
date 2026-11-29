@@ -389,13 +389,13 @@ class EntryPointViewModelTest : StringSpec({
 
             viewModel.saveDraft() shouldBe true
 
-            viewModel.lastAdded.value.let { entry ->
+            viewModel.receipt.lastAdded.value.let { entry ->
                 entry.shouldNotBeNull()
                 entry.description shouldBe "Coffee"
                 entry.amount shouldBe 450
             }
             // The receipt carries the database id, so undo can delete the row.
-            entryDao.getAll().first().single().id shouldBe viewModel.lastAdded.value?.id
+            entryDao.getAll().first().single().id shouldBe viewModel.receipt.lastAdded.value?.id
         }
     }
 
@@ -407,12 +407,12 @@ class EntryPointViewModelTest : StringSpec({
             viewModel.onCategoryChange(groceries.id)
             viewModel.onAccountChange(main.id)
             viewModel.saveDraft() shouldBe true
-            val saved = viewModel.lastAdded.value
+            val saved = viewModel.receipt.lastAdded.value
 
             viewModel.onAmountChange("")
             viewModel.saveDraft() shouldBe false
 
-            viewModel.lastAdded.value shouldBe saved
+            viewModel.receipt.lastAdded.value shouldBe saved
         }
     }
 
@@ -427,7 +427,7 @@ class EntryPointViewModelTest : StringSpec({
 
             viewModel.clearDraft()
 
-            viewModel.lastAdded.value.shouldBeNull()
+            viewModel.receipt.lastAdded.value.shouldBeNull()
         }
     }
 
@@ -440,9 +440,9 @@ class EntryPointViewModelTest : StringSpec({
             viewModel.onAccountChange(main.id)
             viewModel.saveDraft() shouldBe true
 
-            viewModel.dismissLastAdded()
+            viewModel.receipt.dismiss()
 
-            viewModel.lastAdded.value.shouldBeNull()
+            viewModel.receipt.lastAdded.value.shouldBeNull()
             viewModel.draft.value?.amountText shouldBe ""
             entryDao.getAll().first().shouldHaveSize(1)
         }
@@ -458,9 +458,9 @@ class EntryPointViewModelTest : StringSpec({
             viewModel.onDescriptionChange("Coffee")
             viewModel.saveDraft() shouldBe true
 
-            viewModel.undoLastAdded()
+            viewModel.receipt.undoAdd()
 
-            viewModel.lastAdded.value.shouldBeNull()
+            viewModel.receipt.lastAdded.value.shouldBeNull()
             entryDao.getAll().first().shouldBeEmpty()
             viewModel.draft.value.let { draft ->
                 draft.shouldNotBeNull()
@@ -488,7 +488,7 @@ class EntryPointViewModelTest : StringSpec({
             viewModel.saveDraft() shouldBe true
             viewModel.selectType(EntryType.Expense)
 
-            viewModel.undoLastAdded()
+            viewModel.receipt.undoAdd()
 
             viewModel.selectedType.value shouldBe EntryType.Income
             viewModel.draft.value.let { draft ->
@@ -504,9 +504,9 @@ class EntryPointViewModelTest : StringSpec({
             viewModel.seedDraft()
             viewModel.onAmountChange("4.50")
 
-            viewModel.undoLastAdded()
+            viewModel.receipt.undoAdd()
 
-            viewModel.lastAdded.value.shouldBeNull()
+            viewModel.receipt.lastAdded.value.shouldBeNull()
             viewModel.draft.value?.amountText shouldBe "4.50"
             entryDao.getAll().first().shouldBeEmpty()
         }
@@ -521,11 +521,11 @@ class EntryPointViewModelTest : StringSpec({
             viewModel.onAccountChange(main.id)
             viewModel.onDescriptionChange("Coffee")
             viewModel.saveDraft() shouldBe true
-            val saved = viewModel.lastAdded.value
+            val saved = viewModel.receipt.lastAdded.value
 
-            viewModel.editLastAdded()
+            viewModel.receipt.edit()
 
-            viewModel.lastAdded.value.shouldBeNull()
+            viewModel.receipt.lastAdded.value.shouldBeNull()
             // The row stays in the ledger until the edit is saved.
             entryDao.getAll().first().shouldHaveSize(1)
             viewModel.draft.value.let { draft ->
@@ -545,9 +545,9 @@ class EntryPointViewModelTest : StringSpec({
             viewModel.seedDraft()
             viewModel.onAmountChange("4.50")
 
-            viewModel.editLastAdded()
+            viewModel.receipt.edit()
 
-            viewModel.lastAdded.value.shouldBeNull()
+            viewModel.receipt.lastAdded.value.shouldBeNull()
             viewModel.draft.value?.editing.shouldBeNull()
             viewModel.draft.value?.amountText shouldBe "4.50"
             entryDao.getAll().first().shouldBeEmpty()
@@ -562,10 +562,10 @@ class EntryPointViewModelTest : StringSpec({
             viewModel.onCategoryChange(groceries.id)
             viewModel.onAccountChange(main.id)
             viewModel.saveDraft() shouldBe true
-            viewModel.lastAddedWasEdit.value shouldBe false
-            val saved = viewModel.lastAdded.value
+            viewModel.receipt.updated.value shouldBe false
+            val saved = viewModel.receipt.lastAdded.value
 
-            viewModel.editLastAdded()
+            viewModel.receipt.edit()
             viewModel.onAmountChange("9.99")
             viewModel.saveDraft() shouldBe true
 
@@ -573,8 +573,8 @@ class EntryPointViewModelTest : StringSpec({
             entries shouldHaveSize 1
             entries.single().id shouldBe saved?.id
             entries.single().amount shouldBe 999
-            viewModel.lastAdded.value?.amount shouldBe 999
-            viewModel.lastAddedWasEdit.value shouldBe true
+            viewModel.receipt.lastAdded.value?.amount shouldBe 999
+            viewModel.receipt.updated.value shouldBe true
             viewModel.draft.value?.amountText shouldBe ""
         }
     }
@@ -589,9 +589,9 @@ class EntryPointViewModelTest : StringSpec({
             viewModel.onCategoryChange(groceries.id)
             viewModel.onAccountChange(main.id)
             viewModel.saveDraft() shouldBe true
-            val saved = viewModel.lastAdded.value
+            val saved = viewModel.receipt.lastAdded.value
 
-            viewModel.editLastAdded()
+            viewModel.receipt.edit()
             viewModel.selectType(EntryType.Income)
             viewModel.draft.value?.editing shouldBe saved
 
@@ -636,7 +636,7 @@ class EntryPointViewModelTest : StringSpec({
                 entryDao.failWrites = true
 
                 viewModel.saveDraft() shouldBe false
-                viewModel.lastAdded.value.shouldBeNull()
+                viewModel.receipt.lastAdded.value.shouldBeNull()
                 viewModel.error.value shouldBe true
                 viewModel.draft.value?.amountText shouldBe "4.50"
             }
@@ -688,7 +688,7 @@ class EntryPointViewModelTest : StringSpec({
             entryDao.create(ExpenseEntry(0, groceries, "Rent", main, 5_000))
             entryDao.create(IncomeEntry(0, salary, "Salary", main, 2_000))
 
-            viewModel.totalMinor.first() shouldBe 10_000 - 450 - 5_000 + 2_000
+            viewModel.totals.totalMinor.first() shouldBe 10_000 - 450 - 5_000 + 2_000
         }
     }
 
@@ -701,7 +701,7 @@ class EntryPointViewModelTest : StringSpec({
 
             entryDao.create(TransferEntry(0, null, "Move", main, 3_000, toAccount = savings, toAmount = null))
 
-            viewModel.totalMinor.first() shouldBe 10_000
+            viewModel.totals.totalMinor.first() shouldBe 10_000
         }
     }
 
@@ -713,7 +713,7 @@ class EntryPointViewModelTest : StringSpec({
             accountDao.create("Wallet", Currency.EUR, initialBalance = 10_000)
 
             // 100.00 EUR / 0.9 CHF-per-EUR = 111.11 CHF.
-            viewModel.totalMinor.first() shouldBe 11_111
+            viewModel.totals.totalMinor.first() shouldBe 11_111
         }
     }
 
@@ -721,7 +721,7 @@ class EntryPointViewModelTest : StringSpec({
         withEntryPoint(clock = FakeClock()) { accountDao, _, viewModel ->
             accountDao.create("Wallet", Currency.EUR, initialBalance = 10_000)
 
-            viewModel.totalMinor.first().shouldBeNull()
+            viewModel.totals.totalMinor.first().shouldBeNull()
         }
     }
 
@@ -739,7 +739,7 @@ class EntryPointViewModelTest : StringSpec({
                 ExpenseEntry(0, groceries, "Future", main, 450, createdAt = future, createdZone = TimeZone.UTC),
             )
 
-            viewModel.totalMinor.first() shouldBe 10_000
+            viewModel.totals.totalMinor.first() shouldBe 10_000
         }
     }
 
@@ -758,7 +758,7 @@ class EntryPointViewModelTest : StringSpec({
 
             // The hidden account's 900.00 still sits in the database, but the
             // total (and thus the entry screen's balance card) no longer shows it.
-            viewModel.totalMinor.first() shouldBe 12_000
+            viewModel.totals.totalMinor.first() shouldBe 12_000
         }
     }
 
@@ -1145,11 +1145,11 @@ class EntryPointViewModelTest : StringSpec({
                     createdZone = TimeZone.UTC,
                 )
 
-                viewModel.dismissUpcoming(UpcomingRecurring(rent, RecurrenceCadence.Monthly, TEST_NOW))
-                viewModel.lastDismissed.value shouldBe "Rent"
+                viewModel.dismissals.dismiss(UpcomingRecurring(rent, RecurrenceCadence.Monthly, TEST_NOW))
+                viewModel.dismissals.lastDismissed.value shouldBe "Rent"
 
-                viewModel.undoLastDismiss()
-                viewModel.lastDismissed.value.shouldBeNull()
+                viewModel.dismissals.undo()
+                viewModel.dismissals.lastDismissed.value.shouldBeNull()
             }
         }
     }
@@ -1184,9 +1184,9 @@ class EntryPointViewModelTest : StringSpec({
                     createdZone = TimeZone.UTC,
                 )
 
-                viewModel.dismissUpcoming(UpcomingRecurring(rent, RecurrenceCadence.Monthly, TEST_NOW))
-                viewModel.clearLastDismiss()
-                viewModel.lastDismissed.value.shouldBeNull()
+                viewModel.dismissals.dismiss(UpcomingRecurring(rent, RecurrenceCadence.Monthly, TEST_NOW))
+                viewModel.dismissals.clear()
+                viewModel.dismissals.lastDismissed.value.shouldBeNull()
             }
         }
     }

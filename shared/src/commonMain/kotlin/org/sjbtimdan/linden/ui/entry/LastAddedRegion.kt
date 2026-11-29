@@ -19,15 +19,15 @@ internal val LAST_ADDED_UNDO_WINDOW = 5.seconds
 
 @Composable
 internal fun LastAddedRegion(viewModel: EntryPointViewModel, onTouched: () -> Unit) {
-    val lastAdded by viewModel.lastAdded.collectAsState()
-    val lastAddedWasEdit by viewModel.lastAddedWasEdit.collectAsState()
+    val lastAdded by viewModel.receipt.lastAdded.collectAsState()
+    val lastAddedWasEdit by viewModel.receipt.updated.collectAsState()
     val hideTotal by viewModel.hideTotal.collectAsState()
 
     // The receipt dismisses itself after a short window, after which the add is final.
     LaunchedEffect(lastAdded?.id) {
         if (lastAdded != null) {
             delay(LAST_ADDED_UNDO_WINDOW)
-            viewModel.dismissLastAdded()
+            viewModel.receipt.dismiss()
         }
     }
 
@@ -37,14 +37,14 @@ internal fun LastAddedRegion(viewModel: EntryPointViewModel, onTouched: () -> Un
             hideAmounts = hideTotal,
             updated = lastAddedWasEdit,
             onEdit = {
-                viewModel.editLastAdded()
+                viewModel.receipt.edit()
                 onTouched()
             },
             onUndo = {
-                viewModel.undoLastAdded()
+                viewModel.receipt.undoAdd()
                 onTouched()
             },
-            onDismiss = viewModel::dismissLastAdded,
+            onDismiss = viewModel.receipt::dismiss,
         )
         Spacer(modifier = Modifier.height(8.dp))
     }

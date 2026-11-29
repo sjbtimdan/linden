@@ -33,16 +33,16 @@ internal fun EntryFormRegion(
     val categorySuggestions by viewModel.categorySuggestions.collectAsState()
     val quickEntries by viewModel.quickEntries.collectAsState()
     val upcomingRecurring by viewModel.upcomingRecurring.collectAsState()
-    val lastDismissed by viewModel.lastDismissed.collectAsState()
+    val lastDismissed by viewModel.dismissals.lastDismissed.collectAsState()
 
     // The dismiss undo offer expires after a short window, like the added-entry receipt.
     LaunchedEffect(lastDismissed) {
         if (lastDismissed != null) {
             delay(LAST_ADDED_UNDO_WINDOW)
-            viewModel.clearLastDismiss()
+            viewModel.dismissals.clear()
         }
     }
-    val paceAfterThis by viewModel.paceAfterThis.collectAsState()
+    val paceAfterThis by viewModel.totals.paceAfterThis.collectAsState()
     val hideTotal by viewModel.hideTotal.collectAsState()
     val paceCaption: (@Composable () -> Unit)? = remember(hideTotal, paceAfterThis) {
         if (!hideTotal) {
@@ -110,11 +110,11 @@ internal fun EntryFormRegion(
     }
     val onDismissUpcoming = remember(viewModel) {
         { upcoming: UpcomingRecurring ->
-            viewModel.dismissUpcoming(upcoming)
+            viewModel.dismissals.dismiss(upcoming)
         }
     }
-    val onUndoDismissUpcoming = remember(viewModel) { { viewModel.undoLastDismiss() } }
-    val onClearDismissUpcoming = remember(viewModel) { { viewModel.clearLastDismiss() } }
+    val onUndoDismissUpcoming = remember(viewModel) { { viewModel.dismissals.undo() } }
+    val onClearDismissUpcoming = remember(viewModel) { { viewModel.dismissals.clear() } }
     val onCreateCategory = remember(viewModel, markEdited) {
         { name: String, type: CategoryType, icon: CategoryIcon? ->
             val created = viewModel.createCategory(name, type, icon)

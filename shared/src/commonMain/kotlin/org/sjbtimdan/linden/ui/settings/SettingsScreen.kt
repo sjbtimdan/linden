@@ -78,19 +78,22 @@ fun SettingsScreen(
     val defaultCurrency by viewModel.defaultCurrency.collectAsState()
     val language by viewModel.language.collectAsState()
     val hideEntryTotal by viewModel.hideEntryTotal.collectAsState()
-    val importState by viewModel.importState.collectAsState()
-    val backupState by viewModel.backupState.collectAsState()
-    val restoreState by viewModel.restoreState.collectAsState()
-    val exportState by viewModel.exportState.collectAsState()
+    val importState by viewModel.backup.importState.collectAsState()
+    val backupState by viewModel.backup.backupState.collectAsState()
+    val restoreState by viewModel.backup.restoreState.collectAsState()
+    val exportState by viewModel.backup.exportState.collectAsState()
 
     val importFilePicker = pickImportFile
-        ?: rememberZipFilePicker { input -> input?.let(viewModel::importIvy) }
+        ?: rememberZipFilePicker { input -> input?.let(viewModel.backup::importIvy) }
     val backupFilePicker = pickBackupFile
-        ?: rememberDatabaseBackupPicker(onPicked = { output -> output?.let(viewModel::backupTo) }, clock = SystemClock)
+        ?: rememberDatabaseBackupPicker(
+            onPicked = { output -> output?.let(viewModel.backup::backupTo) },
+            clock = SystemClock,
+        )
     val restoreFilePicker = pickRestoreFile
-        ?: rememberDatabaseRestorePicker { input -> input?.let(viewModel::restoreFrom) }
+        ?: rememberDatabaseRestorePicker { input -> input?.let(viewModel.backup::restoreFrom) }
     val exportFilePicker = pickExportFile
-        ?: rememberCsvExportPicker { output -> output?.let(viewModel::exportCsv) }
+        ?: rememberCsvExportPicker { output -> output?.let(viewModel.backup::exportCsv) }
 
     Column(
         modifier = Modifier
@@ -231,10 +234,10 @@ fun SettingsScreen(
             onExport = { exportFilePicker() },
             onRestore = { restoreFilePicker() },
             onImport = { importFilePicker() },
-            onDismissBackup = viewModel::clearBackupState,
-            onDismissRestore = viewModel::clearRestoreState,
-            onDismissExport = viewModel::clearExportState,
-            onDismissImport = viewModel::clearImportState,
+            onDismissBackup = viewModel.backup::clearBackupState,
+            onDismissRestore = viewModel.backup::clearRestoreState,
+            onDismissExport = viewModel.backup::clearExportState,
+            onDismissImport = viewModel.backup::clearImportState,
         )
 
         Spacer(modifier = Modifier.height(32.dp))

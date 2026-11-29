@@ -18,11 +18,11 @@ internal fun EntryHeaderRegion(
     onSetRates: () -> Unit,
     onNavigateToInsights: () -> Unit,
 ) {
-    val hasEntries by viewModel.hasEntries.collectAsState()
-    val totalMinor by viewModel.totalMinor.collectAsState()
+    val hasEntries by viewModel.totals.hasEntries.collectAsState()
+    val totalMinor by viewModel.totals.totalMinor.collectAsState()
     val defaultCurrency by viewModel.defaultCurrency.collectAsState()
     val hideTotal by viewModel.hideTotal.collectAsState()
-    val showRatesWarning by viewModel.showRatesWarning.collectAsState()
+    val showRatesWarning by viewModel.totals.showRatesWarning.collectAsState()
 
     // The hero card is dead weight before the first entry exists.
     if (hasEntries) {
