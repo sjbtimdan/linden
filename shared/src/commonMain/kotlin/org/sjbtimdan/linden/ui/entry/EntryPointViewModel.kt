@@ -5,11 +5,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import org.sjbtimdan.linden.data.AccountDao
 import org.sjbtimdan.linden.data.CategoryDao
@@ -82,16 +80,23 @@ class EntryPointViewModel(
         policy = flowPolicy,
     )
 
+    /** The selected type, its draft seed and the carry-over on a type change. */
+    internal val typeSwitcher = EntryTypeSwitcher(
+        entryDao = entryDao,
+        draft = draftState,
+        categories = categories,
+        clock = clock,
+        scope = viewModelScope,
+    )
+
     /** The "already added" receipt and its undo/edit actions. */
     internal val receipt = EntryReceipt(
         onUndoAdd = { entry ->
             deleteEntry(entry.id)
-            _selectedType.value = entry.type
-            draftState.value = EntryDraft.forEdit(entry).copy(editing = null)
+            typeSwitcher.loadDraft(EntryDraft.forEdit(entry).copy(editing = null))
         },
         onEdit = { entry ->
-            _selectedType.value = entry.type
-            draftState.value = EntryDraft.forEdit(entry)
+            typeSwitcher.loadDraft(EntryDraft.forEdit(entry))
         },
     )
 
@@ -148,60 +153,29 @@ class EntryPointViewModel(
         }
     }
 
-    private val _selectedType = MutableStateFlow(EntryType.Expense)
-    val selectedType: StateFlow<EntryType> = _selectedType.asStateFlow()
+    /** The type the form is currently creating or editing. */
+    val selectedType: StateFlow<EntryType> get() = typeSwitcher.selectedType
 
     /** Switches the entry type, carrying over the fields shared across types. */
-    fun selectType(type: EntryType) {
-        if (type == _selectedType.value) return
-        _selectedType.value = type
-        viewModelScope.launch {
-            val previous = draftState.value
-            draftState.value = when {
-                previous == null || previous.type == type -> newEntryState(type)
-
-                // A type flip on an edited entry still edits that row, so Add
-                // updates it instead of quietly creating a duplicate.
-                previous.editing != null -> previous.withType(type, categories.value)
-
-                else -> newEntryState(type).carryOverCommonFields(previous)
-            }
-        }
-    }
+    fun selectType(type: EntryType) = typeSwitcher.selectType(type)
 
     /** Seeds the draft from the latest entry of the selected type, unless one already exists. */
-    fun seedDraft() {
-        viewModelScope.launch {
-            if (draftState.value == null) {
-                val seeded = newEntryState(_selectedType.value)
-                // A capture draft can be loaded while the seed query runs; never
-                // overwrite it (that would silently drop its sourceCaptureId).
-                draftState.compareAndSet(null, seeded)
-            }
-        }
-    }
+    fun seedDraft() = typeSwitcher.seedDraft()
 
     /**
      * Replaces the form with [draft], loaded from outside the screen: the
      * captured-payment inbox prefills amount, description and account. An
      * abandoned draft leaves its capture pending; a saved one consumes it.
      */
-    fun loadDraft(draft: EntryDraft) {
-        _selectedType.value = draft.type
-        draftState.value = draft
-    }
+    fun loadDraft(draft: EntryDraft) = typeSwitcher.loadDraft(draft)
 
     /** A new draft of [type] prefilled from the latest entry of that type. */
-    internal suspend fun newEntryState(type: EntryType): EntryDraft = EntryDraft.forNew(
-        type,
-        entryDao.latest(type),
-        clock,
-    )
+    internal suspend fun newEntryState(type: EntryType): EntryDraft = typeSwitcher.newEntryState(type)
 
     /** Resets the form to an empty draft of the selected type. */
     fun clearDraft() {
         receipt.dismiss()
-        draftState.value = EntryDraft.forNew(_selectedType.value, clock = clock)
+        typeSwitcher.clearDraft()
     }
 
     /** Guards [saveDraft] against a second tap while the first write is still in flight. */
