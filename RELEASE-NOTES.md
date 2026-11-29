@@ -3,7 +3,7 @@
 <en-US>
 - First-run setup now starts with your language, then introduces Linden before asking for currency, theme and payment capture.
 - Payment capture setup (Android) explains each step during first run, with a "Choose apps now" shortcut straight to Payment capture once access is granted.
-- If captured payments stop arriving (Android), Settings → Payment capture now has "Check notifications", which re-reads the notifications still in your shade and restarts capture.
+- Payment capture (Android) recovers more reliably when you return to the Entry screen.
 - However you finish setup, Linden lands on the Entry screen and confirms it once.
 - The system back gesture now steps back through the welcome steps.
 - The Ledger's Entries, Accounts and Categories views animate as you switch between them.

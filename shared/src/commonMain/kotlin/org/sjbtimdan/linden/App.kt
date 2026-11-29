@@ -98,6 +98,8 @@ fun App(
     systemBackHandler: @Composable (enabled: Boolean, onBack: () -> Unit) -> Unit = { enabled, onBack ->
         BackHandler(enabled, onBack)
     },
+    // Test seam: the JVM target has no notification access, so tests inject a fake.
+    notificationAccessOverride: org.sjbtimdan.linden.ui.capture.NotificationAccess? = null,
 ) {
     var currentScreen by rememberSaveable(stateSaver = ScreenSaver) {
         mutableStateOf<Screen>(if (startInCaptureSettings) Screen.CaptureSettings else Screen.Entry)
@@ -125,6 +127,7 @@ fun App(
     val ratesViewModel = dependencies.ratesViewModel
     val capturedPaymentsViewModel = dependencies.capturedPaymentsViewModel
     val entryViewModel = dependencies.entryViewModel
+    val notificationAccess = notificationAccessOverride ?: rememberNotificationAccess()
     LaunchedEffect(Unit) {
         ratesViewModel.refreshRatesIfStale(dependencies.initialCurrency)
     }
@@ -132,9 +135,11 @@ fun App(
     // screen, so leaving the ledger finalizes it instead of it reopening on the
     // next visit. Keyed on the screen rather than a DisposableEffect in
     // LedgerScreen: a rotation recomposes the tree with the same screen and
-    // must keep an in-progress draft.
+    // must keep an in-progress draft. Reinstating capture on Entry recovers a
+    // listener the system dropped while the app stayed in the foreground.
     LaunchedEffect(currentScreen) {
         if (currentScreen != Screen.Ledger) dependencies.ledgerViewModelIfCreated()?.dismissDialog()
+        if (currentScreen == Screen.Entry) notificationAccess.recover()
     }
     val themeMode by settingsViewModel.themeMode.collectAsState()
     val language by settingsViewModel.language.collectAsState()
@@ -239,7 +244,7 @@ fun App(
 
                                 Screen.CaptureSettings -> CaptureSettingsScreen(
                                     viewModel = dependencies.captureSettingsViewModel,
-                                    access = rememberNotificationAccess(),
+                                    access = notificationAccess,
                                     capturableApps = rememberCapturableApps(),
                                     onNavigateBack = navigateBack,
                                 )

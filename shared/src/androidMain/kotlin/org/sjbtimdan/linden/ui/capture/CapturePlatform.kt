@@ -49,17 +49,16 @@ actual fun rememberNotificationAccess(): NotificationAccess {
         supported = true,
         granted = granted,
         openSettings = { openNotificationAccessSettings(context) },
-        checkNow = { restartCaptureListener(context) },
+        recover = { recoverCaptureListener(context) },
     )
 }
 
-private fun restartCaptureListener(context: Context) {
+private fun recoverCaptureListener(context: Context) {
     val component = ComponentName(context.packageName, LISTENER_CLASS)
     try {
-        NotificationListenerService.requestUnbind(component)
         NotificationListenerService.requestRebind(component)
     } catch (e: Exception) {
-        Log.w(TAG, "Cannot restart the capture listener", e)
+        Log.w(TAG, "Cannot rebind the capture listener", e)
     }
 }
 

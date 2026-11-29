@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldNotBe
@@ -29,6 +30,7 @@ import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.EntryType
 import org.sjbtimdan.linden.model.ExpenseEntry
 import org.sjbtimdan.linden.time.TEST_NOW
+import org.sjbtimdan.linden.ui.capture.NotificationAccess
 import org.sjbtimdan.linden.ui.ledger.LedgerPeriod
 import org.sjbtimdan.linden.ui.withApp
 
@@ -332,6 +334,60 @@ class AppTest : StringSpec({
             waitForIdle()
             onNodeWithText("No entries yet.").assertExists()
             onNode(hasText("Ledger") and isSelectable()).assertIsSelected()
+        }
+    }
+
+    "switching to the entry screen reinstates capture" {
+        withApp { dependencies ->
+            var recoverCalls = 0
+            setContent {
+                App(
+                    dependencies,
+                    notificationAccessOverride = NotificationAccess(
+                        supported = true,
+                        granted = true,
+                        openSettings = {},
+                        recover = { recoverCalls++ },
+                    ),
+                )
+            }
+            waitForIdle()
+            val initial = recoverCalls
+
+            onNodeWithText("Ledger").performClick()
+            waitForIdle()
+            onNodeWithText("Entry").performClick()
+            waitForIdle()
+
+            recoverCalls shouldBeGreaterThan initial
+        }
+    }
+
+    "swiping to the entry screen reinstates capture" {
+        withApp { dependencies ->
+            var recoverCalls = 0
+            setContent {
+                App(
+                    dependencies,
+                    notificationAccessOverride = NotificationAccess(
+                        supported = true,
+                        granted = true,
+                        openSettings = {},
+                        recover = { recoverCalls++ },
+                    ),
+                )
+            }
+            waitForIdle()
+            val initial = recoverCalls
+
+            // Entry -> Ledger
+            swipeTopLevelPager(forward = false)
+            waitForIdle()
+            // Ledger -> Entry
+            swipeTopLevelPager(forward = true)
+            waitForIdle()
+
+            recoverCalls shouldBeGreaterThan initial
         }
     }
 
