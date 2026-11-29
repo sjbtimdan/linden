@@ -8,19 +8,20 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import org.sjbtimdan.linden.AccountQueries
-import org.sjbtimdan.linden.CategoryQueries
-import org.sjbtimdan.linden.EntryQueries
 import org.sjbtimdan.linden.data.AccountDao
 import org.sjbtimdan.linden.data.CategoryDao
+import org.sjbtimdan.linden.data.DaoWrites
 import org.sjbtimdan.linden.data.EntryDao
+import org.sjbtimdan.linden.data.FailingAccountWrites
+import org.sjbtimdan.linden.data.FailingCategoryWrites
+import org.sjbtimdan.linden.data.FailingEntryWrites
 import org.sjbtimdan.linden.data.FxRateDao
+import org.sjbtimdan.linden.data.GatedEntryWrites
 import org.sjbtimdan.linden.data.SettingsDao
 import org.sjbtimdan.linden.data.lindenDatabase
 import org.sjbtimdan.linden.data.seed
@@ -332,7 +333,8 @@ class EntryPointViewModelTest : StringSpec({
         onTestMain {
             runComposeUiTest {
                 val database = lindenDatabase()
-                val entryDao = GatedEntryDao(database.entryQueries)
+                val entryDao = EntryDao(database.entryQueries)
+                val entryWrites = GatedEntryWrites(entryDao)
                 val accountDao = AccountDao(database.accountQueries)
                 val categoryDao = CategoryDao(database.categoryQueries)
                 val settingsDao = SettingsDao(database.settingsQueries)
@@ -347,6 +349,7 @@ class EntryPointViewModelTest : StringSpec({
                     clock = FakeClock(),
                     zone = TimeZone.UTC,
                     flowPolicy = testFlowPolicy(),
+                    writes = DaoWrites(entries = entryWrites),
                 )
                 val (main, groceries) = seed(accountDao, categoryDao)
                 viewModel.clearDraft()
@@ -354,14 +357,14 @@ class EntryPointViewModelTest : StringSpec({
                 viewModel.onCategoryChange(groceries.id)
                 viewModel.onAccountChange(main.id)
 
-                entryDao.gateWrites = true
+                entryWrites.gateWrites = true
                 coroutineScope {
                     val first = async { viewModel.saveDraft() }
-                    entryDao.createStarted.await()
+                    entryWrites.createStarted.await()
 
                     viewModel.saveDraft() shouldBe false
 
-                    entryDao.gate.complete(Unit)
+                    entryWrites.gate.complete(Unit)
                     first.await() shouldBe true
                 }
 
@@ -614,7 +617,8 @@ class EntryPointViewModelTest : StringSpec({
         onTestMain {
             runComposeUiTest {
                 val database = lindenDatabase()
-                val entryDao = FailingEntryDao(database.entryQueries)
+                val entryDao = EntryDao(database.entryQueries)
+                val entryWrites = FailingEntryWrites(entryDao)
                 val accountDao = AccountDao(database.accountQueries)
                 val categoryDao = CategoryDao(database.categoryQueries)
                 val settingsDao = SettingsDao(database.settingsQueries)
@@ -629,6 +633,7 @@ class EntryPointViewModelTest : StringSpec({
                     clock = FakeClock(),
                     zone = TimeZone.UTC,
                     flowPolicy = testFlowPolicy(),
+                    writes = DaoWrites(entries = entryWrites),
                 )
                 val (main, groceries) = seed(accountDao, categoryDao)
                 viewModel.seedDraft()
@@ -636,7 +641,7 @@ class EntryPointViewModelTest : StringSpec({
                 viewModel.onCategoryChange(groceries.id)
                 viewModel.onAccountChange(main.id)
 
-                entryDao.failWrites = true
+                entryWrites.failWrites = true
 
                 viewModel.saveDraft() shouldBe false
                 viewModel.receipt.lastAdded.value.shouldBeNull()
@@ -907,7 +912,8 @@ class EntryPointViewModelTest : StringSpec({
         onTestMain {
             runComposeUiTest {
                 val database = lindenDatabase()
-                val categoryDao = FailingCategoryDao(database.categoryQueries)
+                val categoryDao = CategoryDao(database.categoryQueries)
+                val categoryWrites = FailingCategoryWrites(categoryDao)
                 val entryDao = EntryDao(database.entryQueries)
                 val accountDao = AccountDao(database.accountQueries)
                 val settingsDao = SettingsDao(database.settingsQueries)
@@ -922,10 +928,11 @@ class EntryPointViewModelTest : StringSpec({
                     clock = FakeClock(),
                     zone = TimeZone.UTC,
                     flowPolicy = testFlowPolicy(),
+                    writes = DaoWrites(categories = categoryWrites),
                 )
                 viewModel.seedDraft()
 
-                categoryDao.failWrites = true
+                categoryWrites.failWrites = true
                 viewModel.createCategory("Travel", CategoryType.Expense) shouldBe true
 
                 viewModel.error.value shouldBe true
@@ -938,7 +945,8 @@ class EntryPointViewModelTest : StringSpec({
         onTestMain {
             runComposeUiTest {
                 val database = lindenDatabase()
-                val accountDao = FailingAccountDao(database.accountQueries)
+                val accountDao = AccountDao(database.accountQueries)
+                val accountWrites = FailingAccountWrites(accountDao)
                 val entryDao = EntryDao(database.entryQueries)
                 val categoryDao = CategoryDao(database.categoryQueries)
                 val settingsDao = SettingsDao(database.settingsQueries)
@@ -953,10 +961,11 @@ class EntryPointViewModelTest : StringSpec({
                     clock = FakeClock(),
                     zone = TimeZone.UTC,
                     flowPolicy = testFlowPolicy(),
+                    writes = DaoWrites(accounts = accountWrites),
                 )
                 viewModel.seedDraft()
 
-                accountDao.failWrites = true
+                accountWrites.failWrites = true
                 viewModel.createAccount("Wallet", Currency.EUR) shouldBe true
 
                 viewModel.error.value shouldBe true
@@ -1198,48 +1207,3 @@ class EntryPointViewModelTest : StringSpec({
         }
     }
 })
-
-/** [CategoryDao] whose writes throw once [failWrites] is set; reads stay live. */
-private class FailingCategoryDao(queries: CategoryQueries) : CategoryDao(queries) {
-    var failWrites = false
-
-    override suspend fun create(name: String, type: CategoryType, icon: CategoryIcon?) {
-        if (failWrites) throw IllegalStateException("write failed")
-        super.create(name, type, icon)
-    }
-}
-
-/** [AccountDao] whose writes throw once [failWrites] is set; reads stay live. */
-private class FailingAccountDao(queries: AccountQueries) : AccountDao(queries) {
-    var failWrites = false
-
-    override suspend fun create(name: String, currency: Currency, initialBalance: Long) {
-        if (failWrites) throw IllegalStateException("write failed")
-        super.create(name, currency, initialBalance)
-    }
-}
-
-/** [EntryDao] whose writes throw once [failWrites] is set; reads stay live. */
-private class FailingEntryDao(queries: EntryQueries) : EntryDao(queries) {
-    var failWrites = false
-
-    override suspend fun create(entry: Entry): Long {
-        if (failWrites) throw IllegalStateException("write failed")
-        return super.create(entry)
-    }
-}
-
-/** [EntryDao] whose write suspends on [gate] after signalling [createStarted]. */
-private class GatedEntryDao(queries: EntryQueries) : EntryDao(queries) {
-    val gate = CompletableDeferred<Unit>()
-    val createStarted = CompletableDeferred<Unit>()
-    var gateWrites = false
-
-    override suspend fun create(entry: Entry): Long {
-        if (gateWrites) {
-            createStarted.complete(Unit)
-            gate.await()
-        }
-        return super.create(entry)
-    }
-}

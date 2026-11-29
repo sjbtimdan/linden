@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.datetime.TimeZone
 import org.sjbtimdan.linden.data.AccountDao
 import org.sjbtimdan.linden.data.CategoryDao
+import org.sjbtimdan.linden.data.DaoWrites
 import org.sjbtimdan.linden.data.EntryDao
 import org.sjbtimdan.linden.data.RatesFlowProvider
 import org.sjbtimdan.linden.data.SettingsDao
@@ -41,6 +42,7 @@ class EntryPointViewModel(
     private val onCaptureConsumed: suspend (Long, Entry) -> Unit = { _, _ -> },
     logger: AppLogger = NoOpAppLogger,
     flowPolicy: FlowPolicy = FlowPolicy.Production,
+    writes: DaoWrites = DaoWrites(),
 ) : EntryEditorViewModel(
     entryDao,
     accountDao,
@@ -50,6 +52,7 @@ class EntryPointViewModel(
     initialHideTotal = initialHideEntryTotal,
     logger = logger,
     flowPolicy = flowPolicy,
+    writes = writes,
 ) {
     /** Whether the ledger has any entry yet; drives the first-entry coach card. */
     val hasEntries: StateFlow<Boolean> = allEntries.map { it.isNotEmpty() }
@@ -195,10 +198,10 @@ class EntryPointViewModel(
             val updated = state.editing != null
             val saved = try {
                 if (updated) {
-                    entryDao.update(entry)
+                    entryWrites.update(entry)
                     entry
                 } else {
-                    entry.withId(entryDao.create(entry))
+                    entry.withId(entryWrites.create(entry))
                 }
             } catch (e: CancellationException) {
                 throw e

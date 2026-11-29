@@ -7,10 +7,12 @@ import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.util.asListFlow
 
-open class AccountDao(private val queries: AccountQueries) {
-    open suspend fun create(name: String, currency: Currency, initialBalance: Long = 0) {
+class AccountDao(private val queries: AccountQueries) : AccountWrites {
+    override suspend fun create(name: String, currency: Currency, initialBalance: Long) {
         queries.insert(name, currency.name, initialBalance)
     }
+
+    suspend fun create(name: String, currency: Currency) = create(name, currency, 0L)
 
     suspend fun delete(id: Long) {
         queries.deleteById(id)

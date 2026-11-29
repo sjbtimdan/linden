@@ -8,8 +8,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import org.sjbtimdan.linden.data.AccountDao
+import org.sjbtimdan.linden.data.AccountWrites
 import org.sjbtimdan.linden.data.CategoryDao
+import org.sjbtimdan.linden.data.CategoryWrites
+import org.sjbtimdan.linden.data.DaoWrites
 import org.sjbtimdan.linden.data.EntryDao
+import org.sjbtimdan.linden.data.EntryWrites
 import org.sjbtimdan.linden.data.HideEntryTotalSetting
 import org.sjbtimdan.linden.data.RatesFlowProvider
 import org.sjbtimdan.linden.data.SettingsDao
@@ -41,7 +45,13 @@ abstract class EntryEditorViewModel(
     initialHideTotal: Boolean = false,
     logger: AppLogger = NoOpAppLogger,
     flowPolicy: FlowPolicy = FlowPolicy.Production,
+    private val writes: DaoWrites = DaoWrites(),
 ) : AppViewModel(logger, flowPolicy) {
+    /** Write seams; reads stay on the concrete DAOs. */
+    protected val entryWrites: EntryWrites get() = writes.entries ?: entryDao
+    protected val accountWrites: AccountWrites get() = writes.accounts ?: accountDao
+    protected val categoryWrites: CategoryWrites get() = writes.categories ?: categoryDao
+
     /** The currency totals are displayed in, from the settings. */
     val defaultCurrency: StateFlow<Currency> = ratesProvider.defaultCurrency
 
@@ -88,7 +98,7 @@ abstract class EntryEditorViewModel(
     fun createCategory(name: String, type: CategoryType, icon: CategoryIcon? = null): Boolean {
         val trimmed = uniqueName(categories.value, name) ?: return false
         launchWrite {
-            categoryDao.create(trimmed, type, icon)
+            categoryWrites.create(trimmed, type, icon)
             val created = categoryDao.getAll().first { list -> list.any { it.name == trimmed } }
                 .first { it.name == trimmed }
             draftState.update { it?.copy(categoryId = created.id) }
@@ -109,7 +119,7 @@ abstract class EntryEditorViewModel(
     ): Boolean {
         val trimmed = uniqueName(accounts.value, name) ?: return false
         launchWrite {
-            accountDao.create(trimmed, currency, initialBalance)
+            accountWrites.create(trimmed, currency, initialBalance)
             val created = accountDao.getAll().first { list -> list.any { it.name == trimmed } }
                 .first { it.name == trimmed }
             draftState.update { state ->
@@ -122,6 +132,6 @@ abstract class EntryEditorViewModel(
     }
 
     fun deleteEntry(id: Long) {
-        launchWrite { entryDao.delete(id) }
+        launchWrite { entryWrites.delete(id) }
     }
 }

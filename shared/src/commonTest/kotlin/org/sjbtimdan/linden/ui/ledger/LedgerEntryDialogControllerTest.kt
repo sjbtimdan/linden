@@ -140,7 +140,7 @@ private fun withController(
         val entryDao = EntryDao(database.entryQueries)
         val drafts = MutableStateFlow<EntryDraft?>(null)
         val controller = LedgerEntryDialogController(
-            entryDao = entryDao,
+            entryWrites = entryDao,
             draftState = drafts,
             accounts = MutableStateFlow(listOf(account)),
             categories = MutableStateFlow(listOf(groceries, salary)),

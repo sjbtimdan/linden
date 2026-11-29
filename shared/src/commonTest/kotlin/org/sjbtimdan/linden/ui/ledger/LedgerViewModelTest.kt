@@ -8,23 +8,23 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import org.sjbtimdan.linden.EntryQueries
 import org.sjbtimdan.linden.data.AccountDao
 import org.sjbtimdan.linden.data.BudgetDao
 import org.sjbtimdan.linden.data.CategoryDao
+import org.sjbtimdan.linden.data.DaoWrites
 import org.sjbtimdan.linden.data.EntryDao
+import org.sjbtimdan.linden.data.FailingEntryWrites
 import org.sjbtimdan.linden.data.FxRateDao
+import org.sjbtimdan.linden.data.GatedEntryWrites
 import org.sjbtimdan.linden.data.SettingsDao
 import org.sjbtimdan.linden.data.lindenDatabase
 import org.sjbtimdan.linden.data.seed
 import org.sjbtimdan.linden.domain.accounts.AccountWithBalance
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
-import org.sjbtimdan.linden.model.Entry
 import org.sjbtimdan.linden.model.EntryType
 import org.sjbtimdan.linden.model.ExpenseEntry
 import org.sjbtimdan.linden.model.FxRate
@@ -1799,7 +1799,8 @@ class LedgerViewModelTest : StringSpec({
         onTestMain {
             runComposeUiTest {
                 val database = lindenDatabase()
-                val entryDao = FailingEntryDao(database.entryQueries)
+                val entryDao = EntryDao(database.entryQueries)
+                val entryWrites = FailingEntryWrites(entryDao)
                 val accountDao = AccountDao(database.accountQueries)
                 val categoryDao = CategoryDao(database.categoryQueries)
                 val settingsDao = SettingsDao(database.settingsQueries)
@@ -1814,6 +1815,7 @@ class LedgerViewModelTest : StringSpec({
                     testAllEntries(entryDao),
                     clock = FakeClock(),
                     flowPolicy = testFlowPolicy(),
+                    writes = DaoWrites(entries = entryWrites),
                 )
                 viewModel.setPeriod(LedgerPeriod.All)
                 val (main, groceries) = seed(accountDao, categoryDao)
@@ -1822,7 +1824,7 @@ class LedgerViewModelTest : StringSpec({
                 viewModel.openEditDialog(created)
                 viewModel.onAmountChange("5.00")
 
-                entryDao.failWrites = true
+                entryWrites.failWrites = true
                 viewModel.saveDialog() shouldBe true
 
                 viewModel.dialogState.value.shouldNotBeNull()
@@ -1836,7 +1838,8 @@ class LedgerViewModelTest : StringSpec({
         onTestMain {
             runComposeUiTest {
                 val database = lindenDatabase()
-                val entryDao = FailingEntryDao(database.entryQueries)
+                val entryDao = EntryDao(database.entryQueries)
+                val entryWrites = FailingEntryWrites(entryDao)
                 val accountDao = AccountDao(database.accountQueries)
                 val categoryDao = CategoryDao(database.categoryQueries)
                 val settingsDao = SettingsDao(database.settingsQueries)
@@ -1851,11 +1854,12 @@ class LedgerViewModelTest : StringSpec({
                     testAllEntries(entryDao),
                     clock = FakeClock(),
                     flowPolicy = testFlowPolicy(),
+                    writes = DaoWrites(entries = entryWrites),
                 )
                 viewModel.setPeriod(LedgerPeriod.All)
                 val (main, groceries) = seed(accountDao, categoryDao)
 
-                entryDao.failWrites = true
+                entryWrites.failWrites = true
                 var saved = false
                 viewModel.adjustBalance(main, targetBalance = 12_500, category = groceries, onSaved = { saved = true })
                 waitForIdle()
@@ -1872,7 +1876,8 @@ class LedgerViewModelTest : StringSpec({
         onTestMain {
             runComposeUiTest {
                 val database = lindenDatabase()
-                val entryDao = FailingEntryDao(database.entryQueries)
+                val entryDao = EntryDao(database.entryQueries)
+                val entryWrites = FailingEntryWrites(entryDao)
                 val accountDao = AccountDao(database.accountQueries)
                 val categoryDao = CategoryDao(database.categoryQueries)
                 val settingsDao = SettingsDao(database.settingsQueries)
@@ -1887,6 +1892,7 @@ class LedgerViewModelTest : StringSpec({
                     testAllEntries(entryDao),
                     clock = FakeClock(),
                     flowPolicy = testFlowPolicy(),
+                    writes = DaoWrites(entries = entryWrites),
                 )
                 viewModel.setPeriod(LedgerPeriod.All)
                 val (main, groceries) = seed(accountDao, categoryDao)
@@ -1894,7 +1900,7 @@ class LedgerViewModelTest : StringSpec({
                 val created = entryDao.getAll().first().filterIsInstance<ExpenseEntry>().first()
                 viewModel.openEditDialog(created)
 
-                entryDao.failWrites = true
+                entryWrites.failWrites = true
                 viewModel.deleteDialogEntry()
 
                 viewModel.dialogState.value.shouldNotBeNull()
@@ -1909,7 +1915,8 @@ class LedgerViewModelTest : StringSpec({
         onTestMain {
             runComposeUiTest {
                 val database = lindenDatabase()
-                val entryDao = FailingEntryDao(database.entryQueries)
+                val entryDao = EntryDao(database.entryQueries)
+                val entryWrites = FailingEntryWrites(entryDao)
                 val accountDao = AccountDao(database.accountQueries)
                 val categoryDao = CategoryDao(database.categoryQueries)
                 val settingsDao = SettingsDao(database.settingsQueries)
@@ -1924,6 +1931,7 @@ class LedgerViewModelTest : StringSpec({
                     testAllEntries(entryDao),
                     clock = FakeClock(),
                     flowPolicy = testFlowPolicy(),
+                    writes = DaoWrites(entries = entryWrites),
                 )
                 viewModel.setPeriod(LedgerPeriod.All)
                 val (main, groceries) = seed(accountDao, categoryDao)
@@ -1932,7 +1940,7 @@ class LedgerViewModelTest : StringSpec({
                 viewModel.openEditDialog(created)
                 viewModel.deleteDialogEntry()
 
-                entryDao.failWrites = true
+                entryWrites.failWrites = true
                 viewModel.undoLastDeleted()
 
                 viewModel.lastDeleted.value.shouldBeNull()
@@ -1946,7 +1954,8 @@ class LedgerViewModelTest : StringSpec({
         onTestMain {
             runComposeUiTest {
                 val database = lindenDatabase()
-                val entryDao = GatedEntryDao(database.entryQueries)
+                val entryDao = EntryDao(database.entryQueries)
+                val entryWrites = GatedEntryWrites(entryDao)
                 val accountDao = AccountDao(database.accountQueries)
                 val categoryDao = CategoryDao(database.categoryQueries)
                 val settingsDao = SettingsDao(database.settingsQueries)
@@ -1961,6 +1970,7 @@ class LedgerViewModelTest : StringSpec({
                     testAllEntries(entryDao),
                     clock = FakeClock(),
                     flowPolicy = testFlowPolicy(),
+                    writes = DaoWrites(entries = entryWrites),
                 )
                 viewModel.setPeriod(LedgerPeriod.All)
                 val (main, groceries) = seed(accountDao, categoryDao)
@@ -1969,13 +1979,13 @@ class LedgerViewModelTest : StringSpec({
                 viewModel.openEditDialog(created)
                 viewModel.onAmountChange("5.00")
 
-                entryDao.gateWrites = true
+                entryWrites.gateWrites = true
                 viewModel.saveDialog() shouldBe true
                 viewModel.saving.value shouldBe true
 
                 viewModel.saveDialog() shouldBe false
 
-                entryDao.gate.complete(Unit)
+                entryWrites.gate.complete(Unit)
                 viewModel.dialogState.value.shouldBeNull()
                 viewModel.saving.value shouldBe false
             }
@@ -1984,39 +1994,3 @@ class LedgerViewModelTest : StringSpec({
 })
 
 private fun at(millis: Long) = Instant.fromEpochMilliseconds(millis)
-
-/** [EntryDao] whose writes throw once [failWrites] is set; reads stay live. */
-private class FailingEntryDao(queries: EntryQueries) : EntryDao(queries) {
-    var failWrites = false
-
-    override suspend fun create(entry: Entry): Long {
-        if (failWrites) throw IllegalStateException("write failed")
-        return super.create(entry)
-    }
-
-    override suspend fun update(entry: Entry) {
-        if (failWrites) throw IllegalStateException("write failed")
-        super.update(entry)
-    }
-
-    override suspend fun delete(id: Long) {
-        if (failWrites) throw IllegalStateException("write failed")
-        super.delete(id)
-    }
-}
-
-/** [EntryDao] whose writes suspend on [gate] once [gateWrites] is set. */
-private class GatedEntryDao(queries: EntryQueries) : EntryDao(queries) {
-    val gate = CompletableDeferred<Unit>()
-    var gateWrites = false
-
-    override suspend fun create(entry: Entry): Long {
-        if (gateWrites) gate.await()
-        return super.create(entry)
-    }
-
-    override suspend fun update(entry: Entry) {
-        if (gateWrites) gate.await()
-        super.update(entry)
-    }
-}

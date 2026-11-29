@@ -3,6 +3,8 @@ package org.sjbtimdan.linden.ui.categories
 import kotlinx.coroutines.flow.StateFlow
 import org.sjbtimdan.linden.data.CategoryBudgetService
 import org.sjbtimdan.linden.data.CategoryDao
+import org.sjbtimdan.linden.data.CategoryWrites
+import org.sjbtimdan.linden.data.DaoWrites
 import org.sjbtimdan.linden.data.EntryDao
 import org.sjbtimdan.linden.log.AppLogger
 import org.sjbtimdan.linden.log.NoOpAppLogger
@@ -19,7 +21,9 @@ class CategoryListViewModel(
     entryDao: EntryDao,
     logger: AppLogger = NoOpAppLogger,
     flowPolicy: FlowPolicy = FlowPolicy.Production,
+    private val writes: DaoWrites = DaoWrites(),
 ) : SearchableListViewModel(logger, flowPolicy) {
+    private val categoryWrites: CategoryWrites get() = writes.categories ?: categoryDao
     private val searchableCategories = categoryDao.getAll().searchable()
 
     val categories: StateFlow<List<Category>> = searchableCategories.filtered
@@ -30,7 +34,7 @@ class CategoryListViewModel(
     /** Creates a category; returns false when the name is empty or already taken (case-insensitive). */
     fun createCategory(name: String, type: CategoryType, icon: CategoryIcon? = null): Boolean {
         val trimmed = uniqueName(searchableCategories.all.value, name) ?: return false
-        launchWrite { categoryDao.create(trimmed, type, icon) }
+        launchWrite { categoryWrites.create(trimmed, type, icon) }
         return true
     }
 

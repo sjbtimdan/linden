@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.TimeZone
-import org.sjbtimdan.linden.data.EntryDao
+import org.sjbtimdan.linden.data.EntryWrites
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.model.Entry
@@ -22,7 +22,7 @@ import kotlin.time.Instant
  * class with the dialog write path.
  */
 internal class LedgerEntryDialogController(
-    private val entryDao: EntryDao,
+    private val entryWrites: EntryWrites,
     private val draftState: MutableStateFlow<EntryDraft?>,
     private val accounts: StateFlow<List<Account>>,
     private val categories: StateFlow<List<Category>>,
@@ -81,9 +81,9 @@ internal class LedgerEntryDialogController(
             try {
                 // Duplicate turns the dialog into a New draft (no edited entry), which creates.
                 if (state.editing == null) {
-                    entryDao.create(entry)
+                    entryWrites.create(entry)
                 } else {
-                    entryDao.update(entry)
+                    entryWrites.update(entry)
                 }
                 draftState.value = null
             } finally {
@@ -100,7 +100,7 @@ internal class LedgerEntryDialogController(
         savingState.value = true
         write {
             try {
-                entryDao.delete(entry.id)
+                entryWrites.delete(entry.id)
                 _lastDeleted.value = entry
                 draftState.value = null
             } finally {
@@ -117,7 +117,7 @@ internal class LedgerEntryDialogController(
     fun undoLastDeleted() {
         val entry = _lastDeleted.value ?: return
         _lastDeleted.value = null
-        write { entryDao.create(entry) }
+        write { entryWrites.create(entry) }
     }
 
     /** Dismisses the undo offer, making the last delete final. */

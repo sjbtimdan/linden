@@ -21,9 +21,9 @@ import org.sjbtimdan.linden.util.asListFlow
 import org.sjbtimdan.linden.util.asOneOrNullFlow
 import kotlin.time.Instant
 
-open class EntryDao(private val queries: EntryQueries) {
+class EntryDao(private val queries: EntryQueries) : EntryWrites {
     /** Inserts [entry] and returns the generated id. */
-    open suspend fun create(entry: Entry): Long {
+    override suspend fun create(entry: Entry): Long {
         val args = entry.sqlArgs()
         queries.insert(
             type = entry.type.name,
@@ -39,7 +39,7 @@ open class EntryDao(private val queries: EntryQueries) {
         return queries.lastInsertedId().awaitAsOne()
     }
 
-    open suspend fun update(entry: Entry) {
+    override suspend fun update(entry: Entry) {
         val args = entry.sqlArgs()
         queries.updateById(
             type = entry.type.name,
@@ -55,7 +55,7 @@ open class EntryDao(private val queries: EntryQueries) {
         )
     }
 
-    open suspend fun delete(id: Long) {
+    override suspend fun delete(id: Long) {
         queries.deleteById(id)
     }
 

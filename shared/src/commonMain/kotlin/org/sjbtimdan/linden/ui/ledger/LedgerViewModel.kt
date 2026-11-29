@@ -11,6 +11,7 @@ import kotlinx.datetime.TimeZone
 import org.sjbtimdan.linden.data.AccountDao
 import org.sjbtimdan.linden.data.BudgetDao
 import org.sjbtimdan.linden.data.CategoryDao
+import org.sjbtimdan.linden.data.DaoWrites
 import org.sjbtimdan.linden.data.EntryDao
 import org.sjbtimdan.linden.data.RatesFlowProvider
 import org.sjbtimdan.linden.data.SettingsDao
@@ -45,6 +46,7 @@ class LedgerViewModel(
     val zone: TimeZone = TimeZone.currentSystemDefault(),
     logger: AppLogger = NoOpAppLogger,
     flowPolicy: FlowPolicy = FlowPolicy.Production,
+    writes: DaoWrites = DaoWrites(),
 ) : EntryEditorViewModel(
     entryDao,
     accountDao,
@@ -53,6 +55,7 @@ class LedgerViewModel(
     ratesProvider,
     logger = logger,
     flowPolicy = flowPolicy,
+    writes = writes,
 ) {
     /** Today in [zone], re-read on every call. */
     fun today(): LocalDate = clock.todayIn(zone)
@@ -191,7 +194,7 @@ class LedgerViewModel(
     val saving: StateFlow<Boolean> = _saving.asStateFlow()
 
     private val dialog = LedgerEntryDialogController(
-        entryDao = entryDao,
+        entryWrites = entryWrites,
         draftState = draftState,
         accounts = accounts,
         categories = categories,
@@ -243,7 +246,7 @@ class LedgerViewModel(
                 val adjustment = balanceAdjustment(current, targetBalance)
                 val entry = adjustmentEntry(adjustment, account, category, now, zone)
                 if (entry != null) {
-                    entryDao.create(entry)
+                    entryWrites.create(entry)
                 }
                 onSaved()
             } finally {

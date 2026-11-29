@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.datetime.TimeZone
 import org.sjbtimdan.linden.data.AccountDao
+import org.sjbtimdan.linden.data.AccountWrites
+import org.sjbtimdan.linden.data.DaoWrites
 import org.sjbtimdan.linden.data.EntryDao
 import org.sjbtimdan.linden.data.HideEntryTotalSetting
 import org.sjbtimdan.linden.data.SettingsDao
@@ -28,7 +30,9 @@ class AccountListViewModel(
     zone: TimeZone = TimeZone.currentSystemDefault(),
     logger: AppLogger = NoOpAppLogger,
     flowPolicy: FlowPolicy = FlowPolicy.Production,
+    private val writes: DaoWrites = DaoWrites(),
 ) : SearchableListViewModel(logger, flowPolicy) {
+    private val accountWrites: AccountWrites get() = writes.accounts ?: accountDao
     val defaultCurrency: StateFlow<Currency> = settingsDao.defaultCurrencyFlow().stateFlow(Currency.CHF)
 
     /** Whether amounts are masked by the "Hide totals" setting. */
@@ -64,7 +68,7 @@ class AccountListViewModel(
     /** Creates an account; returns false when the name is empty or already taken (case-insensitive). */
     fun createAccount(name: String, currency: Currency, initialBalance: Long = 0): Boolean {
         val trimmed = uniqueName(searchableAccounts.all.value, name) ?: return false
-        launchWrite { accountDao.create(trimmed, currency, initialBalance) }
+        launchWrite { accountWrites.create(trimmed, currency, initialBalance) }
         return true
     }
 

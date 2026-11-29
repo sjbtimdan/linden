@@ -19,18 +19,18 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
-import org.sjbtimdan.linden.EntryQueries
 import org.sjbtimdan.linden.data.AccountDao
 import org.sjbtimdan.linden.data.BudgetDao
 import org.sjbtimdan.linden.data.CategoryDao
+import org.sjbtimdan.linden.data.DaoWrites
 import org.sjbtimdan.linden.data.EntryDao
+import org.sjbtimdan.linden.data.FailingEntryWrites
 import org.sjbtimdan.linden.data.FxRateDao
 import org.sjbtimdan.linden.data.SettingsDao
 import org.sjbtimdan.linden.data.lindenDatabase
 import org.sjbtimdan.linden.domain.accounts.AccountWithBalance
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
-import org.sjbtimdan.linden.model.Entry
 import org.sjbtimdan.linden.time.FakeClock
 import org.sjbtimdan.linden.ui.onTestMain
 import org.sjbtimdan.linden.ui.testAllEntries
@@ -84,7 +84,8 @@ class AdjustBalanceHostTest : StringSpec({
         onTestMain {
             runComposeUiTest {
                 val database = lindenDatabase()
-                val entryDao = FailingCreateEntryDao(database.entryQueries)
+                val entryDao = EntryDao(database.entryQueries)
+                val entryWrites = FailingEntryWrites(entryDao, failWrites = true)
                 val accountDao = AccountDao(database.accountQueries)
                 val categoryDao = CategoryDao(database.categoryQueries)
                 val settingsDao = SettingsDao(database.settingsQueries)
@@ -99,6 +100,7 @@ class AdjustBalanceHostTest : StringSpec({
                     testAllEntries(entryDao),
                     clock = FakeClock(),
                     flowPolicy = testFlowPolicy(),
+                    writes = DaoWrites(entries = entryWrites),
                 )
                 viewModel.setPeriod(LedgerPeriod.All)
                 accountDao.create("Main", Currency.CHF, initialBalance = 10_000)
@@ -225,8 +227,3 @@ class AdjustBalanceHostTest : StringSpec({
         }
     }
 })
-
-/** [EntryDao] whose create always fails, to exercise the host's failure path. */
-private class FailingCreateEntryDao(queries: EntryQueries) : EntryDao(queries) {
-    override suspend fun create(entry: Entry): Long = throw IllegalStateException("write failed")
-}
