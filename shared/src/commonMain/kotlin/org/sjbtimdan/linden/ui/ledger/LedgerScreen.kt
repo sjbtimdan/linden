@@ -48,27 +48,29 @@ fun LedgerScreen(
     onNavigateToAccounts: () -> Unit = {},
     onNavigateToCategories: () -> Unit = {},
 ) {
-    val accounts by viewModel.accounts.collectAsState()
-    val visibleAccounts by viewModel.visibleAccounts.collectAsState()
-    val categories by viewModel.categories.collectAsState()
-    val searchQuery by viewModel.searchQuery.collectAsState()
-    val typeFilter by viewModel.typeFilter.collectAsState()
-    val amountFilter by viewModel.amountFilter.collectAsState()
-    val showFuture by viewModel.showFuture.collectAsState()
-    val upcomingCount by viewModel.upcomingCount.collectAsState()
-    val periodSelection by viewModel.periodSelection.collectAsState()
-    val defaultCurrency by viewModel.defaultCurrency.collectAsState()
-    val totalMinor by viewModel.totalMinor.collectAsState()
-    val hideTotal by viewModel.hideTotal.collectAsState()
-    val viewMode by viewModel.viewMode.collectAsState()
-    val accountTotal by viewModel.accountTotalAtPeriodEnd.collectAsState()
-    val categoryTotal by viewModel.categoryTotal.collectAsState()
-    val categoryFilter by viewModel.categoryFilter.collectAsState()
-    val accountFilter by viewModel.accountFilter.collectAsState()
-    val hasAnyEntries by viewModel.hasAnyEntries.collectAsState()
-    val dialogState by viewModel.dialogState.collectAsState()
-    val saving by viewModel.saving.collectAsState()
-    val paceForecast by viewModel.paceForecast.collectAsState()
+    // One snapshot for the whole chrome (tabs, filters, period bar, totals) plus one
+    // per rendered region: rows and their total can never come from different
+    // emissions, and the screen collects five flows instead of twenty-seven.
+    val chrome by viewModel.chrome.collectAsState()
+    val accounts = chrome.accounts
+    val visibleAccounts = chrome.visibleAccounts
+    val categories = chrome.categories
+    val searchQuery = chrome.searchQuery
+    val typeFilter = chrome.typeFilter
+    val amountFilter = chrome.amountFilter
+    val showFuture = chrome.showFuture
+    val upcomingCount = chrome.upcomingCount
+    val periodSelection = chrome.periodSelection
+    val defaultCurrency = chrome.defaultCurrency
+    val hideTotal = chrome.hideTotal
+    val viewMode = chrome.viewMode
+    val categoryFilter = chrome.categoryFilter
+    val accountFilter = chrome.accountFilter
+    val hasAnyEntries = chrome.hasAnyEntries
+    val paceForecast = chrome.paceForecast
+    val dialog by viewModel.dialogUiState.collectAsState()
+    val dialogState = dialog.draft
+    val saving = dialog.saving
 
     val todayDate = viewModel.today()
     val periodStart = periodSelection.period.windowStart(periodSelection.anchor)
@@ -219,11 +221,7 @@ fun LedgerScreen(
                 )
             }
             TotalLabel(
-                total = when (viewMode) {
-                    LedgerViewMode.Accounts -> accountTotal
-                    LedgerViewMode.Categories -> categoryTotal
-                    LedgerViewMode.Entries -> totalMinor
-                },
+                total = chrome.viewTotalMinor,
                 currency = defaultCurrency,
                 hidden = hideTotal,
             )
@@ -360,19 +358,17 @@ private fun LedgerAccountsRegion(
     onAdjustBalance: (AdjustBalanceDialogState) -> Unit,
     modifier: Modifier,
 ) {
-    val balances by viewModel.accountBalancesAtPeriodEnd.collectAsState()
-    val conversions by viewModel.accountConversionsAtPeriodEnd.collectAsState()
-    val currentBalances by viewModel.currentAccountBalances.collectAsState()
+    val state by viewModel.accountsUiState.collectAsState()
 
     LedgerAccountsView(
         accounts = accounts,
-        balances = balances,
-        conversions = conversions,
+        balances = state.balances,
+        conversions = state.conversions,
         defaultCurrency = defaultCurrency,
         hideAmounts = hideAmounts,
         searchQuery = searchQuery,
         canAdjustBalance = canAdjustBalance,
-        currentBalances = currentBalances,
+        currentBalances = state.currentBalances,
         onEmptyAction = onEmptyAction,
         onAccountClick = { viewModel.openAccount(it.account.id) },
         onAdjustBalance = onAdjustBalance,

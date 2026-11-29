@@ -1,9 +1,11 @@
 package org.sjbtimdan.linden.ui.ledger
 
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import org.sjbtimdan.linden.data.AccountDao
@@ -19,6 +21,7 @@ import org.sjbtimdan.linden.log.AppLogger
 import org.sjbtimdan.linden.log.NoOpAppLogger
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
+import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.Entry
 import org.sjbtimdan.linden.model.EntryType
 import org.sjbtimdan.linden.model.FxRate
@@ -251,4 +254,137 @@ class LedgerViewModel(
 
     /** Categories used on entries in [accountId], most-used first. */
     suspend fun usedCategories(accountId: Long): List<Category> = entryDao.categoriesForAccount(accountId)
+
+    /**
+     * One snapshot of the ledger chrome (tabs, filter panel, period bar, total label),
+     * so the screen collects a single flow instead of one per field: a row and its
+     * total can otherwise come from different emissions.
+     */
+    val chrome: StateFlow<LedgerChromeUiState> = chromeState().stateFlow(
+        LedgerChromeUiState(
+            viewMode = filters.viewMode.value,
+            periodSelection = filters.periodSelection.value,
+            searchQuery = filters.searchQuery.value,
+            typeFilter = filters.typeFilter.value,
+            amountFilter = filters.amountFilter.value,
+            categoryFilter = filters.categoryFilter.value,
+            accountFilter = filters.accountFilter.value,
+            showFuture = filters.showFuture.value,
+            hideTotal = hideTotal.value,
+            defaultCurrency = defaultCurrency.value,
+            totalMinor = totalMinor.value,
+            accountTotalMinor = accountTotalAtPeriodEnd.value,
+            categoryTotalMinor = categoryTotal.value,
+            upcomingCount = upcomingCount.value,
+            hasAnyEntries = hasAnyEntries.value,
+            paceForecast = paceForecast.value,
+            accounts = accounts.value,
+            visibleAccounts = visibleAccounts.value,
+            categories = categories.value,
+        ),
+    )
+
+    /** The accounts region's rows as one snapshot. */
+    val accountsUiState: StateFlow<LedgerAccountsUiState> = combine(
+        accountBalancesAtPeriodEnd,
+        accountConversionsAtPeriodEnd,
+        currentAccountBalances,
+    ) { balances, conversions, current ->
+        LedgerAccountsUiState(balances, conversions, current)
+    }.stateFlow(LedgerAccountsUiState(emptyList(), emptyMap(), emptyMap()))
+
+    /** The entry dialog's draft and in-flight write flag. */
+    val dialogUiState: StateFlow<LedgerDialogUiState> = combine(draft, saving) { draftState, savingNow ->
+        LedgerDialogUiState(draftState, savingNow)
+    }.stateFlow(LedgerDialogUiState(draft.value, false))
+
+    private fun chromeState(): Flow<LedgerChromeUiState> {
+        val filterGroup = combine(
+            filters.viewMode,
+            filters.periodSelection,
+            filters.searchQuery,
+            filters.typeFilter,
+            filters.amountFilter,
+        ) { viewMode, period, search, type, amount -> FilterGroup(viewMode, period, search, type, amount) }
+        val narrowingGroup = combine(
+            filters.categoryFilter,
+            filters.accountFilter,
+            filters.showFuture,
+            hideTotal,
+            defaultCurrency,
+        ) { category, account, showFuture, hidden, currency ->
+            NarrowingGroup(category, account, showFuture, hidden, currency)
+        }
+        val totalGroup = combine(
+            totalMinor,
+            accountTotalAtPeriodEnd,
+            categoryTotal,
+            upcomingCount,
+            hasAnyEntries,
+        ) { total, accountTotal, categoryTotal, upcoming, anyEntries ->
+            TotalGroup(total, accountTotal, categoryTotal, upcoming, anyEntries)
+        }
+        val lookupGroup = combine(accounts, visibleAccounts, categories) { all, visible, cats ->
+            LookupGroup(all, visible, cats)
+        }
+        return combine(
+            filterGroup,
+            narrowingGroup,
+            totalGroup,
+            lookupGroup,
+            paceForecast,
+        ) { filter, narrowing, totals, lookups, pace ->
+            LedgerChromeUiState(
+                viewMode = filter.viewMode,
+                periodSelection = filter.period,
+                searchQuery = filter.search,
+                typeFilter = filter.type,
+                amountFilter = filter.amount,
+                categoryFilter = narrowing.category,
+                accountFilter = narrowing.account,
+                showFuture = narrowing.showFuture,
+                hideTotal = narrowing.hideTotal,
+                defaultCurrency = narrowing.currency,
+                totalMinor = totals.total,
+                accountTotalMinor = totals.accountTotal,
+                categoryTotalMinor = totals.categoryTotal,
+                upcomingCount = totals.upcoming,
+                hasAnyEntries = totals.anyEntries,
+                paceForecast = pace,
+                accounts = lookups.accounts,
+                visibleAccounts = lookups.visible,
+                categories = lookups.categories,
+            )
+        }
+    }
 }
+
+private data class FilterGroup(
+    val viewMode: LedgerViewMode,
+    val period: PeriodSelection,
+    val search: String,
+    val type: EntryType?,
+    val amount: AmountFilter?,
+)
+
+private data class NarrowingGroup(
+    val category: Long?,
+    val account: Long?,
+    val showFuture: Boolean,
+    val hideTotal: Boolean,
+    val currency: Currency,
+)
+
+private data class TotalGroup(
+    val total: Long?,
+    val accountTotal: Long?,
+    val categoryTotal: Long?,
+    val upcoming: Int,
+    val anyEntries: Boolean,
+)
+
+private data class LookupGroup(
+    val accounts: List<Account>,
+    val visible: List<Account>,
+    val categories: List<Category>,
+)
