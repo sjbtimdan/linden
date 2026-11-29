@@ -47,7 +47,7 @@ internal val FloatingNavigationBarMargin = 10.dp
 /** Extra clearance below scrollable content so the last row clears the pill. */
 internal val FloatingNavigationBarContentGap = 8.dp
 
-/** Widest the pill grows on tablets and desktop; phones still get the full width. */
+/** Widest the pill grows on tablets; phones still get the full width. */
 internal val FloatingNavigationBarMaxWidth = 480.dp
 
 private val FloatingNavigationBarShape = RoundedCornerShape(percent = 50)
@@ -65,7 +65,7 @@ private const val PILL_SHEEN_ALPHA = 0.06f
  * Floating bottom navigation: a frosted pill over the scrolling content, with
  * a spring-selected capsule on the side tabs and a raised gradient Add circle
  * in the center. The blur samples the content marked by [HazeState]'s source in
- * `App`; Android 31+ and desktop blur natively, older Android falls back to a
+ * `App`; Android 31+ blurs natively, older Android falls back to a
  * tinted scrim. The bar is drawn after the content and owns the bottom inset.
  */
 @Composable

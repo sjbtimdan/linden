@@ -1,6 +1,6 @@
 # Linden
 
-An expenses tracker written in KMP for Android and Desktop.
+An expenses tracker for Android, written with Kotlin Multiplatform and Compose Multiplatform.
 
 ## Codebase Mental Map
 
@@ -36,7 +36,8 @@ Run a single test class with `./gradlew :shared:jvmTest --tests "org.sjbtimdan.l
 
 ## Modules
 
-- `:shared` — shared UI and business logic (KMP library, Compose Multiplatform; targets `jvm()` + `android`).
+- `:shared` — shared UI and business logic (KMP library, Compose Multiplatform; targets `android` plus a `jvm()`
+  target that exists to host the test suite).
   All UI lives here. `App.kt` owns screen navigation via a sealed `Screen` class with a stable `key`
   (`Entry`/`Ledger`/`Settings`/`CategoryList`/`AccountList`/`Rates`/`Budgets`/`Insights`) in a
   `NavigationBar` scaffold (bottom nav order: Ledger | Entry | Settings; app starts on Entry). The three
@@ -47,8 +48,8 @@ Run a single test class with `./gradlew :shared:jvmTest --tests "org.sjbtimdan.l
   not `apply false`). Analytics brings the merged `AD_ID`/ads-services/install-referrer permissions, so Data safety
   declares advertising-ID usage and the privacy policy discloses anonymous usage + crash data. The manifest declares
   `android:localeConfig` (`res/xml/locales_config.xml`, the 9 app languages) so Android 13+ per-app language settings
-  expose Linden; an in-app pin still wins. Desktop has no crash reporting.
-- `:desktopApp` — Desktop/JVM entry (`Main.kt` → Compose `Window`, main class `org.sjbtimdan.linden.MainKt`).
+  expose Linden; an in-app pin still wins.
+- `:tools` — JVM-only build tooling; `IconRenderer.kt` renders the master icon and Play listing assets.
 
 ## Commands
 
@@ -57,16 +58,14 @@ Run a single test class with `./gradlew :shared:jvmTest --tests "org.sjbtimdan.l
 ./gradlew :shared:compileKotlinJvm          # verify shared JVM target
 ./gradlew :shared:compileAndroidMain        # verify shared Android target
 ./gradlew :androidApp:compileDebugKotlin    # verify Android app
-./gradlew :desktopApp:compileKotlin         # verify Desktop app
 ./gradlew :shared:jvmTest                   # run Kotest suite (commonTest + jvmTest)
 ./gradlew fastCheck                         # jvmTest only, no Kover gate — fast dev loop
 ./integration-test.sh                       # manual-only integration tests (wraps :shared:integrationTest; real on-disk DB, seeded from integrationTestData/)
 ./gradlew :androidApp:assembleDebug         # full Android debug build
-./gradlew :desktopApp:run                   # run Desktop app
 ./gradlew check                             # full check — CI runs this too (.github/workflows/check.yml)
 ./gradlew detekt                            # formatting check (ktlint ruleset, all modules)
 ./gradlew detekt --auto-correct             # auto-fix formatting violations
-./gradlew :desktopApp:renderIcon            # regenerate master icon (build/icon-render/) + Play assets (docs/store-assets/)
+./gradlew :tools:renderIcon                 # regenerate master icon (build/icon-render/) + Play assets (docs/store-assets/)
 ./gradlew dependencyUpdates -Drevision=release  # check newer dependency versions (report in build/)
 ```
 
@@ -162,7 +161,8 @@ git describe). It is generated code — never edit it.
 - `Import.sq` declares no table — it only exposes `last_insert_rowid()`, used by `IvyImporter` to resolve
   auto-increment IDs when restoring a backup in a transaction.
 - SQLDelight schema is version 1 with no migrations (pre-release migrations were collapsed). Editing an `.sq`
-  table requires deleting the local DB (`~/.linden/linden.db` on desktop); there are no `.sqm` migrations to bump.
+  table requires deleting the local DB (reinstall the Android app; the JVM test driver uses `~/.linden/linden.db`);
+  there are no `.sqm` migrations to bump.
   SQLite FKs are deliberately **not** declared/enforced — relationships are guarded in app code (`accountsWithEntries`,
   `requireNotNull` in `toEntry`). If FKs are ever added, `PRAGMA foreign_keys = ON` must be set in both driver actuals.
 - `AppDependencies` (from `AppDependencies.kt`) is the composition root: DAOs, repository, the start screen's
@@ -182,7 +182,8 @@ git describe). It is generated code — never edit it.
   `FxRateEntity` (`FxRateDao`), consumed via `FxRatesRepository`; `RatesFlowProvider` exposes default currency + rates
   as `StateFlow`s. Tests inject `FakeFxRatesSource` — never hit the real API.
 - `DatabaseDriverFactory` is an `expect class` (shared enables `-Xexpect-actual-classes`), with per-source-set
-  actuals at `shared/src/{androidMain,jvmMain}/.../DatabaseDriverFactory.kt`. Desktop persists to `~/.linden/linden.db`;
+  actuals at `shared/src/{androidMain,jvmMain}/.../DatabaseDriverFactory.kt`. The JVM actual persists to
+  `~/.linden/linden.db` (used by `jvmTest` and the integration tests);
   Android uses `AndroidSqliteDriver` (its `onDowngrade` is a no-op, so a DB stamped by newer code opens instead of crashing).
 - **JVM-family shared code** lives in `shared/src/jvmSharedMain`: it is a `group("jvmShared")` in
   `applyDefaultHierarchyTemplate` (not manual `dependsOn` edges — those disable the template), so it depends on

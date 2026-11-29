@@ -49,6 +49,8 @@ kotlin {
         )
     }
 
+    // The JVM target exists for the test suite: :shared:jvmTest runs commonTest +
+    // jvmTest, and Kover's coverage gate is measured on this variant.
     jvm()
 
     android {
@@ -113,6 +115,7 @@ kotlin {
         jvmTest.dependencies {
             implementation(libs.sqldelight.jdbc.driver)
             implementation(libs.kotest.runner.junit5)
+            // Compose runtime for the JVM test target (runComposeUiTest).
             implementation(compose.desktop.currentOs)
         }
     }

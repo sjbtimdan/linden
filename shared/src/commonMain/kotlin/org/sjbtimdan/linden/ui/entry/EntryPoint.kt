@@ -57,7 +57,7 @@ fun EntryPoint(
     // First-run setup just finished somewhere the user could not see the app:
     // confirm it once, when this screen first appears.
     setupComplete: Boolean = false,
-    // Test seam: desktop has no system back, so the real BackHandler is a no-op
+    // Test seam: the JVM target has no system back, so the real BackHandler is a no-op
     // and tests inject a handler they can invoke.
     systemBackHandler: @Composable (enabled: Boolean, onBack: () -> Unit) -> Unit = { enabled, onBack ->
         BackHandler(enabled, onBack)

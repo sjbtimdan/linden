@@ -16,11 +16,11 @@ the outer edges, since Play overlays/crops it in some placements.
 ## Regenerating
 
 Both assets are rendered from the same Java2D source as the launcher icon
-(`desktopApp/.../IconRenderer.kt`, design mirrored from
-`desktopApp/src/main/composeResources/drawable/linden_icon.svg`):
+(`tools/.../IconRenderer.kt`, design mirrored from
+`tools/src/main/resources/linden_icon.svg`):
 
 ```bash
-./gradlew :desktopApp:renderIcon
+./gradlew :tools:renderIcon
 ```
 
 This also refreshes the master icon at `build/icon-render/linden-icon-1024.png`.
@@ -55,8 +55,10 @@ carries its caption as an overlay:
 6. `screen-6-insights.png` — 12-month trend — "12 months at a glance"
 
 Regenerate: seed the demo database with `scripts/linden-seed-demo.py --capture-demo`
-(writes `~/.linden/linden.db` — back up the real one first), install the debug APK on a
-16:9 emulator, then capture with `adb exec-out screencap -p > shot.png`.
+(it writes `~/.linden/linden.db`; edit `DB_PATH` to seed a working copy, and don't clobber
+an existing file you want to keep), copy the seeded database into the debug app's data
+directory, install the debug APK on a 16:9 emulator, then capture with
+`adb exec-out screencap -p > shot.png`.
 
 Name the raw captures as above, put them in one directory, and overlay the captions:
 

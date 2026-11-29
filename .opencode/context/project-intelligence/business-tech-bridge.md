@@ -1,4 +1,4 @@
-<!-- Context: project-intelligence/bridge | Priority: high | Version: 2.0 | Updated: 2026-08-30 -->
+<!-- Context: project-intelligence/bridge | Priority: high | Version: 2.1 | Updated: 2026-11-18 -->
 
 # Business ↔ Tech Bridge
 
@@ -14,7 +14,7 @@
 
 | Business Need | Technical Solution | Why This Mapping | Business Value |
 |---------------|-------------------|------------------|----------------|
-| Run on Android + Desktop | KMP shared module (`:shared`) | Single codebase, both platforms in lockstep | Lower maintenance, consistent UX |
+| One codebase for UI and logic | KMP shared module (`:shared`) | Compose Multiplatform UI plus business logic in one module | Lower maintenance, consistent behaviour |
 | Accurate money handling | Integer minor units (`Long`), exact calculator | No floating-point errors | Trustworthy balances |
 | Multi-currency support | `Currency` enum, FX rates via Frankfurter, per-currency accounts | Cross-currency totals in default currency | Users can hold accounts in any currency |
 | Fast entry | Predictions (`DescriptionPredictor`, `FieldPredictor`, `QuickEntryPredictor`) | Heuristic scoring of past entries | Less typing, fewer errors |
@@ -97,7 +97,7 @@ The tracker heals drift without magic: reconciling just records income/expense l
 | Money accuracy vs. simplicity | Accurate balances | Avoid float errors | Integer minor units + exact calculator | No floating-point surprises |
 | Multi-currency vs. complexity | Cross-currency totals | Keep it simple | FX rates via Frankfurter, cached 24h | Live rates without a server |
 | Local-first vs. cloud sync | Privacy, offline | No server to maintain | SQLDelight local DB | All data on device |
-| KMP vs. native per platform | One codebase | Consistency | KMP shared module | Both platforms in lockstep |
+| KMP vs. native Android | One codebase | Consistency | KMP shared module | UI and business logic in lockstep; the JVM target hosts tests |
 | Adjustment clarity vs. history | Exact reconciliation | Don't pollute the ledger | Fresh entry per adjustment, no marker | Simple, inspectable history |
 | Entry validation vs. flexible accounts | DB enforces valid entries | Allow liabilities | `amount >= 0` CHECKs; accounts may be negative | Correct data, flexible balances |
 
@@ -107,7 +107,7 @@ The tracker heals drift without magic: reconciling just records income/expense l
 |--------------|---------------|---------------------|
 | Money as `Double`/`BigDecimal` | Floating-point rounding in amounts | Always use integer minor units (`Long`) |
 | `formatAmountCompact` in edit fields | `parseAmount` can't parse "1.25m" | Only use compact format for read-only displays |
-| Editing `.sq` tables without deleting the local DB | Desktop DB at `~/.linden/linden.db` out of sync (schema v1, no migrations) | Delete the local DB after a DDL change |
+| Editing `.sq` tables without deleting the local DB | JVM test DB at `~/.linden/linden.db` out of sync (schema v1, no migrations) | Delete the local DB (reinstall on Android) after a DDL change |
 | Negative entry amounts | Entry `amount` < 0 | Entries carry a type; amount is always >= 0 (CHECK-enforced) |
 | Currency change on account with entries | `accountsWithEntries` blocks it | Respect the business rule |
 

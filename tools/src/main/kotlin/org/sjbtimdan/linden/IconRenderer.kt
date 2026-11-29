@@ -15,9 +15,9 @@ import java.io.File
 import javax.imageio.ImageIO
 
 // Generates the master app icon from the design in
-// src/main/composeResources/drawable/linden_icon.svg, plus the Google Play
-// listing assets (512x512 icon, 1024x500 feature graphic) under docs/store-assets/.
-// Run via ./gradlew :desktopApp:renderIcon
+// src/main/resources/linden_icon.svg, plus the Google Play listing assets
+// (512x512 icon, 1024x500 feature graphic) under docs/store-assets/.
+// Run via ./gradlew :tools:renderIcon
 fun main() {
     System.setProperty("java.awt.headless", "true")
 

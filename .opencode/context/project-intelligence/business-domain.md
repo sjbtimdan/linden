@@ -1,4 +1,4 @@
-<!-- Context: project-intelligence/business | Priority: high | Version: 2.0 | Updated: 2026-08-30 -->
+<!-- Context: project-intelligence/business | Priority: high | Version: 2.1 | Updated: 2026-11-18 -->
 
 # Business Domain
 
@@ -16,7 +16,7 @@
 Project Name: Linden
 Tagline: An expenses tracker
 Problem Statement: Track personal expenses and income across multiple accounts and currencies
-Solution: A KMP app (Android + Desktop) with entry tracking, ledger views, FX-rate-aware totals, and Ivy Wallet import
+Solution: An Android app built with KMP, with entry tracking, ledger views, FX-rate-aware totals, and Ivy Wallet import
 ```
 
 ## Target Users
@@ -38,7 +38,7 @@ Solution: A KMP app (Android + Desktop) with entry tracking, ledger views, FX-ra
 - Backup/restore and Ivy Wallet import
 
 **For Business**:
-- Single KMP codebase for Android + Desktop (maintenance efficiency)
+- Single KMP codebase for UI and business logic (maintenance efficiency)
 - Local-first (no server, no accounts, no cloud)
 
 ## Success Metrics

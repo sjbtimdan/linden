@@ -22,7 +22,7 @@ class DeduplicatingAppLogger(private val delegate: AppLogger) : AppLogger {
     }
 }
 
-/** Desktop reporter: the full failure on the console, where there is no privacy concern. */
+/** JVM reporter: the full failure on the console, where there is no privacy concern. */
 class ConsoleAppLogger(
     private val sink: (String) -> Unit = { println(it) },
 ) : AppLogger {

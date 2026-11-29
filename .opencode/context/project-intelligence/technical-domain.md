@@ -1,4 +1,4 @@
-<!-- Context: project-intelligence/technical | Priority: high | Version: 2.1 | Updated: 2026-11-11 -->
+<!-- Context: project-intelligence/technical | Priority: high | Version: 2.2 | Updated: 2026-11-18 -->
 
 # Technical Domain
 
@@ -14,8 +14,8 @@
 
 | Layer | Technology | Version | Rationale |
 |-------|-----------|---------|-----------|
-| Language | Kotlin (KMP) | 2.4.10 | Single codebase for Android + Desktop |
-| UI | Compose Multiplatform | 1.12.0 (material3 `1.12.0-alpha03`) | Shared UI across platforms |
+| Language | Kotlin (KMP) | 2.4.10 | Single codebase for UI and business logic |
+| UI | Compose Multiplatform | 1.12.0 (material3 `1.12.0-alpha03`) | Compose UI in shared code |
 | Database | SQLDelight | 2.3.2 | Type-safe SQL, async API, KMP support |
 | Networking | Ktor | 3.5.2 | FX rates fetch (OkHttp on Android, CIO on JVM) |
 | Serialization | kotlinx.serialization | (via Ktor) | JSON for FX rates, backups, Ivy import |
@@ -32,14 +32,15 @@ Type: KMP shared library + platform entry points
 Pattern: MVVM with unidirectional data flow
 ```
 
-- **`:shared`** — KMP library (targets `jvm()` + `android`) containing ALL UI and business logic.
+- **`:shared`** — KMP library (targets `android`; the `jvm()` target exists to host the test suite)
+  containing ALL UI and business logic.
 - **`:androidApp`** — Android entry (`MainActivity`, appId `org.sjbtimdan.linden`).
-- **`:desktopApp`** — Desktop/JVM entry (`Main.kt` → Compose `Window`, main class `org.sjbtimdan.linden.MainKt`).
+- **`:tools`** — JVM-only build tooling (`IconRenderer` renders the Play listing assets).
 
 ### Why This Architecture?
 
-KMP lets the entire app (UI + business logic) live in one shared module, so Android and Desktop
-stay in lockstep. The composition root (`AppDependencies`) creates the DAOs, repository and the
+KMP lets the entire app (UI + business logic) live in one shared module, so the UI and the logic
+stay in lockstep, and the `jvm()` target can run the whole test suite headlessly. The composition root (`AppDependencies`) creates the DAOs, repository and the
 start screen's/chrome's ViewModels eagerly; screen-scoped ViewModels are `by lazy` and are built the
 first time their screen composes, so an unopened screen starts no database or aggregation
 subscriptions. `httpClient` is lazy too (its engine is expensive and tests injecting a fake FX
@@ -74,11 +75,11 @@ linden/
 │       │   │       └── theme/         # Colors, Theme
 │       │   └── sqldelight/            # org/sjbtimdan/linden/*.sq (schema v1, no migrations)
 │       ├── androidMain/       # Android actuals (DatabaseDriverFactory, BackHandler, file pickers)
-│       ├── jvmMain/           # JVM actuals (DatabaseDriverFactory, BackHandler, file pickers)
+│       ├── jvmMain/           # JVM actuals for the test target (DatabaseDriverFactory, BackHandler, file pickers)
 │       ├── commonTest/        # Shared tests (Kotest)
 │       └── jvmTest/           # JVM tests (locale-pinned, parallel forks)
 ├── androidApp/                # Android entry point
-├── desktopApp/                # Desktop entry point
+├── tools/                     # Build tooling (icon / Play asset rendering)
 ├── gradle/libs.versions.toml  # Version catalog
 ├── detekt.yml                 # Detekt config (ktlint-wrapper)
 └── check.sh                   # Runs everything
@@ -120,7 +121,7 @@ See `decisions-log.md` for full decision history with alternatives.
 
 | Constraint | Origin | Impact |
 |------------|--------|--------|
-| Editing an `.sq` table requires deleting the local DB | Tech | Schema is v1 with no migrations; the persisted desktop DB at `~/.linden/linden.db` must be deleted after a DDL change |
+| Editing an `.sq` table requires deleting the local DB | Tech | Schema is v1 with no migrations; reinstall the Android app (or delete the JVM test DB at `~/.linden/linden.db`) after a DDL change |
 | Accounts may be negative; entries never | Domain invariant | `initial_balance` has no CHECK (liabilities allowed); entry `amount >= 0` is CHECK-enforced since v2 |
 | `:shared` Android compiles via `compileAndroidMain`, not `compileDebugKotlin` | AGP 9 KMP plugin | `compileDebugKotlin` only exists on `:androidApp` |
 | Kover coverage only on JVM variant | Android runs device tests only | `koverVerifyJvm` (50% min) runs as part of `check` |
@@ -132,7 +133,7 @@ See `decisions-log.md` for full decision history with alternatives.
 ```
 Setup: ./gradlew build
 Requirements: JDK 11+, Android SDK (compileSdk 37)
-Local Dev: ./gradlew :desktopApp:run
+Local Dev: ./gradlew :androidApp:assembleDebug (install on a device/emulator)
 Testing: ./gradlew :shared:jvmTest (or ./check.sh for everything)
 ```
 
@@ -140,7 +141,7 @@ Testing: ./gradlew :shared:jvmTest (or ./check.sh for everything)
 
 ```
 Environment: Local (no CI/CD deployment)
-Platform: Android (assembleDebug) + Desktop (run)
+Platform: Android (assembleDebug)
 CI/CD: .github/workflows/check.yml runs ./gradlew check
 Monitoring: N/A (local app)
 ```

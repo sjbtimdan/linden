@@ -1,4 +1,4 @@
-<!-- Context: project-intelligence/decisions | Priority: high | Version: 2.3 | Updated: 2026-11-11 -->
+<!-- Context: project-intelligence/decisions | Priority: high | Version: 2.4 | Updated: 2026-11-18 -->
 
 # Decisions Log
 
@@ -101,7 +101,7 @@ SQLDelight provides type-safe SQL with KMP support and an async API that fits th
 ### Impact
 **Positive**: Type-safe SQL, async API, KMP support
 **Negative**: Schema creation must be awaited; DDL changes require deleting the local DB (schema v1, no migrations)
-**Risk**: Editing `.sq` tables without deleting the persisted desktop DB breaks it
+**Risk**: Editing `.sq` tables without deleting the persisted DB breaks it
 
 ### Related
 - `data/DatabaseDriverFactory.kt` - `createLindenDatabase`
@@ -398,7 +398,7 @@ user-visible, cross-platform backup paths.
 | Alternative | Pros | Cons | Why Rejected? |
 |-------------|------|------|---------------|
 | Custom auto-backup to external folder (SAF / Drive) | Visible files, user-controlled destination, restorable on demand | SAF permissions, network gating, scheduling, retention, error UI, concurrency work | Auto Backup already provides the core value for free |
-| Google Drive REST API + OAuth | Full control | OAuth setup, Play Console config, KMP-unfriendly SDK | Overkill; a SAF variant would still be needed for desktop |
+| Google Drive REST API + OAuth | Full control | OAuth setup, Play Console config, KMP-unfriendly SDK | Overkill; SAF permissions and OAuth machinery for a worse outcome |
 | WorkManager background backup | Runs without app open | Headless DB + DI + same concurrency work | Unnecessary; device-loss recovery is covered |
 
 ### Impact
@@ -407,7 +407,7 @@ manage; manual export remains for cross-platform/manual use
 **Negative**: No user-visible backup file; no error surfacing (failures are silent); restore is install-time only,
 latest-backup-only, all-or-nothing; Android-only; backups are keyed to the signing certificate (Play App Signing
 keeps release consistent; debug builds differ)
-**Risk**: If a future requirement demands on-demand/visible restore or desktop coverage, the custom feature must be
+**Risk**: If a future requirement demands on-demand/visible restore or non-Android coverage, the custom feature must be
 built; revisit this decision then
 
 ### Related
@@ -439,7 +439,7 @@ users create explicit backups through **Settings → Back up database** (or CSV 
   alongside the financial data, so the only file-level choices are "back up everything" or "back up nothing".
 - Keeping `allowBackup="true"` would contradict the privacy policy's promise that Linden does not upload data to
   Google Drive.
-- Manual backup/restore already exists, covers all tables, and works on both Android and desktop.
+- Manual backup/restore already exists and covers all tables.
 - This matches the privacy posture of peers: Ivy Wallet also sets `allowBackup="false"`; MoneyWallet allows
   Auto Backup only when client-side encryption is available.
 
@@ -589,6 +589,48 @@ rewrites. v1 has no sunset date.
 - `ui/accounts/AccountBalance.kt`, `ui/ledger/PeriodTotal.kt` - conversion sites
 - `docs/privacy-policy.md` - policy wording; needs "current and historical rates" if history lands
 - `.opencode/context/project-intelligence/living-notes.md` - open question + debt row
+
+---
+
+## Decision: Remove the Desktop App
+
+**Date**: 2026-11-18
+**Status**: Decided
+**Owner**: Steve
+
+### Context
+The project shipped an Android app plus a `:desktopApp` Compose Desktop entry point with its own native packaging,
+icon renderer and JVM file-picker actuals. No users depended on the desktop build, and every screen had to be
+verified on a second platform.
+
+### Decision
+Delete `:desktopApp`, its packaging and `run-desktop.sh`. Keep `:shared`'s `jvm()` target: it hosts the whole Kotest
+suite and the Kover gate, so `jvmMain`/`jvmTest` and their expect/actuals stay. Move the Java2D icon/Play-asset
+renderer to the JVM-only `:tools` module (`./gradlew :tools:renderIcon`).
+
+### Rationale
+- Android is the only distribution target; the desktop app added build surface and a second packaging path without
+  serving the product.
+- The JVM target is not the desktop app: `createTestSqlDriver()` has a JVM-only actual and Compose UI tests run via
+  `runComposeUiTest` on it, so removing `jvm()` would mean rewriting the test infrastructure for no user benefit.
+- The icon renderer produces the Play store assets and has no desktop-app dependency, so it moved rather than died.
+
+### Alternatives Considered
+| Alternative | Pros | Cons | Why Rejected? |
+|-------------|------|------|---------------|
+| Keep the desktop app | Second platform for free | Packaging/release surface for no users | Not used |
+| Remove `jvm()` too, run tests on Android | One target | Test-suite rewrite (host tests, Robolectric, Kover gate) | High risk, no product value |
+| Delete the icon renderer with the module | Smallest diff | Play assets become unregenerable | Assets are still needed for releases |
+
+### Impact
+**Positive**: One shipping platform; fewer build targets and docs; tests unchanged
+**Negative**: No desktop builds; `jvmMain` exists only for tests (its AWT file pickers have no shipping consumer)
+**Risk**: `jvmMain` must stay in the `ArchitectureInvariantsTest` source list, or the JVM actuals stop being scanned.
+
+### Related
+- `settings.gradle.kts`, `tools/build.gradle.kts`
+- `shared/src/jvmTest/kotlin/org/sjbtimdan/linden/data/JvmDatabaseStartupTest.kt` - renamed from `DesktopStartupTest`
+- `AGENTS.md`, `README.md`, `docs/store-assets/README.md`
 
 ---
 

@@ -18,7 +18,7 @@ actual class DatabaseDriverFactory {
      * Unlike the Android driver, [JdbcSqliteDriver] never migrates by itself, so the
      * schema is handed to it here: a brand-new (or empty) file is created from the
      * current schema and stamped; an existing file is migrated from its stored
-     * `user_version` up to the current schema, stamping as it goes. Older desktop
+     * `user_version` up to the current schema, stamping as it goes. Older JVM
      * builds never stamped the version, so their files read 0 — [migrateEmptySchema]
      * treats those as an old database to migrate rather than an empty one to create.
      */

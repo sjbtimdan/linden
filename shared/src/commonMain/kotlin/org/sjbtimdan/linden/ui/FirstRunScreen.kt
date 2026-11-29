@@ -97,7 +97,7 @@ internal fun firstRunSteps(captureSupported: Boolean): List<FirstRunStep> = buil
 @Composable
 fun FirstRunScreen(
     access: NotificationAccess = rememberNotificationAccess(),
-    // Test seam: desktop has no system back, so the real BackHandler is a no-op
+    // Test seam: the JVM target has no system back, so the real BackHandler is a no-op
     // and tests inject a handler they can invoke.
     systemBackHandler: @Composable (enabled: Boolean, onBack: () -> Unit) -> Unit = { enabled, onBack ->
         BackHandler(enabled, onBack)

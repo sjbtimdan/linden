@@ -33,4 +33,4 @@ dependencyResolutionManagement {
 
 include(":androidApp")
 include(":shared")
-include(":desktopApp")
+include(":tools")

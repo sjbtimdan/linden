@@ -93,7 +93,7 @@ fun App(
     startInCaptureSettings: Boolean = false,
     // First-run setup just finished: the start screen confirms it once.
     setupComplete: Boolean = false,
-    // Test seam: desktop has no system back, so the real BackHandler is a no-op
+    // Test seam: the JVM target has no system back, so the real BackHandler is a no-op
     // and tests inject a handler they can invoke.
     systemBackHandler: @Composable (enabled: Boolean, onBack: () -> Unit) -> Unit = { enabled, onBack ->
         BackHandler(enabled, onBack)
@@ -141,8 +141,8 @@ fun App(
     val ratesWarning by ratesViewModel.ratesWarning.collectAsState()
 
     // The override must land before the subtree composes, and key(language)
-    // forces a full recomposition on change so dates, money and (on desktop)
-    // strings re-resolve under the new locale.
+    // forces a full recomposition on change so dates, money and (on the JVM
+    // target) strings re-resolve under the new locale.
     ApplyLanguageOverride(language)
     val hazeState = rememberHazeState()
     val navigationBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()

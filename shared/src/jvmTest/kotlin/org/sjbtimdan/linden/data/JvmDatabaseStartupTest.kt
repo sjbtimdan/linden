@@ -10,19 +10,19 @@ import java.io.File
 import java.nio.file.Files
 
 /**
- * Boots a database exactly like the desktop entry point does: [DatabaseDriverFactory]
+ * Boots a database exactly like the JVM driver does: [DatabaseDriverFactory]
  * opening an existing database file, followed by [createLindenDatabase]. Unlike the
  * in-memory helpers, this exercises the real "file already exists" path, where the
  * driver must converge an on-disk schema instead of creating tables from scratch.
  */
-class DesktopStartupTest : StringSpec({
+class JvmDatabaseStartupTest : StringSpec({
 
     "startup on an existing database file converges and stamps the current schema" {
         val dir = Files.createTempDirectory("linden-startup-test").toFile()
         val dbFile = File(dir, "linden.db")
 
         // A database left behind by a previous build of the current schema: every
-        // table in the v1 shape and user_version never stamped — desktop builds
+        // table in the v1 shape and user_version never stamped — JVM builds
         // before startup migrations existed left it at 0.
         val seed = JdbcSqliteDriver("jdbc:sqlite:${dbFile.absolutePath}")
         seed.execute(
@@ -88,7 +88,7 @@ class DesktopStartupTest : StringSpec({
         )
         seed.execute(null, "INSERT INTO AppSettingsEntity (key, value) VALUES ('theme', 'SYSTEM')", 0)
 
-        // Boot like the desktop entry point: factory opens the file, then the
+        // Boot like the JVM entry point: factory opens the file, then the
         // common bootstrap creates the schema over the (now converged) driver.
         val driver = DatabaseDriverFactory().createDriverAt(dbFile)
         val database = createLindenDatabase(driver)
