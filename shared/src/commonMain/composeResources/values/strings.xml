@@ -89,6 +89,8 @@
     <string name="entry_amount">Amount</string>
     <string name="entry_amount_sent">Amount (sent)</string>
     <string name="entry_amount_received">Amount (received)</string>
+    <!-- Implied exchange rate of a cross-currency transfer: 1 <base> = <value> <quote> -->
+    <string name="entry_implied_rate">1 %1$s = %2$s %3$s</string>
     <string name="entry_from_account">From account</string>
     <string name="entry_to_account">To account</string>
     <string name="entry_account">Account</string>

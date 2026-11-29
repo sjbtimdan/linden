@@ -89,6 +89,7 @@
     <string name="entry_amount">金额</string>
     <string name="entry_amount_sent">转出金额</string>
     <string name="entry_amount_received">转入金额</string>
+    <string name="entry_implied_rate">1 %1$s = %2$s %3$s</string>
     <string name="entry_from_account">转出账户</string>
     <string name="entry_to_account">转入账户</string>
     <string name="entry_account">账户</string>

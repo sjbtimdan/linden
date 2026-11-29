@@ -11,9 +11,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import org.sjbtimdan.linden.ui.ClearIconButton
 
 /**
- * Amount input with a decimal keyboard, optional warning text, a clear action and
- * an optional focus hook: entry screens use it to open the calculator, dialogs
- * leave it unset.
+ * Amount input with a decimal keyboard, optional warning or helper text, a clear
+ * action and an optional focus hook: entry screens use it to open the calculator,
+ * dialogs leave it unset. A warning replaces [supportingText].
  */
 @Composable
 fun AmountField(
@@ -22,6 +22,7 @@ fun AmountField(
     suffix: String?,
     warning: String?,
     onValueChange: (String) -> Unit,
+    supportingText: (@Composable () -> Unit)? = null,
     onFocus: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -32,7 +33,7 @@ fun AmountField(
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         isError = warning != null,
-        supportingText = warning?.let { warning -> { Text(warning) } },
+        supportingText = warning?.let { warning -> { Text(warning) } } ?: supportingText,
         trailingIcon = if (value.isNotEmpty()) {
             { ClearIconButton(onClear = { onValueChange("") }) }
         } else {

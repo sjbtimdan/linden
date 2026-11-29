@@ -89,6 +89,7 @@
     <string name="entry_amount">Importe</string>
     <string name="entry_amount_sent">Importe (enviado)</string>
     <string name="entry_amount_received">Importe (recibido)</string>
+    <string name="entry_implied_rate">1 %1$s = %2$s %3$s</string>
     <string name="entry_from_account">Cuenta de origen</string>
     <string name="entry_to_account">Cuenta de destino</string>
     <string name="entry_account">Cuenta</string>

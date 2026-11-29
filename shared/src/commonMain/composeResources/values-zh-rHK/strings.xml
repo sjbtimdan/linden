@@ -89,6 +89,7 @@
     <string name="entry_amount">金額</string>
     <string name="entry_amount_sent">轉出金額</string>
     <string name="entry_amount_received">轉入金額</string>
+    <string name="entry_implied_rate">1 %1$s = %2$s %3$s</string>
     <string name="entry_from_account">轉出戶口</string>
     <string name="entry_to_account">轉入戶口</string>
     <string name="entry_account">戶口</string>

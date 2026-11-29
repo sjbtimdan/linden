@@ -137,4 +137,49 @@ class EntryPointTransferTest : StringSpec({
             onNodeWithText("Add").assertIsEnabled()
         }
     }
+
+    "a cross-currency transfer shows the implied rate once both amounts are set" {
+        withEntryPoint(clock = FakeClock()) { _, accountDao, _, viewModel ->
+            accountDao.create("Main", Currency.CHF)
+            accountDao.create("Savings", Currency.EUR)
+
+            setContent {
+                EntryPoint(viewModel = viewModel)
+            }
+
+            onNodeWithText("Transfer").performClick()
+            enterAmount("100", label = "Amount (sent)")
+            onNodeWithText("From account").performClick()
+            onNodeWithText("Main").performClick()
+            onNodeWithText("To account").performClick()
+            onNodeWithText("Savings").performClick()
+
+            onNodeWithText("1 CHF = 1.07 €").assertDoesNotExist()
+
+            enterAmount("107", label = "Amount (received)")
+
+            onNodeWithText("1 CHF = 1.07 €").assertIsDisplayed()
+        }
+    }
+
+    "the implied rate flips so it never reads below one" {
+        withEntryPoint(clock = FakeClock()) { _, accountDao, _, viewModel ->
+            accountDao.create("Main", Currency.EUR)
+            accountDao.create("Savings", Currency.CHF)
+
+            setContent {
+                EntryPoint(viewModel = viewModel)
+            }
+
+            onNodeWithText("Transfer").performClick()
+            enterAmount("200", label = "Amount (sent)")
+            onNodeWithText("From account").performClick()
+            onNodeWithText("Main").performClick()
+            onNodeWithText("To account").performClick()
+            onNodeWithText("Savings").performClick()
+            enterAmount("100", label = "Amount (received)")
+
+            onNodeWithText("1 CHF = 2 €").assertIsDisplayed()
+        }
+    }
 })

@@ -80,6 +80,14 @@ internal fun EntrySelectFields(
                 label = stringResource(Res.string.entry_amount_received),
                 suffix = ui.toAccount?.currency?.symbol,
                 warning = toAmountWarning,
+                supportingText = {
+                    ImpliedRateCaption(
+                        sent = state.amount,
+                        received = state.toAmount,
+                        from = ui.fromAccount,
+                        to = ui.toAccount,
+                    )
+                },
                 onValueChange = {
                     onToAmountChange(it)
                     onToAmountWarningClear()

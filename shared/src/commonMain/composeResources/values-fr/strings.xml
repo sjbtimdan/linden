@@ -89,6 +89,7 @@
     <string name="entry_amount">Montant</string>
     <string name="entry_amount_sent">Montant (envoyé)</string>
     <string name="entry_amount_received">Montant (reçu)</string>
+    <string name="entry_implied_rate">1 %1$s = %2$s %3$s</string>
     <string name="entry_from_account">Compte source</string>
     <string name="entry_to_account">Compte destinataire</string>
     <string name="entry_account">Compte</string>

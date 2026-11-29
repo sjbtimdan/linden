@@ -89,6 +89,7 @@
     <string name="entry_amount">राशि</string>
     <string name="entry_amount_sent">राशि (भेजी गई)</string>
     <string name="entry_amount_received">राशि (प्राप्त)</string>
+    <string name="entry_implied_rate">1 %1$s = %2$s %3$s</string>
     <string name="entry_from_account">प्रेषक खाता</string>
     <string name="entry_to_account">प्राप्तकर्ता खाता</string>
     <string name="entry_account">खाता</string>

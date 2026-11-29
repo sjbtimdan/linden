@@ -89,6 +89,7 @@
     <string name="entry_amount">Jumlah</string>
     <string name="entry_amount_sent">Jumlah (dikirim)</string>
     <string name="entry_amount_received">Jumlah (diterima)</string>
+    <string name="entry_implied_rate">1 %1$s = %2$s %3$s</string>
     <string name="entry_from_account">Dari akun</string>
     <string name="entry_to_account">Ke akun</string>
     <string name="entry_account">Akun</string>

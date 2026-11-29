@@ -89,6 +89,7 @@
     <string name="entry_amount">Betrag</string>
     <string name="entry_amount_sent">Betrag (gesendet)</string>
     <string name="entry_amount_received">Betrag (erhalten)</string>
+    <string name="entry_implied_rate">1 %1$s = %2$s %3$s</string>
     <string name="entry_from_account">Von Konto</string>
     <string name="entry_to_account">Auf Konto</string>
     <string name="entry_account">Konto</string>
