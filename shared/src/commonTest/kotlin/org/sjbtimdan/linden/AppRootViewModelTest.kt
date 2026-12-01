@@ -92,7 +92,15 @@ class AppRootViewModelTest : StringSpec({
             val viewModel = AppRootViewModel { testDependencies(firstRun = true) }
             val dependencies = (viewModel.state.value as AppRootState.FirstRun).dependencies
 
-            viewModel.completeFirstRun(AppLanguage.FRENCH, Currency.EUR, ThemeMode.DARK)
+            viewModel.completeFirstRun(
+                AppLanguage.FRENCH,
+                Currency.EUR,
+                ThemeMode.DARK,
+                listOf(
+                    AccountSeed("Current Account", Currency.EUR),
+                    AccountSeed("Savings Account", Currency.EUR),
+                ),
+            )
             // The completion runs on Dispatchers.IO; wait for the Ready emission.
             val ready = viewModel.state.first { it is AppRootState.Ready } as AppRootState.Ready
 
@@ -135,6 +143,7 @@ class AppRootViewModelTest : StringSpec({
                 AppLanguage.ENGLISH,
                 Currency.CHF,
                 ThemeMode.SYSTEM,
+                accounts = emptyList(),
                 openCaptureSettings = true,
             )
             val ready = viewModel.state.first { it is AppRootState.Ready } as AppRootState.Ready

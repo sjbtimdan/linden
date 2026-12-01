@@ -15,7 +15,12 @@ class DefaultDataSeederTest : StringSpec({
         val categoryDao = CategoryDao(database.categoryQueries)
         val accountDao = AccountDao(database.accountQueries)
 
-        DefaultDataSeeder(database).seedIfEmpty(Currency.CHF)
+        DefaultDataSeeder(database).seedIfEmpty(
+            listOf(
+                AccountSeed("Current Account", Currency.CHF),
+                AccountSeed("Savings Account", Currency.CHF),
+            ),
+        )
 
         val categories = categoryDao.getAll().first()
         categories.map { it.name } shouldContainExactlyInAnyOrder listOf(
@@ -37,23 +42,11 @@ class DefaultDataSeederTest : StringSpec({
             listOf("Current Account", "Savings Account")
     }
 
-    "creates the seeded accounts in the default currency with a zero balance" {
-        val database = lindenDatabase()
-        val accountDao = AccountDao(database.accountQueries)
-
-        DefaultDataSeeder(database).seedIfEmpty(Currency.EUR)
-
-        val accounts = accountDao.getAll().first()
-        accounts.map { it.currency } shouldBe listOf(Currency.EUR, Currency.EUR)
-        accounts.all { it.initialBalance == 0L } shouldBe true
-    }
-
     "seeds the accounts supplied by the wizard with their own currencies and balances" {
         val database = lindenDatabase()
         val accountDao = AccountDao(database.accountQueries)
 
         DefaultDataSeeder(database).seedIfEmpty(
-            Currency.CHF,
             listOf(
                 AccountSeed("Everyday", Currency.EUR, 125_000),
                 AccountSeed("Savings", Currency.USD, 5_000),
@@ -72,7 +65,7 @@ class DefaultDataSeederTest : StringSpec({
         val categoryDao = CategoryDao(database.categoryQueries)
         AccountDao(database.accountQueries).create("Cash", Currency.CHF)
 
-        DefaultDataSeeder(database).seedIfEmpty(Currency.CHF)
+        DefaultDataSeeder(database).seedIfEmpty(listOf(AccountSeed("Current Account", Currency.CHF)))
 
         categoryDao.getAll().first() shouldBe emptyList()
     }
@@ -82,7 +75,7 @@ class DefaultDataSeederTest : StringSpec({
         val accountDao = AccountDao(database.accountQueries)
         CategoryDao(database.categoryQueries).create("Custom", CategoryType.Expense)
 
-        DefaultDataSeeder(database).seedIfEmpty(Currency.CHF)
+        DefaultDataSeeder(database).seedIfEmpty(listOf(AccountSeed("Current Account", Currency.CHF)))
 
         accountDao.getAll().first() shouldBe emptyList()
     }
@@ -92,9 +85,13 @@ class DefaultDataSeederTest : StringSpec({
         val categoryDao = CategoryDao(database.categoryQueries)
         val accountDao = AccountDao(database.accountQueries)
         val seeder = DefaultDataSeeder(database)
+        val accounts = listOf(
+            AccountSeed("Current Account", Currency.CHF),
+            AccountSeed("Savings Account", Currency.CHF),
+        )
 
-        seeder.seedIfEmpty(Currency.CHF)
-        seeder.seedIfEmpty(Currency.CHF)
+        seeder.seedIfEmpty(accounts)
+        seeder.seedIfEmpty(accounts)
 
         categoryDao.getAll().first().size shouldBe 6
         accountDao.getAll().first().size shouldBe 2

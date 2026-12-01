@@ -17,7 +17,7 @@ class AppDependenciesTest : StringSpec({
         AccountDao(dependencies.database.accountQueries).getAll().first() shouldBe emptyList()
     }
 
-    "createAppDependencies seeds and reports not-first-run once a currency is set" {
+    "createAppDependencies reports not-first-run and does not seed once a currency is set" {
         val driver = createTestSqlDriver()
         val database = createLindenDatabase(driver)
         SettingsDao(database.settingsQueries).setDefaultCurrency(Currency.EUR)
@@ -25,8 +25,7 @@ class AppDependenciesTest : StringSpec({
         val dependencies = createAppDependencies(driver)
 
         dependencies.firstRun shouldBe false
-        val accounts = AccountDao(dependencies.database.accountQueries).getAll().first()
-        accounts.map { it.currency } shouldBe listOf(Currency.EUR, Currency.EUR)
+        AccountDao(dependencies.database.accountQueries).getAll().first() shouldBe emptyList()
     }
 
     "screen ViewModels are created on first access" {

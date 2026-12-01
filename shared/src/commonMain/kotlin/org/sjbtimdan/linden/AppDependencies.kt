@@ -224,21 +224,20 @@ class AppDependencies(
 
     /**
      * Completes the first-run setup: persists the chosen language, theme and
-     * default currency, then seeds the sample category and the accounts the
+     * default currency, then seeds the starter categories and the accounts the
      * user set up in the wizard. Called once from the first-run screen before
-     * the app is shown. [accounts] is null only for callers outside the wizard
-     * (tests), which keep the historical default pair.
+     * the app is shown.
      */
     suspend fun completeFirstRun(
         language: AppLanguage,
         currency: Currency,
         theme: ThemeMode,
-        accounts: List<AccountSeed>? = null,
+        accounts: List<AccountSeed>,
     ) {
         settingsDao.setLanguage(language)
         settingsDao.setTheme(theme)
         settingsDao.setDefaultCurrency(currency)
-        seeder.seedIfEmpty(currency, accounts)
+        seeder.seedIfEmpty(accounts)
     }
 
     /**
@@ -267,9 +266,6 @@ suspend fun createAppDependencies(
     // deferred until the first-run screen completes, so the starter accounts
     // are created in the currency the user actually picks.
     val firstRun = !settingsDao.hasDefaultCurrency()
-    if (!firstRun) {
-        DefaultDataSeeder(database).seedIfEmpty(initialCurrency)
-    }
     return AppDependencies(
         database,
         initialTheme,

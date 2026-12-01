@@ -69,7 +69,7 @@ class AppRootViewModel(
         language: AppLanguage,
         currency: Currency,
         theme: ThemeMode,
-        accounts: List<AccountSeed>? = null,
+        accounts: List<AccountSeed>,
         openCaptureSettings: Boolean = false,
     ) {
         val dependencies = (_state.value as? AppRootState.FirstRun)?.dependencies ?: return

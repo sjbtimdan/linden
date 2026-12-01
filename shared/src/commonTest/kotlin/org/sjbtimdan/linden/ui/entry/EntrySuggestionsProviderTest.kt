@@ -20,7 +20,6 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import org.sjbtimdan.linden.data.AccountDao
 import org.sjbtimdan.linden.data.CategoryDao
-import org.sjbtimdan.linden.data.DEFAULT_ACCOUNTS
 import org.sjbtimdan.linden.data.EntryDao
 import org.sjbtimdan.linden.data.SEEDED_CATEGORIES
 import org.sjbtimdan.linden.data.lindenDatabase
@@ -467,5 +466,6 @@ private suspend fun seedDefaults(accountDao: AccountDao, categoryDao: CategoryDa
     SEEDED_CATEGORIES.forEach { category ->
         categoryDao.create(category.name, category.type, category.icon)
     }
-    DEFAULT_ACCOUNTS.forEach { name -> accountDao.create(name, Currency.CHF) }
+    accountDao.create("Current Account", Currency.CHF)
+    accountDao.create("Savings Account", Currency.CHF)
 }
