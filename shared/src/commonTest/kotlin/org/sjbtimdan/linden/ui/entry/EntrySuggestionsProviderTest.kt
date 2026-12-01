@@ -21,9 +21,8 @@ import kotlinx.datetime.plus
 import org.sjbtimdan.linden.data.AccountDao
 import org.sjbtimdan.linden.data.CategoryDao
 import org.sjbtimdan.linden.data.DEFAULT_ACCOUNTS
-import org.sjbtimdan.linden.data.DEFAULT_EXPENSE_CATEGORIES
-import org.sjbtimdan.linden.data.DEFAULT_INCOME_CATEGORIES
 import org.sjbtimdan.linden.data.EntryDao
+import org.sjbtimdan.linden.data.SEEDED_CATEGORIES
 import org.sjbtimdan.linden.data.lindenDatabase
 import org.sjbtimdan.linden.data.seed
 import org.sjbtimdan.linden.model.CategoryType
@@ -340,15 +339,13 @@ class EntrySuggestionsProviderTest : StringSpec({
             seedDefaults(accountDao, categoryDao)
             draft.value = EntryDraft.forNew(EntryType.Expense, clock = FakeClock())
 
-            val expenseIds = DEFAULT_EXPENSE_CATEGORIES.map { (name, _) ->
-                categoryDao.getAll().first().first { it.name == name }.id
+            val expenseIds = SEEDED_CATEGORIES.filter { it.type == CategoryType.Expense }.map { category ->
+                categoryDao.getAll().first().first { it.name == category.name }.id
             }
-            val incomeIds = DEFAULT_INCOME_CATEGORIES.map { (name, _) ->
-                categoryDao.getAll().first().first { it.name == name }.id
+            val incomeIds = SEEDED_CATEGORIES.filter { it.type == CategoryType.Income }.map { category ->
+                categoryDao.getAll().first().first { it.name == category.name }.id
             }
-            val accountIds = DEFAULT_ACCOUNTS.map { name ->
-                accountDao.getAll().first().first { it.name == name }.id
-            }
+            val accountIds = accountDao.getAll().first().map { it.id }
 
             provider.categorySuggestions.awaitEquals(expenseIds)
             provider.accountSuggestions.awaitEquals(accountIds)
@@ -467,11 +464,8 @@ private suspend fun StateFlow<List<QuickEntry>>.awaitDescriptions(expected: List
 
 /** Seeds the exact starter set [org.sjbtimdan.linden.data.DefaultDataSeeder] writes. */
 private suspend fun seedDefaults(accountDao: AccountDao, categoryDao: CategoryDao) {
-    DEFAULT_EXPENSE_CATEGORIES.forEach { (name, icon) ->
-        categoryDao.create(name, CategoryType.Expense, icon)
-    }
-    DEFAULT_INCOME_CATEGORIES.forEach { (name, icon) ->
-        categoryDao.create(name, CategoryType.Income, icon)
+    SEEDED_CATEGORIES.forEach { category ->
+        categoryDao.create(category.name, category.type, category.icon)
     }
     DEFAULT_ACCOUNTS.forEach { name -> accountDao.create(name, Currency.CHF) }
 }

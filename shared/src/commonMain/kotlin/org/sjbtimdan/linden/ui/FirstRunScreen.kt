@@ -82,7 +82,7 @@ internal fun firstRunSteps(captureSupported: Boolean): List<FirstRunStep> = buil
  * with what Linden does, then collects language, currency and theme together
  * on one screen so the three choices can be made side by side, then lets the
  * user name two starter accounts, give each its own currency and enter an
- * opening balance, then see the one sample category a fresh install starts with.
+ * opening balance, then see the starter categories a fresh install starts with.
  * The language and theme preview live — picking one re-composes every step in
  * it — and nothing is persisted until the last step's Continue, which passes
  * the choices and the accounts to [onComplete]; the

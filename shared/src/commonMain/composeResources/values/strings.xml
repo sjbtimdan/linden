@@ -29,7 +29,7 @@
     <string name="first_run_accounts_title">Set up your accounts</string>
     <string name="first_run_accounts_body">Linden starts with two accounts. Rename them, pick a currency and add an opening balance. You can add more accounts at any time in the Settings.</string>
     <string name="first_run_categories_title">Set up your categories</string>
-    <string name="first_run_categories_body">Linden starts with one sample category. You can add more at any time in the Settings.</string>
+    <string name="first_run_categories_body">Linden starts with a few sample categories. You can add or edit them at any time in Settings.</string>
     <string name="first_run_account_current">Current Account</string>
     <string name="first_run_account_savings">Savings Account</string>
     <string name="first_entry_coach_title">Ready for your first entry?</string>

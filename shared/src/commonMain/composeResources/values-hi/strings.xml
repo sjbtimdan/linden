@@ -29,7 +29,7 @@
     <string name="first_run_accounts_title">अपने खाते सेट करें</string>
     <string name="first_run_accounts_body">लिंडन दो खातों के साथ शुरू होता है। उनके नाम बदलें, मुद्रा चुनें और प्रारंभिक बैलेंस जोड़ें। आप सेटिंग्स में कभी भी और खाते जोड़ सकते हैं।</string>
     <string name="first_run_categories_title">श्रेणियाँ सेट करें</string>
-    <string name="first_run_categories_body">लिंडन एक उदाहरण श्रेणी के साथ शुरू होता है। आप सेटिंग्स में कभी भी और श्रेणियाँ जोड़ सकते हैं।</string>
+    <string name="first_run_categories_body">लिंडन कुछ उदाहरण श्रेणियों के साथ शुरू होता है। आप सेटिंग्स में कभी भी उन्हें जोड़ या संपादित कर सकते हैं।</string>
     <string name="first_run_account_current">चालू खाता</string>
     <string name="first_run_account_savings">बचत खाता</string>
     <string name="first_entry_coach_title">अपनी पहली प्रविष्टि के लिए तैयार?</string>

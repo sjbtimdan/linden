@@ -29,7 +29,7 @@
     <string name="first_run_accounts_title">设置你的账户</string>
     <string name="first_run_accounts_body">Linden 预置了两个账户。你可以重命名、选择币种并填写期初余额。你可以随时在“设置”中添加更多账户。</string>
     <string name="first_run_categories_title">设置分类</string>
-    <string name="first_run_categories_body">Linden 预置了一个示例分类。你可以随时在“设置”中添加更多分类。</string>
+    <string name="first_run_categories_body">Linden 预置了几个示例分类。你可以随时在“设置”中添加或编辑它们。</string>
     <string name="first_run_account_current">活期账户</string>
     <string name="first_run_account_savings">储蓄账户</string>
     <string name="first_entry_coach_title">准备好记录第一笔了吗？</string>

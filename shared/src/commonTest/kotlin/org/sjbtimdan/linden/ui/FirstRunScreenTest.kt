@@ -69,7 +69,7 @@ class FirstRunScreenTest : StringSpec({
             )
     }
 
-    "the categories step shows the one sample category a fresh install starts with" {
+    "the categories step shows the sample categories a fresh install starts with" {
         runFirstRunTest {
             setContent {
                 FirstRunScreen(onComplete = { _, _, _, _, _ -> })
@@ -78,10 +78,13 @@ class FirstRunScreenTest : StringSpec({
             advance(3)
 
             onNodeWithText("Set up your categories").assertIsDisplayed()
-            onNodeWithText("Linden starts with one sample category. You can add more at any time in the Settings.")
+            onNodeWithText(
+                "Linden starts with a few sample categories. You can add or edit them at any time in Settings.",
+            )
                 .assertIsDisplayed()
-            onNodeWithTag("firstRunCategorySample").assertIsDisplayed()
-            onNodeWithText("Groceries").assertIsDisplayed()
+            listOf("Groceries", "Car", "Bills", "Salary", "Interest", "Dividends").forEach {
+                onNodeWithText(it).assertIsDisplayed()
+            }
         }
     }
 

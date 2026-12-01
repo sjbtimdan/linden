@@ -29,7 +29,7 @@
     <string name="first_run_accounts_title">Configura i tuoi conti</string>
     <string name="first_run_accounts_body">Linden parte con due conti. Rinominali, scegli una valuta e aggiungi un saldo iniziale. Puoi aggiungere altri conti in qualsiasi momento nelle Impostazioni.</string>
     <string name="first_run_categories_title">Configura le categorie</string>
-    <string name="first_run_categories_body">Linden parte con una categoria di esempio. Puoi aggiungerne altre in qualsiasi momento nelle Impostazioni.</string>
+    <string name="first_run_categories_body">Linden parte con alcune categorie di esempio. Puoi aggiungerle o modificarle in qualsiasi momento nelle Impostazioni.</string>
     <string name="first_run_account_current">Conto corrente</string>
     <string name="first_run_account_savings">Conto risparmio</string>
     <string name="first_entry_coach_title">Pronto per la tua prima registrazione?</string>

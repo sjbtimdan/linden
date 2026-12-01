@@ -21,12 +21,11 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import org.sjbtimdan.linden.data.AccountDao
 import org.sjbtimdan.linden.data.CategoryDao
-import org.sjbtimdan.linden.data.DEFAULT_ACCOUNTS
-import org.sjbtimdan.linden.data.DEFAULT_EXPENSE_CATEGORIES
-import org.sjbtimdan.linden.data.DEFAULT_INCOME_CATEGORIES
 import org.sjbtimdan.linden.data.EntryDao
+import org.sjbtimdan.linden.data.SEEDED_CATEGORIES
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
+import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Entry
 import org.sjbtimdan.linden.model.EntryType
 import org.sjbtimdan.linden.predictions.DescriptionPredictionInput
@@ -113,7 +112,7 @@ class EntrySuggestionsProvider(
     }
         .stateFlow(scope, emptyList(), started)
 
-    /** Default account ids, in seeder order — the cold-start fallback. */
+    /** Every account id, in name order — the cold-start fallback. */
     private val defaultAccountIds: StateFlow<List<Long>> = accountDao.getAll()
         .map { accounts -> defaultAccountIdsFor(accounts) }
         .stateFlow(scope, emptyList(), started)
@@ -291,16 +290,15 @@ class EntrySuggestionsProvider(
     )
 }
 
-/** Default category ids of [type] present in [categories], in seeder order. */
+/** Default category ids of [type] present in [categories], in seeding order. */
 private fun defaultCategoryIdsFor(type: EntryType, categories: List<Category>): List<Long> {
     val defaultNames = when (type) {
-        EntryType.Expense -> DEFAULT_EXPENSE_CATEGORIES.map { it.first }
-        EntryType.Income -> DEFAULT_INCOME_CATEGORIES.map { it.first }
+        EntryType.Expense -> SEEDED_CATEGORIES.filter { it.type == CategoryType.Expense }.map { it.name }
+        EntryType.Income -> SEEDED_CATEGORIES.filter { it.type == CategoryType.Income }.map { it.name }
         EntryType.Transfer -> emptyList()
     }
     return defaultNames.mapNotNull { name -> categories.firstOrNull { it.name == name }?.id }
 }
 
-/** Default account ids present in [accounts], in seeder order. */
-private fun defaultAccountIdsFor(accounts: List<Account>): List<Long> =
-    DEFAULT_ACCOUNTS.mapNotNull { name -> accounts.firstOrNull { it.name == name }?.id }
+/** Every account id, in name order — accounts carry no seedable default set to rank by. */
+private fun defaultAccountIdsFor(accounts: List<Account>): List<Long> = accounts.map { it.id }

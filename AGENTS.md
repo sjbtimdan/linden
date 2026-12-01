@@ -121,8 +121,9 @@ git describe). It is generated code — never edit it.
   device locale by `suggestedCurrency` in `ui/FirstRunCurrency.kt`, with an `initialCurrency` seam for tests). An Accounts
   step (`ui/FirstRunAccounts.kt`) then offers two editable presets — name, per-account currency and opening balance —
   validated before Continue and saved across rotation by `accountDraftListSaver`; a sample-only Categories step
-  (`ui/FirstRunCategories.kt`) shows the one Groceries category a fresh install gets. `completeFirstRun(language,
-  currency, theme, accounts)` writes the settings and seeds those accounts plus the single Groceries category. A fresh
+  (`ui/FirstRunCategories.kt`) lists the starter categories a fresh install gets. `completeFirstRun(language,
+  currency, theme, accounts)` writes the settings and seeds those accounts plus the starter categories (`SEEDED_CATEGORIES`
+  in `data/DefaultDataSeeder.kt`: Groceries, Car, Bills, Salary, Interest, Dividends). A fresh
   user sees the `FirstEntryCoach` card on Entry until they dismiss it or add an entry (saveable, so rotation cannot
   replay it).
   Nothing is written at startup otherwise. Where the platform

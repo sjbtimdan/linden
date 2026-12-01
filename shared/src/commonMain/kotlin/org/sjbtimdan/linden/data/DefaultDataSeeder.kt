@@ -14,12 +14,12 @@ data class AccountSeed(
 )
 
 /**
- * Populates a brand-new database with one sample category and a pair of accounts
- * so the first launch is usable without manual setup. Seeding is skipped as soon
- * as the database holds any account or category, so a user who deletes the
- * defaults does not get them back on the next launch. The first-run wizard can
- * supply the accounts the user actually chose; without them the historical
- * default pair is created in [defaultCurrency].
+ * Populates a brand-new database with a few starter categories and a pair of
+ * accounts so the first launch is usable without manual setup. Seeding is
+ * skipped as soon as the database holds any account or category, so a user who
+ * deletes the defaults does not get them back on the next launch. The first-run
+ * wizard can supply the accounts the user actually chose; without them the
+ * historical default pair is created in [defaultCurrency].
  */
 class DefaultDataSeeder(private val database: LindenDatabase) {
 
@@ -27,8 +27,9 @@ class DefaultDataSeeder(private val database: LindenDatabase) {
         if (!isEmpty()) return
         val seeds = accountSeeds ?: DEFAULT_ACCOUNTS.map { AccountSeed(it, defaultCurrency) }
         database.transaction {
-            val (name, icon) = FIRST_RUN_CATEGORY_SAMPLE
-            database.categoryQueries.insert(name, CategoryType.Expense.name, icon.name)
+            SEEDED_CATEGORIES.forEach { category ->
+                database.categoryQueries.insert(category.name, category.type.name, category.icon.name)
+            }
             seeds.forEach { seed ->
                 database.accountQueries.insert(seed.name, seed.currency.name, seed.initialBalance)
             }
@@ -39,28 +40,25 @@ class DefaultDataSeeder(private val database: LindenDatabase) {
         database.categoryQueries.categoryExists().awaitAsOneOrNull() == null
 }
 
-/** The one category shown on the first-run wizard's categories step and seeded for new users. */
-val FIRST_RUN_CATEGORY_SAMPLE = "Groceries" to CategoryIcon.ShoppingCart
-
-/** Cold-start suggestion fallback for expense entries. */
-val DEFAULT_EXPENSE_CATEGORIES = listOf(
-    "Groceries" to CategoryIcon.ShoppingCart,
-    "House" to CategoryIcon.Home,
-    "Car" to CategoryIcon.DirectionsCar,
-    "Restaurants" to CategoryIcon.Restaurant,
-    "Bills" to CategoryIcon.AccountBalance,
-    "Pets" to CategoryIcon.Pets,
-    "Education" to CategoryIcon.School,
-    "Holidays" to CategoryIcon.Flight,
-    "Public Transport" to CategoryIcon.DirectionsBus,
+/** A category seeded into a brand-new database. */
+data class SeededCategory(
+    val name: String,
+    val type: CategoryType,
+    val icon: CategoryIcon,
 )
 
-/** Cold-start suggestion fallback for income entries. */
-val DEFAULT_INCOME_CATEGORIES = listOf(
-    "Salary" to CategoryIcon.Savings,
-    "Gifts" to CategoryIcon.FavoriteBorder,
-    "Interest" to CategoryIcon.AccountBalance,
-    "Refunds" to CategoryIcon.ShoppingBag,
+/**
+ * Categories a fresh install starts with, in seeding order. The first-run wizard
+ * lists them and entry suggestions fall back to them on a cold start, so this is
+ * the single source of truth for the starter categories.
+ */
+val SEEDED_CATEGORIES = listOf(
+    SeededCategory("Groceries", CategoryType.Expense, CategoryIcon.ShoppingCart),
+    SeededCategory("Car", CategoryType.Expense, CategoryIcon.DirectionsCar),
+    SeededCategory("Bills", CategoryType.Expense, CategoryIcon.AccountBalance),
+    SeededCategory("Salary", CategoryType.Income, CategoryIcon.Savings),
+    SeededCategory("Interest", CategoryType.Income, CategoryIcon.AccountBalance),
+    SeededCategory("Dividends", CategoryType.Income, CategoryIcon.AccountBalance),
 )
 
 /** Starter accounts, in seeding order. Also the cold-start suggestion fallback. */

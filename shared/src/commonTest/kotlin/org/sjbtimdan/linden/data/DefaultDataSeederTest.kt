@@ -2,6 +2,7 @@ package org.sjbtimdan.linden.data
 
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
 import org.sjbtimdan.linden.model.CategoryIcon
@@ -9,7 +10,7 @@ import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 
 class DefaultDataSeederTest : StringSpec({
-    "seeds the Groceries sample category and accounts into an empty database" {
+    "seeds the starter categories and accounts into an empty database" {
         val database = lindenDatabase()
         val categoryDao = CategoryDao(database.categoryQueries)
         val accountDao = AccountDao(database.accountQueries)
@@ -17,9 +18,20 @@ class DefaultDataSeederTest : StringSpec({
         DefaultDataSeeder(database).seedIfEmpty(Currency.CHF)
 
         val categories = categoryDao.getAll().first()
-        categories.map { it.name } shouldContainExactly listOf("Groceries")
-        categories.single().type shouldBe CategoryType.Expense
-        categories.single().icon shouldBe CategoryIcon.ShoppingCart
+        categories.map { it.name } shouldContainExactlyInAnyOrder listOf(
+            "Groceries",
+            "Car",
+            "Bills",
+            "Salary",
+            "Interest",
+            "Dividends",
+        )
+        categories.filter { it.type == CategoryType.Expense }.map { it.name } shouldContainExactlyInAnyOrder
+            listOf("Groceries", "Car", "Bills")
+        categories.filter { it.type == CategoryType.Income }.map { it.name } shouldContainExactlyInAnyOrder
+            listOf("Salary", "Interest", "Dividends")
+        categories.first { it.name == "Car" }.icon shouldBe CategoryIcon.DirectionsCar
+        categories.first { it.name == "Dividends" }.icon shouldBe CategoryIcon.AccountBalance
 
         accountDao.getAll().first().map { it.name } shouldContainExactly
             listOf("Current Account", "Savings Account")
@@ -84,7 +96,7 @@ class DefaultDataSeederTest : StringSpec({
         seeder.seedIfEmpty(Currency.CHF)
         seeder.seedIfEmpty(Currency.CHF)
 
-        categoryDao.getAll().first().size shouldBe 1
+        categoryDao.getAll().first().size shouldBe 6
         accountDao.getAll().first().size shouldBe 2
     }
 })
