@@ -14,11 +14,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -26,6 +28,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import org.sjbtimdan.linden.ui.ApplyLanguageOverride
@@ -93,6 +98,9 @@ fun App(
     startInCaptureSettings: Boolean = false,
     // First-run setup just finished: the start screen confirms it once.
     setupComplete: Boolean = false,
+    // Android supplies the full notification-listener recovery; shared code only
+    // calls it while Entry is active and access is granted.
+    captureRecovery: () -> Unit = {},
     // Test seam: the JVM target has no system back, so the real BackHandler is a no-op
     // and tests inject a handler they can invoke.
     systemBackHandler: @Composable (enabled: Boolean, onBack: () -> Unit) -> Unit = { enabled, onBack ->
@@ -100,6 +108,8 @@ fun App(
     },
     // Test seam: the JVM target has no notification access, so tests inject a fake.
     notificationAccessOverride: org.sjbtimdan.linden.ui.capture.NotificationAccess? = null,
+    // Test seam: lets tests simulate ON_RESUME without a platform lifecycle owner.
+    resumeEpochOverride: Int? = null,
 ) {
     var currentScreen by rememberSaveable(stateSaver = ScreenSaver) {
         mutableStateOf<Screen>(if (startInCaptureSettings) Screen.CaptureSettings else Screen.Entry)
@@ -127,7 +137,7 @@ fun App(
     val ratesViewModel = dependencies.ratesViewModel
     val capturedPaymentsViewModel = dependencies.capturedPaymentsViewModel
     val entryViewModel = dependencies.entryViewModel
-    val notificationAccess = notificationAccessOverride ?: rememberNotificationAccess()
+    val notificationAccess = notificationAccessOverride ?: rememberNotificationAccess(captureRecovery)
     LaunchedEffect(Unit) {
         ratesViewModel.refreshRatesIfStale(dependencies.initialCurrency)
     }
@@ -135,11 +145,26 @@ fun App(
     // screen, so leaving the ledger finalizes it instead of it reopening on the
     // next visit. Keyed on the screen rather than a DisposableEffect in
     // LedgerScreen: a rotation recomposes the tree with the same screen and
-    // must keep an in-progress draft. Reinstating capture on Entry recovers a
-    // listener the system dropped while the app stayed in the foreground.
+    // must keep an in-progress draft.
     LaunchedEffect(currentScreen) {
         if (currentScreen != Screen.Ledger) dependencies.ledgerViewModelIfCreated()?.dismissDialog()
-        if (currentScreen == Screen.Entry) notificationAccess.recover()
+    }
+
+    // Entry owns capture recovery: first composition, tab/swipe changes and
+    // every resume while Entry is active. Permission is a key so a grant made
+    // in system settings reruns recovery after returning to the app.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var observedResumeEpoch by remember { mutableStateOf(0) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) observedResumeEpoch++
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val resumeEpoch = resumeEpochOverride ?: observedResumeEpoch
+    LaunchedEffect(currentScreen, notificationAccess.granted, resumeEpoch) {
+        if (currentScreen == Screen.Entry && notificationAccess.granted) notificationAccess.recover()
     }
     val themeMode by settingsViewModel.themeMode.collectAsState()
     val language by settingsViewModel.language.collectAsState()

@@ -1,5 +1,8 @@
 package org.sjbtimdan.linden
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -21,6 +24,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import kotlinx.coroutines.flow.first
 import org.sjbtimdan.linden.capture.PendingCapture
@@ -385,6 +389,80 @@ class AppTest : StringSpec({
             waitForIdle()
             // Ledger -> Entry
             swipeTopLevelPager(forward = true)
+            waitForIdle()
+
+            recoverCalls shouldBeGreaterThan initial
+        }
+    }
+
+    "recovers capture on the first entry composition" {
+        withApp { dependencies ->
+            var recoverCalls = 0
+            setContent {
+                App(
+                    dependencies,
+                    notificationAccessOverride = NotificationAccess(
+                        supported = true,
+                        granted = true,
+                        openSettings = {},
+                        recover = { recoverCalls++ },
+                    ),
+                )
+            }
+            waitForIdle()
+
+            recoverCalls shouldBeGreaterThan 0
+        }
+    }
+
+    "does not recover capture without notification access" {
+        withApp { dependencies ->
+            var recoverCalls = 0
+            var resumeEpoch by mutableStateOf(0)
+            setContent {
+                App(
+                    dependencies,
+                    notificationAccessOverride = NotificationAccess(
+                        supported = true,
+                        granted = false,
+                        openSettings = {},
+                        recover = { recoverCalls++ },
+                    ),
+                    resumeEpochOverride = resumeEpoch,
+                )
+            }
+            waitForIdle()
+            onNodeWithText("Ledger").performClick()
+            waitForIdle()
+            onNodeWithText("Entry").performClick()
+            waitForIdle()
+            runOnIdle { resumeEpoch++ }
+            waitForIdle()
+
+            recoverCalls shouldBe 0
+        }
+    }
+
+    "recovers capture again when resuming on entry" {
+        withApp { dependencies ->
+            var recoverCalls = 0
+            var resumeEpoch by mutableStateOf(0)
+            setContent {
+                App(
+                    dependencies,
+                    notificationAccessOverride = NotificationAccess(
+                        supported = true,
+                        granted = true,
+                        openSettings = {},
+                        recover = { recoverCalls++ },
+                    ),
+                    resumeEpochOverride = resumeEpoch,
+                )
+            }
+            waitForIdle()
+            val initial = recoverCalls
+
+            runOnIdle { resumeEpoch++ }
             waitForIdle()
 
             recoverCalls shouldBeGreaterThan initial

@@ -26,7 +26,11 @@ import org.sjbtimdan.linden.ui.StartupError
  * configuration changes instead of being rebuilt.
  */
 @Composable
-fun AppRoot(logger: AppLogger = NoOpAppLogger, createDependencies: suspend () -> AppDependencies) {
+fun AppRoot(
+    logger: AppLogger = NoOpAppLogger,
+    captureRecovery: () -> Unit = {},
+    createDependencies: suspend () -> AppDependencies,
+) {
     val viewModel: AppRootViewModel = viewModel { AppRootViewModel(logger, createDependencies) }
     val state by viewModel.state.collectAsState()
 
@@ -35,6 +39,7 @@ fun AppRoot(logger: AppLogger = NoOpAppLogger, createDependencies: suspend () ->
             dependencies = current.dependencies,
             startInCaptureSettings = current.startInCaptureSettings,
             setupComplete = current.justCompletedSetup,
+            captureRecovery = captureRecovery,
         )
 
         // FirstRunScreen carries its own theme and language override so the

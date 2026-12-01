@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
  * false on platforms without notification access (the JVM test target). [granted] is
  * re-checked when the host resumes, because the grant happens outside the app;
  * [openSettings] opens the system toggle to grant or revoke it; [recover]
- * asks the system to rebind the listener so capture can resume without a restart.
+ * performs the platform's full capture recovery and is a no-op without [granted].
  */
 data class NotificationAccess(
     val supported: Boolean,
@@ -17,7 +17,7 @@ data class NotificationAccess(
 )
 
 @Composable
-expect fun rememberNotificationAccess(): NotificationAccess
+expect fun rememberNotificationAccess(recover: () -> Unit = {}): NotificationAccess
 
 /** Launcher apps offered in the capture allowlist; empty where unsupported. */
 @Composable

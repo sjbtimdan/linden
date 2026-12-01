@@ -16,18 +16,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            AppRoot(logger = appLogger) {
+            AppRoot(
+                logger = appLogger,
+                captureRecovery = { PaymentCaptureListener.recover(applicationContext) },
+            ) {
                 val context = applicationContext
                 withContext(Dispatchers.IO) {
                     createAppDependencies(DatabaseDriverFactory(context).createDriver(), appLogger)
                 }
             }
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        // Android can stop delivering notification callbacks while the app is away.
-        PaymentCaptureListener.recover(applicationContext)
     }
 }
