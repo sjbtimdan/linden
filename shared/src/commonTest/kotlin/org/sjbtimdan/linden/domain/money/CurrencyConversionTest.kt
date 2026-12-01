@@ -44,4 +44,32 @@ class CurrencyConversionTest : StringSpec({
         ) shouldBe 2_000L
         sumInDefaultMinor(emptyMap(), Currency.CHF, emptyList()) shouldBe 0L
     }
+
+    "ratesByQuote scales each rate to integer micro-units" {
+        ratesByQuote(
+            listOf(
+                FxRate(Currency.CHF, Currency.EUR, 1.0669, "2026-08-13"),
+                FxRate(Currency.CHF, Currency.USD, 0.8, "2026-08-13"),
+            ),
+            Currency.CHF,
+        ) shouldBe mapOf(Currency.EUR to 1_066_900L, Currency.USD to 800_000L)
+    }
+
+    "toDefaultMinor divides exactly and rounds half up" {
+        val rates = ratesByQuote(listOf(FxRate(Currency.CHF, Currency.EUR, 1.1, "2026-08-13")), Currency.CHF)
+        toDefaultMinor(5_000, Currency.EUR, Currency.CHF, rates) shouldBe 4_545
+    }
+
+    "toDefaultMinor rounds a negative amount towards positive infinity" {
+        val rates = ratesByQuote(listOf(FxRate(Currency.CHF, Currency.EUR, 1.1, "2026-08-13")), Currency.CHF)
+        toDefaultMinor(-5_000, Currency.EUR, Currency.CHF, rates) shouldBe -4_545
+    }
+
+    "toDefaultMinor passes same-currency amounts through without a rate" {
+        toDefaultMinor(450, Currency.CHF, Currency.CHF, emptyMap()) shouldBe 450
+    }
+
+    "toDefaultMinor is null for a currency without a rate" {
+        toDefaultMinor(100, Currency.USD, Currency.CHF, emptyMap()) shouldBe null
+    }
 })

@@ -223,7 +223,7 @@ private fun convert(
     amount: Long,
     currency: Currency,
     defaultCurrency: Currency,
-    ratesByQuote: Map<Currency, Double>,
+    ratesByQuote: Map<Currency, Long>,
     missing: MutableSet<Currency>,
 ): Long {
     if (amount == 0L) return 0L
