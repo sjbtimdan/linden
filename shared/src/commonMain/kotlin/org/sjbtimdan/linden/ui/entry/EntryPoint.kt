@@ -29,8 +29,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import org.sjbtimdan.linden.model.Account
+import org.sjbtimdan.linden.model.Category
+import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.EntryType
 import org.sjbtimdan.linden.resources.Res
 import org.sjbtimdan.linden.resources.common_back
@@ -71,7 +76,13 @@ fun EntryPoint(
     val accounts by viewModel.visibleAccounts.collectAsState()
     val categories by viewModel.categories.collectAsState()
     val selectedType by viewModel.selectedType.collectAsState()
-    val draft by viewModel.draft.collectAsState()
+    // The root only needs to know whether a draft exists (for system back).
+    // The form and actions collect the full draft themselves, so typing does
+    // not recompose the header, tabs or banners.
+    val hasDraftFlow = remember(viewModel) {
+        viewModel.draft.map { it != null }.distinctUntilChanged()
+    }
+    val hasDraft by hasDraftFlow.collectAsState(initial = viewModel.draft.value != null)
     val defaultCurrency by viewModel.defaultCurrency.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -130,17 +141,6 @@ fun EntryPoint(
         }
     }
 
-    // A draft loaded from a captured payment arrives prefilled but incomplete —
-    // the category is always the user's to pick — so treat the load as an edit
-    // and let the missing-field hint explain the disabled Add right away. It is
-    // also a started draft, so the header compacts to keep the form in view.
-    LaunchedEffect(draft?.sourceCaptureId) {
-        if (draft?.sourceCaptureId != null) {
-            markTouched()
-            markEdited()
-        }
-    }
-
     // Saves the draft from either the form's Add row or the calculator's Add
     // button; both only fire while the draft is valid. The persistent last-added
     // receipt is the confirmation, so no snackbar is shown. The capture inbox
@@ -175,7 +175,7 @@ fun EntryPoint(
         editEpoch++
     }
 
-    systemBackHandler(draft != null, exitEditing)
+    systemBackHandler(hasDraft, exitEditing)
 
     // The type tabs are static per language: resolve the three labels once and
     // remember the tab list keyed on them, so a keystroke in the form doesn't
@@ -255,26 +255,21 @@ fun EntryPoint(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Box(
+        EntryFormSlot(
+            viewModel = viewModel,
+            accounts = accounts,
+            categories = categories,
+            defaultCurrency = defaultCurrency,
+            editEpoch = editEpoch,
+            onFieldFocusChange = onFieldFocusChange,
+            markTouched = markTouched,
+            markEdited = markEdited,
+            dialogs = formDialogs,
+            onDialogsChange = onDialogsChange,
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-        ) {
-            draft?.let { state ->
-                EntryFormRegion(
-                    viewModel = viewModel,
-                    state = state,
-                    accounts = accounts,
-                    categories = categories,
-                    defaultCurrency = defaultCurrency,
-                    editEpoch = editEpoch,
-                    onFieldFocusChange = onFieldFocusChange,
-                    markEdited = markEdited,
-                    dialogs = formDialogs,
-                    onDialogsChange = onDialogsChange,
-                )
-            }
-        }
+        )
 
         if (!fieldFocused) {
             Spacer(modifier = Modifier.height(8.dp))
@@ -283,30 +278,15 @@ fun EntryPoint(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            MissingRequirementRegion(
-                draft = draft,
+            EntryActionsRegion(
+                viewModel = viewModel,
                 accounts = accounts,
                 categories = categories,
+                defaultCurrency = defaultCurrency,
                 draftEdited = draftEdited,
                 dialogs = formDialogs,
                 onDialogsChange = onDialogsChange,
-                defaultCurrency = defaultCurrency,
-            )
-
-            // Receipt of the entry just saved, clearly marked as added so the
-            // prefilled form below is not mistaken for an unsaved draft. Its
-            // Edit action pulls the entry back into the form to update in
-            // place and Undo pulls it out of the ledger as a fresh draft, while
-            // its leading icon dismisses the receipt; a tap on the body does
-            // nothing.
-            LastAddedRegion(
-                viewModel = viewModel,
-                onTouched = markTouched,
-            )
-
-            EntryActionsRow(
-                draft = draft,
-                addEnabled = draft?.isValid(accounts) == true,
+                markTouched = markTouched,
                 onAdd = addDraft,
                 onClear = {
                     viewModel.clearDraft()
@@ -316,4 +296,93 @@ fun EntryPoint(
             )
         }
     }
+}
+
+@Composable
+private fun EntryFormSlot(
+    viewModel: EntryPointViewModel,
+    accounts: List<Account>,
+    categories: List<Category>,
+    defaultCurrency: Currency,
+    editEpoch: Int,
+    onFieldFocusChange: (Boolean) -> Unit,
+    markTouched: () -> Unit,
+    markEdited: () -> Unit,
+    dialogs: EntryFormDialogs,
+    onDialogsChange: (EntryFormDialogs) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val draft by viewModel.draft.collectAsState()
+
+    // A draft loaded from a captured payment arrives prefilled but incomplete —
+    // the category is always the user's to pick — so treat the load as an edit
+    // and let the missing-field hint explain the disabled Add right away. It is
+    // also a started draft, so the header compacts to keep the form in view.
+    LaunchedEffect(draft?.sourceCaptureId) {
+        if (draft?.sourceCaptureId != null) {
+            markTouched()
+            markEdited()
+        }
+    }
+
+    Box(modifier = modifier) {
+        draft?.let { state ->
+            EntryFormRegion(
+                viewModel = viewModel,
+                state = state,
+                accounts = accounts,
+                categories = categories,
+                defaultCurrency = defaultCurrency,
+                editEpoch = editEpoch,
+                onFieldFocusChange = onFieldFocusChange,
+                markEdited = markEdited,
+                dialogs = dialogs,
+                onDialogsChange = onDialogsChange,
+            )
+        }
+    }
+}
+
+@Composable
+private fun EntryActionsRegion(
+    viewModel: EntryPointViewModel,
+    accounts: List<Account>,
+    categories: List<Category>,
+    defaultCurrency: Currency,
+    draftEdited: Boolean,
+    dialogs: EntryFormDialogs,
+    onDialogsChange: (EntryFormDialogs) -> Unit,
+    markTouched: () -> Unit,
+    onAdd: () -> Unit,
+    onClear: () -> Unit,
+) {
+    val draft by viewModel.draft.collectAsState()
+
+    MissingRequirementRegion(
+        draft = draft,
+        accounts = accounts,
+        categories = categories,
+        draftEdited = draftEdited,
+        dialogs = dialogs,
+        onDialogsChange = onDialogsChange,
+        defaultCurrency = defaultCurrency,
+    )
+
+    // Receipt of the entry just saved, clearly marked as added so the
+    // prefilled form below is not mistaken for an unsaved draft. Its
+    // Edit action pulls the entry back into the form to update in
+    // place and Undo pulls it out of the ledger as a fresh draft, while
+    // its leading icon dismisses the receipt; a tap on the body does
+    // nothing.
+    LastAddedRegion(
+        viewModel = viewModel,
+        onTouched = markTouched,
+    )
+
+    EntryActionsRow(
+        draft = draft,
+        addEnabled = draft?.isValid(accounts) == true,
+        onAdd = onAdd,
+        onClear = onClear,
+    )
 }
