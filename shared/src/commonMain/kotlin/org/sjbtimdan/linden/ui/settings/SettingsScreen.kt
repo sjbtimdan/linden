@@ -25,6 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -55,10 +58,13 @@ import org.sjbtimdan.linden.resources.settings_your_data
 import org.sjbtimdan.linden.time.SystemClock
 import org.sjbtimdan.linden.ui.BottomBarContentSpacer
 import org.sjbtimdan.linden.ui.ThemeModePicker
+import org.sjbtimdan.linden.ui.displayName
 import org.sjbtimdan.linden.ui.entry.platformLocaleTag
 import org.sjbtimdan.linden.ui.label
 import org.sjbtimdan.linden.ui.languageOptions
 import org.sjbtimdan.linden.ui.screenContainer
+
+private enum class SettingsSection { LANGUAGE, THEME, CURRENCY }
 
 @Composable
 fun SettingsScreen(
@@ -83,6 +89,13 @@ fun SettingsScreen(
     val restoreState by viewModel.backup.restoreState.collectAsState()
     val exportState by viewModel.backup.exportState.collectAsState()
 
+    // Only one editor is open at a time, so the rarely-changed preferences stay
+    // out of the way while Categories and Accounts sit at the top of the screen.
+    var expandedSection by rememberSaveable { mutableStateOf<SettingsSection?>(null) }
+    fun toggleSection(section: SettingsSection) {
+        expandedSection = if (expandedSection == section) null else section
+    }
+
     val importFilePicker = pickImportFile
         ?: rememberZipFilePicker { input -> input?.let(viewModel.backup::importIvy) }
     val backupFilePicker = pickBackupFile
@@ -106,31 +119,10 @@ fun SettingsScreen(
             modifier = Modifier.padding(bottom = 8.dp),
         )
 
-        SettingsSectionHeader(stringResource(Res.string.settings_language))
-
         // No "follow system" option: the selected chip is the concrete language
         // in effect, which resolves from the platform locale until the user
         // pins one (unsupported system languages fall back to English).
         val effectiveLanguage = AppLanguage.resolve(language, platformLocaleTag())
-
-        SettingsCard {
-            FlowRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                languageOptions.forEach { option ->
-                    FilterChip(
-                        selected = effectiveLanguage == option,
-                        onClick = { viewModel.setLanguage(option) },
-                        label = { Text(option.label()) },
-                        modifier = Modifier.testTag("language-${option.name}"),
-                    )
-                }
-            }
-        }
 
         SettingsSectionHeader(stringResource(Res.string.settings_your_data))
 
@@ -148,12 +140,6 @@ fun SettingsScreen(
             )
             HorizontalDivider()
             SettingsNavRow(
-                icon = Icons.Filled.CurrencyExchange,
-                label = stringResource(Res.string.settings_nav_rates),
-                onClick = onNavigateToRates,
-            )
-            HorizontalDivider()
-            SettingsNavRow(
                 icon = Icons.Filled.Savings,
                 label = stringResource(Res.string.settings_nav_budgets),
                 onClick = onNavigateToBudgets,
@@ -166,40 +152,85 @@ fun SettingsScreen(
             )
             HorizontalDivider()
             SettingsNavRow(
+                icon = Icons.Filled.CurrencyExchange,
+                label = stringResource(Res.string.settings_nav_rates),
+                onClick = onNavigateToRates,
+            )
+            HorizontalDivider()
+            SettingsNavRow(
                 icon = Icons.Filled.Notifications,
                 label = stringResource(Res.string.capture_title),
                 onClick = onNavigateToCapture,
             )
         }
 
-        SettingsSectionHeader(stringResource(Res.string.settings_theme))
-
-        SettingsCard {
-            ThemeModePicker(
-                selected = themeMode,
-                onSelect = viewModel::setThemeMode,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-            )
+        SettingsExpandableSection(
+            key = "language",
+            title = stringResource(Res.string.settings_language),
+            value = effectiveLanguage.label(),
+            expanded = expandedSection == SettingsSection.LANGUAGE,
+            onToggle = { toggleSection(SettingsSection.LANGUAGE) },
+        ) {
+            SettingsCard {
+                FlowRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    languageOptions.forEach { option ->
+                        FilterChip(
+                            selected = effectiveLanguage == option,
+                            onClick = { viewModel.setLanguage(option) },
+                            label = { Text(option.label()) },
+                            modifier = Modifier.testTag("language-${option.name}"),
+                        )
+                    }
+                }
+            }
         }
 
-        SettingsSectionHeader(stringResource(Res.string.settings_default_currency))
+        SettingsExpandableSection(
+            key = "theme",
+            title = stringResource(Res.string.settings_theme),
+            value = themeMode.displayName(),
+            expanded = expandedSection == SettingsSection.THEME,
+            onToggle = { toggleSection(SettingsSection.THEME) },
+        ) {
+            SettingsCard {
+                ThemeModePicker(
+                    selected = themeMode,
+                    onSelect = viewModel::setThemeMode,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                )
+            }
+        }
 
-        SettingsCard {
-            FlowRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Currency.entries.forEach { entry ->
-                    FilterChip(
-                        selected = defaultCurrency == entry,
-                        onClick = { viewModel.setDefaultCurrency(entry) },
-                        label = { Text(entry.name) },
-                    )
+        SettingsExpandableSection(
+            key = "currency",
+            title = stringResource(Res.string.settings_default_currency),
+            value = defaultCurrency.name,
+            expanded = expandedSection == SettingsSection.CURRENCY,
+            onToggle = { toggleSection(SettingsSection.CURRENCY) },
+        ) {
+            SettingsCard {
+                FlowRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Currency.entries.forEach { entry ->
+                        FilterChip(
+                            selected = defaultCurrency == entry,
+                            onClick = { viewModel.setDefaultCurrency(entry) },
+                            label = { Text(entry.name) },
+                        )
+                    }
                 }
             }
         }

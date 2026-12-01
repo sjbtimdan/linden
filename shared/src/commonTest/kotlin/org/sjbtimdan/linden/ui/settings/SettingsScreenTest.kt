@@ -2,12 +2,15 @@ package org.sjbtimdan.linden.ui.settings
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -35,6 +38,7 @@ class SettingsScreenTest : StringSpec({
     "clicking Light chip sets theme" {
         withSettingsViewModel(initialTheme = ThemeMode.SYSTEM) { viewModel ->
             setContent { SettingsScreen(viewModel) }
+            onNodeWithTag("settingsExpand-theme").performScrollTo().performClick()
             onNodeWithText("System").assertIsSelected()
             onNodeWithText("Light").performScrollTo().performClick()
             onNodeWithText("Light").assertIsSelected()
@@ -46,6 +50,7 @@ class SettingsScreenTest : StringSpec({
     "clicking AMOLED chip sets the theme" {
         withSettingsViewModel(initialTheme = ThemeMode.SYSTEM) { viewModel ->
             setContent { SettingsScreen(viewModel) }
+            onNodeWithTag("settingsExpand-theme").performScrollTo().performClick()
             onNodeWithText("System").assertIsSelected()
             onNodeWithText("AMOLED").performScrollTo().performClick()
             onNodeWithText("AMOLED").assertIsSelected()
@@ -58,6 +63,7 @@ class SettingsScreenTest : StringSpec({
         // Test JVM is pinned to en-US, so the effective language is English.
         withSettingsViewModel { viewModel ->
             setContent { SettingsScreen(viewModel) }
+            onNodeWithTag("settingsExpand-language").performScrollTo().performClick()
             onNodeWithText("English").assertIsSelected()
             onNodeWithText("Français").assertExists()
             onNodeWithText("Deutsch").assertExists()
@@ -76,6 +82,7 @@ class SettingsScreenTest : StringSpec({
     "a pinned language shows selected in the picker" {
         withSettingsViewModel(initialLanguage = AppLanguage.CHINESE_TRADITIONAL_HK) { viewModel ->
             setContent { SettingsScreen(viewModel) }
+            onNodeWithTag("settingsExpand-language").performScrollTo().performClick()
             onNodeWithText("繁體中文（香港）").assertIsSelected()
             onNodeWithText("English").assertIsNotSelected()
 
@@ -96,6 +103,7 @@ class SettingsScreenTest : StringSpec({
     "clicking EUR chip sets default currency" {
         withSettingsViewModel(initialCurrency = Currency.CHF) { viewModel ->
             setContent { SettingsScreen(viewModel) }
+            onNodeWithTag("settingsExpand-currency").performScrollTo().performClick()
             onNodeWithText("CHF").assertIsSelected()
             onNodeWithText("EUR").performScrollTo().performClick()
             onNodeWithText("EUR").assertIsSelected()
@@ -115,6 +123,19 @@ class SettingsScreenTest : StringSpec({
         }
     }
 
+    "expanding one preference section collapses the previous one" {
+        withSettingsViewModel { viewModel ->
+            setContent { SettingsScreen(viewModel) }
+
+            onNodeWithTag("settingsExpand-language").performScrollTo().performClick()
+            onNodeWithTag("language-ENGLISH").assertIsDisplayed()
+
+            onNodeWithTag("settingsExpand-currency").performScrollTo().performClick()
+            onAllNodesWithTag("language-ENGLISH").assertCountEquals(0)
+            onNodeWithText("CHF").assertIsSelected()
+        }
+    }
+
     "clicking Categories row triggers navigation" {
         withSettingsViewModel { viewModel ->
             var navigatedToCategories = false
@@ -125,7 +146,7 @@ class SettingsScreenTest : StringSpec({
                     onNavigateToCategories = { navigatedToCategories = true },
                 )
             }
-            onNodeWithText("Categories").performClick()
+            onNodeWithText("Categories").assertIsDisplayed().performClick()
             navigatedToCategories shouldBe true
         }
     }
@@ -140,7 +161,7 @@ class SettingsScreenTest : StringSpec({
                     onNavigateToAccounts = { navigatedToAccounts = true },
                 )
             }
-            onNodeWithText("Accounts").performClick()
+            onNodeWithText("Accounts").assertIsDisplayed().performClick()
             navigatedToAccounts shouldBe true
         }
     }
