@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,9 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -47,7 +47,7 @@ import org.sjbtimdan.linden.resources.insights_no_entries
 import org.sjbtimdan.linden.resources.insights_previous_period
 import org.sjbtimdan.linden.resources.insights_vs_previous
 import org.sjbtimdan.linden.resources.settings_nav_insights
-import org.sjbtimdan.linden.ui.BottomBarContentSpacer
+import org.sjbtimdan.linden.ui.LocalBottomBarContentPadding
 import org.sjbtimdan.linden.ui.ScreenHeader
 import org.sjbtimdan.linden.ui.entry.HIDDEN_AMOUNT
 import org.sjbtimdan.linden.ui.entry.dateLanguage
@@ -84,171 +84,184 @@ fun InsightsScreen(viewModel: InsightsViewModel, onNavigateBack: () -> Unit) {
         selectedIndex
     }
 
-    Column(
-        modifier = Modifier
-            .screenContainer()
-            .verticalScroll(rememberScrollState()),
-    ) {
-        ScreenHeader(
-            title = stringResource(Res.string.settings_nav_insights),
-            onBack = onNavigateBack,
-        )
+    val selectedMonth = months.getOrNull(effectiveIndex)
+    val previousMonth = months.getOrNull(effectiveIndex - 1)
+    val delta = selectedMonth?.let { deltaToPrevious(it, previousMonth) }
+    val average = averageMonthlyExpense(months)
+    val previousMonthLabel = previousMonth?.let { language.monthYearText(it.monthNumber, it.year) }
+    val breakdownForMonth = breakdown
+    // A horizontal drag pages the window like the arrows: the finger moving
+    // right steps back to older months, moving left steps forward again.
+    val swipeThresholdPx = with(LocalDensity.current) { PAGE_SWIPE_DISTANCE.toPx() }
 
-        if (months.isNotEmpty() && !hasEntries) {
-            Spacer(modifier = Modifier.height(48.dp))
-            Text(
-                text = stringResource(Res.string.insights_no_entries),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
+    LazyColumn(
+        modifier = Modifier.screenContainer(),
+        contentPadding = PaddingValues(bottom = LocalBottomBarContentPadding.current),
+    ) {
+        item(key = "insights-header", contentType = "header") {
+            ScreenHeader(
+                title = stringResource(Res.string.settings_nav_insights),
+                onBack = onNavigateBack,
             )
         }
 
-        if (months.isNotEmpty() && hasEntries) {
-            val selectedMonth = months[effectiveIndex]
-            val previousMonth = months.getOrNull(effectiveIndex - 1)
-            val delta = deltaToPrevious(selectedMonth, previousMonth)
-            val average = averageMonthlyExpense(months)
-
-            Spacer(modifier = Modifier.height(16.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(
-                    onClick = viewModel::stepBack,
-                    modifier = Modifier.testTag("insightsPrevious"),
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(Res.string.insights_previous_period),
-                    )
-                }
-                Column(
-                    modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
+        if (months.isNotEmpty() && !hasEntries) {
+            item(key = "insights-empty", contentType = "empty") {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Spacer(modifier = Modifier.height(48.dp))
                     Text(
-                        text = language.monthYearText(selectedMonth.monthNumber, selectedMonth.year),
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (!hideTotal && delta != null && previousMonth != null) {
-                        Text(
-                            text = stringResource(
-                                Res.string.insights_vs_previous,
-                                language.monthYearText(previousMonth.monthNumber, previousMonth.year),
-                                formatTotal(delta, defaultCurrency),
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (!hideTotal && average != null) {
-                        Text(
-                            text = stringResource(
-                                Res.string.insights_average,
-                                amountLabel(average, defaultCurrency),
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                IconButton(
-                    onClick = viewModel::stepForward,
-                    enabled = canStepForward,
-                    modifier = Modifier.testTag("insightsNext"),
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = stringResource(Res.string.insights_next_period),
+                        text = stringResource(Res.string.insights_no_entries),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
+        }
 
-            Spacer(modifier = Modifier.height(16.dp))
-            AmountRow(
-                label = stringResource(Res.string.insights_income),
-                dotColor = colors.income,
-                amountColor = colors.income,
-                valueMinor = selectedMonth.incomeMinor,
-                currency = defaultCurrency,
-                hideTotal = hideTotal,
-            )
-            AmountRow(
-                label = stringResource(Res.string.insights_expenses),
-                dotColor = colors.expense,
-                amountColor = colors.expense,
-                valueMinor = selectedMonth.expenseMinor,
-                currency = defaultCurrency,
-                hideTotal = hideTotal,
-            )
-            NetRow(
-                label = stringResource(Res.string.insights_net),
-                incomeMinor = selectedMonth.incomeMinor,
-                expenseMinor = selectedMonth.expenseMinor,
-                currency = defaultCurrency,
-                hideTotal = hideTotal,
-            )
+        if (selectedMonth != null && hasEntries) {
+            item(key = "insights-month", contentType = "month") {
+                Column {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        IconButton(
+                            onClick = viewModel::stepBack,
+                            modifier = Modifier.testTag("insightsPrevious"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(
+                                    Res.string.insights_previous_period,
+                                ),
+                            )
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(
+                                text = language.monthYearText(
+                                    selectedMonth.monthNumber,
+                                    selectedMonth.year,
+                                ),
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (!hideTotal && delta != null && previousMonth != null) {
+                                Text(
+                                    text = stringResource(
+                                        Res.string.insights_vs_previous,
+                                        language.monthYearText(
+                                            previousMonth.monthNumber,
+                                            previousMonth.year,
+                                        ),
+                                        formatTotal(delta, defaultCurrency),
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            if (!hideTotal && average != null) {
+                                Text(
+                                    text = stringResource(
+                                        Res.string.insights_average,
+                                        amountLabel(average, defaultCurrency),
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        IconButton(
+                            onClick = viewModel::stepForward,
+                            enabled = canStepForward,
+                            modifier = Modifier.testTag("insightsNext"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = stringResource(
+                                    Res.string.insights_next_period,
+                                ),
+                            )
+                        }
+                    }
 
-            Spacer(modifier = Modifier.height(20.dp))
-            // A horizontal drag pages the window like the arrows: the finger
-            // moving right steps back to older months, moving left steps
-            // forward again (up to the current month).
-            val swipeThresholdPx = with(LocalDensity.current) { PAGE_SWIPE_DISTANCE.toPx() }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .pointerInput(swipeThresholdPx) {
-                        var dragTotal = 0f
-                        detectHorizontalDragGestures(
-                            onDragStart = { dragTotal = 0f },
-                            onHorizontalDrag = { change, dragAmount ->
-                                change.consume()
-                                dragTotal += dragAmount
-                            },
-                            onDragEnd = {
-                                when (pageSwipeDirection(dragTotal, swipeThresholdPx)) {
-                                    -1 -> viewModel.stepBack()
-                                    1 -> viewModel.stepForward()
-                                }
-                            },
-                        )
-                    },
-            ) {
-                MonthlyTrendChart(
-                    bars = monthlyTrendBars(months, language),
-                    seriesColors = listOf(colors.income, colors.expense),
-                    selectedIndex = effectiveIndex,
-                    onSelect = viewModel::selectMonth,
-                )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    AmountRow(
+                        label = stringResource(Res.string.insights_income),
+                        dotColor = colors.income,
+                        amountColor = colors.income,
+                        valueMinor = selectedMonth.incomeMinor,
+                        currency = defaultCurrency,
+                        hideTotal = hideTotal,
+                    )
+                    AmountRow(
+                        label = stringResource(Res.string.insights_expenses),
+                        dotColor = colors.expense,
+                        amountColor = colors.expense,
+                        valueMinor = selectedMonth.expenseMinor,
+                        currency = defaultCurrency,
+                        hideTotal = hideTotal,
+                    )
+                    NetRow(
+                        label = stringResource(Res.string.insights_net),
+                        incomeMinor = selectedMonth.incomeMinor,
+                        expenseMinor = selectedMonth.expenseMinor,
+                        currency = defaultCurrency,
+                        hideTotal = hideTotal,
+                    )
+                    Spacer(modifier = Modifier.height(20.dp))
+                }
+            }
+
+            item(key = "insights-chart", contentType = "chart") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .pointerInput(swipeThresholdPx) {
+                            var dragTotal = 0f
+                            detectHorizontalDragGestures(
+                                onDragStart = { dragTotal = 0f },
+                                onHorizontalDrag = { change, dragAmount ->
+                                    change.consume()
+                                    dragTotal += dragAmount
+                                },
+                                onDragEnd = {
+                                    when (pageSwipeDirection(dragTotal, swipeThresholdPx)) {
+                                        -1 -> viewModel.stepBack()
+                                        1 -> viewModel.stepForward()
+                                    }
+                                },
+                            )
+                        },
+                ) {
+                    MonthlyTrendChart(
+                        bars = monthlyTrendBars(months, language),
+                        seriesColors = listOf(colors.income, colors.expense),
+                        selectedIndex = effectiveIndex,
+                        onSelect = viewModel::selectMonth,
+                    )
+                }
             }
 
             // The category rows would leak amounts (and budgets) under the
             // hide-totals mask, so they only render when totals are visible.
-            val breakdownForMonth = breakdown
-            val previousMonthLabel = if (effectiveIndex > 0) {
-                months.getOrNull(effectiveIndex - 1)?.let {
-                    language.monthYearText(it.monthNumber, it.year)
-                }
-            } else {
-                null
-            }
             if (!hideTotal && breakdownForMonth != null && !breakdownForMonth.isEmpty) {
-                CategoryBreakdownList(
+                categoryBreakdownItems(
                     breakdown = breakdownForMonth,
                     currency = defaultCurrency,
                     previousMonthLabel = previousMonthLabel,
-                    modifier = Modifier.fillMaxWidth(),
                 )
             }
-            Spacer(modifier = Modifier.height(16.dp))
+            item(key = "insights-bottom-spacer", contentType = "spacer") {
+                Spacer(modifier = Modifier.height(16.dp))
+            }
         }
-
-        BottomBarContentSpacer()
     }
 }
 

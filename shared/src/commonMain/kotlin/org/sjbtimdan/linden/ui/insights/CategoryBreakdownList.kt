@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,26 +48,47 @@ internal fun CategoryBreakdownList(
     previousMonthLabel: String?,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier) {
-        if (breakdown.expenses.isNotEmpty()) {
+    LazyColumn(modifier = modifier) {
+        categoryBreakdownItems(breakdown, currency, previousMonthLabel)
+    }
+}
+
+/** Adds the month's category sections and cards to an existing lazy list. */
+internal fun LazyListScope.categoryBreakdownItems(
+    breakdown: MonthBreakdown,
+    currency: Currency,
+    previousMonthLabel: String?,
+) {
+    if (breakdown.expenses.isNotEmpty()) {
+        item(key = "breakdown-expenses-header", contentType = "breakdownHeader") {
             BreakdownSectionHeader(stringResource(Res.string.insights_expenses))
-            breakdown.expenses.forEach { row ->
-                BreakdownCard(
-                    row = row,
-                    currency = currency,
-                    previousMonthLabel = previousMonthLabel,
-                )
-            }
         }
-        if (breakdown.incomes.isNotEmpty()) {
+        items(
+            items = breakdown.expenses,
+            key = { row -> "expense-${row.category.id}" },
+            contentType = { "breakdownCard" },
+        ) { row ->
+            BreakdownCard(
+                row = row,
+                currency = currency,
+                previousMonthLabel = previousMonthLabel,
+            )
+        }
+    }
+    if (breakdown.incomes.isNotEmpty()) {
+        item(key = "breakdown-incomes-header", contentType = "breakdownHeader") {
             BreakdownSectionHeader(stringResource(Res.string.insights_income))
-            breakdown.incomes.forEach { row ->
-                BreakdownCard(
-                    row = row,
-                    currency = currency,
-                    previousMonthLabel = previousMonthLabel,
-                )
-            }
+        }
+        items(
+            items = breakdown.incomes,
+            key = { row -> "income-${row.category.id}" },
+            contentType = { "breakdownCard" },
+        ) { row ->
+            BreakdownCard(
+                row = row,
+                currency = currency,
+                previousMonthLabel = previousMonthLabel,
+            )
         }
     }
 }
