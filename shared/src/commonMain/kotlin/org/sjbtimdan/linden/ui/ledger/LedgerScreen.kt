@@ -67,7 +67,6 @@ fun LedgerScreen(
     val categoryFilter = chrome.categoryFilter
     val accountFilter = chrome.accountFilter
     val hasAnyEntries = chrome.hasAnyEntries
-    val paceForecast = chrome.paceForecast
     val dialog by viewModel.dialogUiState.collectAsState()
     val dialogState = dialog.draft
     val saving = dialog.saving
@@ -118,9 +117,6 @@ fun LedgerScreen(
         amountFilter == null &&
         categoryFilter == null &&
         accountFilter == null
-    val paceHeader: (@Composable () -> Unit)? = paceForecast
-        ?.takeIf { paceRelevant && it.confidence != PaceConfidence.Low && it.missingCurrencies.isEmpty() }
-        ?.let { forecast -> { PaceStrip(forecast = forecast, currency = defaultCurrency) } }
 
     LaunchedEffect(requestSearchFocus) {
         if (requestSearchFocus) {
@@ -312,7 +308,8 @@ fun LedgerScreen(
                     showFuture = showFuture,
                     upcomingCount = upcomingCount,
                     hasAnyEntries = hasAnyEntries,
-                    paceHeader = paceHeader,
+                    paceRelevant = paceRelevant,
+                    defaultCurrency = defaultCurrency,
                     onAddFirstEntry = onNavigateToEntry,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -411,11 +408,22 @@ private fun LedgerEntriesRegion(
     showFuture: Boolean,
     upcomingCount: Int,
     hasAnyEntries: Boolean,
-    paceHeader: (@Composable () -> Unit)?,
+    paceRelevant: Boolean,
+    defaultCurrency: Currency,
     onAddFirstEntry: () -> Unit,
     modifier: Modifier,
 ) {
     val displayedEntries by viewModel.displayedEntries.collectAsState()
+    // Collected only while the pace strip can render, so the forecast never runs
+    // for filtered, future-inclusive or non-current-month ledgers.
+    val paceHeader: (@Composable () -> Unit)? = if (paceRelevant) {
+        val paceForecast by viewModel.paceForecast.collectAsState()
+        paceForecast
+            ?.takeIf { it.confidence != PaceConfidence.Low && it.missingCurrencies.isEmpty() }
+            ?.let { forecast -> { PaceStrip(forecast = forecast, currency = defaultCurrency) } }
+    } else {
+        null
+    }
 
     LedgerEntriesView(
         entries = displayedEntries,

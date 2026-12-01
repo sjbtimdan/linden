@@ -1,11 +1,13 @@
 package org.sjbtimdan.linden.ui.ledger
 
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import org.sjbtimdan.linden.data.AccountDao
@@ -136,6 +138,22 @@ class LedgerViewModel(
 
     /** Net total of all categories in the default currency; null when a rate is missing. */
     val categoryTotal: StateFlow<Long?> get() = aggregates.categoryTotal
+
+    /**
+     * The period bar total for the active view. Switching views switches the
+     * subscribed aggregate, so the hidden views never compute account or
+     * category totals.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val viewTotalMinor: StateFlow<Long?> = filters.viewMode
+        .flatMapLatest { mode ->
+            when (mode) {
+                LedgerViewMode.Entries -> totalMinor
+                LedgerViewMode.Accounts -> accountTotalAtPeriodEnd
+                LedgerViewMode.Categories -> categoryTotal
+            }
+        }
+        .stateFlow(totalMinor.value)
 
     fun setSearchQuery(query: String) = filters.setSearchQuery(query)
 
@@ -275,12 +293,9 @@ class LedgerViewModel(
             showFuture = filters.showFuture.value,
             hideTotal = hideTotal.value,
             defaultCurrency = defaultCurrency.value,
-            totalMinor = totalMinor.value,
-            accountTotalMinor = accountTotalAtPeriodEnd.value,
-            categoryTotalMinor = categoryTotal.value,
+            viewTotalMinor = viewTotalMinor.value,
             upcomingCount = upcomingCount.value,
             hasAnyEntries = hasAnyEntries.value,
-            paceForecast = paceForecast.value,
             accounts = accounts.value,
             visibleAccounts = visibleAccounts.value,
             categories = categories.value,
@@ -319,13 +334,11 @@ class LedgerViewModel(
             NarrowingGroup(category, account, showFuture, hidden, currency)
         }
         val totalGroup = combine(
-            totalMinor,
-            accountTotalAtPeriodEnd,
-            categoryTotal,
+            viewTotalMinor,
             upcomingCount,
             hasAnyEntries,
-        ) { total, accountTotal, categoryTotal, upcoming, anyEntries ->
-            TotalGroup(total, accountTotal, categoryTotal, upcoming, anyEntries)
+        ) { total, upcoming, anyEntries ->
+            TotalGroup(total, upcoming, anyEntries)
         }
         val lookupGroup = combine(accounts, visibleAccounts, categories) { all, visible, cats ->
             LookupGroup(all, visible, cats)
@@ -335,8 +348,7 @@ class LedgerViewModel(
             narrowingGroup,
             totalGroup,
             lookupGroup,
-            paceForecast,
-        ) { filter, narrowing, totals, lookups, pace ->
+        ) { filter, narrowing, totals, lookups ->
             LedgerChromeUiState(
                 viewMode = filter.viewMode,
                 periodSelection = filter.period,
@@ -348,12 +360,9 @@ class LedgerViewModel(
                 showFuture = narrowing.showFuture,
                 hideTotal = narrowing.hideTotal,
                 defaultCurrency = narrowing.currency,
-                totalMinor = totals.total,
-                accountTotalMinor = totals.accountTotal,
-                categoryTotalMinor = totals.categoryTotal,
+                viewTotalMinor = totals.total,
                 upcomingCount = totals.upcoming,
                 hasAnyEntries = totals.anyEntries,
-                paceForecast = pace,
                 accounts = lookups.accounts,
                 visibleAccounts = lookups.visible,
                 categories = lookups.categories,
@@ -380,8 +389,6 @@ private data class NarrowingGroup(
 
 private data class TotalGroup(
     val total: Long?,
-    val accountTotal: Long?,
-    val categoryTotal: Long?,
     val upcoming: Int,
     val anyEntries: Boolean,
 )

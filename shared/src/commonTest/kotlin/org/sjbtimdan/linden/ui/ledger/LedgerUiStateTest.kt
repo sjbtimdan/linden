@@ -15,13 +15,8 @@ import org.sjbtimdan.linden.ui.withLedgerViewModel
 
 @OptIn(ExperimentalTestApi::class)
 class LedgerUiStateTest : StringSpec({
-    fun chrome(
-        viewMode: LedgerViewMode,
-        total: Long?,
-        accountTotal: Long?,
-        categoryTotal: Long?,
-    ): LedgerChromeUiState = LedgerChromeUiState(
-        viewMode = viewMode,
+    fun chrome(viewTotal: Long?): LedgerChromeUiState = LedgerChromeUiState(
+        viewMode = LedgerViewMode.Entries,
         periodSelection = PeriodSelection(LedgerPeriod.Month, LocalDate(2026, 11, 1)),
         searchQuery = "",
         typeFilter = null,
@@ -31,22 +26,17 @@ class LedgerUiStateTest : StringSpec({
         showFuture = false,
         hideTotal = false,
         defaultCurrency = Currency.CHF,
-        totalMinor = total,
-        accountTotalMinor = accountTotal,
-        categoryTotalMinor = categoryTotal,
+        viewTotalMinor = viewTotal,
         upcomingCount = 0,
         hasAnyEntries = false,
-        paceForecast = null,
         accounts = emptyList(),
         visibleAccounts = emptyList(),
         categories = emptyList(),
     )
 
-    "the period bar total follows the active view mode" {
-        chrome(LedgerViewMode.Entries, 100, 200, 300).viewTotalMinor shouldBe 100
-        chrome(LedgerViewMode.Accounts, 100, 200, 300).viewTotalMinor shouldBe 200
-        chrome(LedgerViewMode.Categories, 100, 200, 300).viewTotalMinor shouldBe 300
-        chrome(LedgerViewMode.Entries, null, null, null).viewTotalMinor.shouldBeNull()
+    "the chrome snapshot carries the active view's total" {
+        chrome(100).viewTotalMinor shouldBe 100
+        chrome(null).viewTotalMinor.shouldBeNull()
     }
 
     "the chrome snapshot carries filter changes from the ViewModel" {

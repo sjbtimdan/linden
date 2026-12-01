@@ -7,7 +7,6 @@ import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.EntryType
 import org.sjbtimdan.linden.ui.entry.EntryDraft
-import org.sjbtimdan.linden.ui.insights.PaceForecast
 
 /**
  * Everything the ledger chrome renders — tabs, filter panel, period bar, total
@@ -27,25 +26,14 @@ data class LedgerChromeUiState(
     val showFuture: Boolean,
     val hideTotal: Boolean,
     val defaultCurrency: Currency,
-    /** Net total of the current view: entries, account balances or category totals. */
-    val totalMinor: Long?,
-    val accountTotalMinor: Long?,
-    val categoryTotalMinor: Long?,
+    /** Net total of the active view; the other views are never aggregated. */
+    val viewTotalMinor: Long?,
     val upcomingCount: Int,
     val hasAnyEntries: Boolean,
-    val paceForecast: PaceForecast?,
     val accounts: List<Account>,
     val visibleAccounts: List<Account>,
     val categories: List<Category>,
-) {
-    /** The total the period bar shows for the active view mode. */
-    val viewTotalMinor: Long?
-        get() = when (viewMode) {
-            LedgerViewMode.Accounts -> accountTotalMinor
-            LedgerViewMode.Categories -> categoryTotalMinor
-            LedgerViewMode.Entries -> totalMinor
-        }
-}
+)
 
 /** The accounts region's rows: period-end balances, their conversions, and current balances for adjustments. */
 @Immutable
