@@ -107,7 +107,7 @@ fun LedgerScreen(
 
     // The one-line Pace strip belongs to the default current-month entries view:
     // a filtered or future-inclusive list no longer describes the whole month.
-    val showPace = viewMode == LedgerViewMode.Entries &&
+    val paceRelevant = viewMode == LedgerViewMode.Entries &&
         periodSelection.period == LedgerPeriod.Month &&
         periodSelection.period.includes(todayDate, periodSelection.anchor) &&
         !hideTotal &&
@@ -117,16 +117,10 @@ fun LedgerScreen(
         typeFilter == null &&
         amountFilter == null &&
         categoryFilter == null &&
-        accountFilter == null &&
-        paceForecast?.confidence != PaceConfidence.Low &&
-        paceForecast?.missingCurrencies?.isEmpty() == true
-    val paceHeader: (@Composable () -> Unit)? = if (showPace) {
-        paceForecast?.let { forecast ->
-            { PaceStrip(forecast = forecast, currency = defaultCurrency) }
-        }
-    } else {
-        null
-    }
+        accountFilter == null
+    val paceHeader: (@Composable () -> Unit)? = paceForecast
+        ?.takeIf { paceRelevant && it.confidence != PaceConfidence.Low && it.missingCurrencies.isEmpty() }
+        ?.let { forecast -> { PaceStrip(forecast = forecast, currency = defaultCurrency) } }
 
     LaunchedEffect(requestSearchFocus) {
         if (requestSearchFocus) {
