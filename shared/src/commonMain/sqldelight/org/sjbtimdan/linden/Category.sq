@@ -13,6 +13,9 @@ insertWithId:
 INSERT INTO CategoryEntity (id, name, type, icon)
 VALUES (?, ?, ?, ?);
 
+lastInsertedId:
+SELECT last_insert_rowid();
+
 update:
 UPDATE CategoryEntity
 SET name = ?, type = ?, icon = ?

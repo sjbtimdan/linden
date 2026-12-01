@@ -54,9 +54,9 @@ internal class FailingAccountWrites(
     private val delegate: AccountWrites,
     var failWrites: Boolean = false,
 ) : AccountWrites by delegate {
-    override suspend fun create(name: String, currency: Currency, initialBalance: Long) {
+    override suspend fun create(name: String, currency: Currency, initialBalance: Long): Long {
         if (failWrites) throw IllegalStateException("write failed")
-        delegate.create(name, currency, initialBalance)
+        return delegate.create(name, currency, initialBalance)
     }
 }
 
@@ -65,8 +65,8 @@ internal class FailingCategoryWrites(
     private val delegate: CategoryWrites,
     var failWrites: Boolean = false,
 ) : CategoryWrites by delegate {
-    override suspend fun create(name: String, type: CategoryType, icon: CategoryIcon?) {
+    override suspend fun create(name: String, type: CategoryType, icon: CategoryIcon?): Long {
         if (failWrites) throw IllegalStateException("write failed")
-        delegate.create(name, type, icon)
+        return delegate.create(name, type, icon)
     }
 }

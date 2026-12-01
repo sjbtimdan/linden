@@ -4,7 +4,6 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import org.sjbtimdan.linden.data.AccountDao
@@ -98,10 +97,8 @@ abstract class EntryEditorViewModel(
     fun createCategory(name: String, type: CategoryType, icon: CategoryIcon? = null): Boolean {
         val trimmed = uniqueName(categories.value, name) ?: return false
         launchWrite {
-            categoryWrites.create(trimmed, type, icon)
-            val created = categoryDao.getAll().first { list -> list.any { it.name == trimmed } }
-                .first { it.name == trimmed }
-            draftState.update { it?.copy(categoryId = created.id) }
+            val createdId = categoryWrites.create(trimmed, type, icon)
+            draftState.update { it?.copy(categoryId = createdId) }
         }
         return true
     }
@@ -119,12 +116,10 @@ abstract class EntryEditorViewModel(
     ): Boolean {
         val trimmed = uniqueName(accounts.value, name) ?: return false
         launchWrite {
-            accountWrites.create(trimmed, currency, initialBalance)
-            val created = accountDao.getAll().first { list -> list.any { it.name == trimmed } }
-                .first { it.name == trimmed }
+            val createdId = accountWrites.create(trimmed, currency, initialBalance)
             draftState.update { state ->
                 state?.let {
-                    if (selectAsTo) it.copy(toAccountId = created.id) else it.copy(accountId = created.id)
+                    if (selectAsTo) it.copy(toAccountId = createdId) else it.copy(accountId = createdId)
                 }
             }
         }

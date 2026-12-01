@@ -1,5 +1,6 @@
 package org.sjbtimdan.linden.data
 
+import app.cash.sqldelight.async.coroutines.awaitAsOne
 import kotlinx.coroutines.flow.Flow
 import org.sjbtimdan.linden.AccountEntity
 import org.sjbtimdan.linden.AccountQueries
@@ -8,11 +9,12 @@ import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.util.asListFlow
 
 class AccountDao(private val queries: AccountQueries) : AccountWrites {
-    override suspend fun create(name: String, currency: Currency, initialBalance: Long) {
+    override suspend fun create(name: String, currency: Currency, initialBalance: Long): Long {
         queries.insert(name, currency.name, initialBalance)
+        return queries.lastInsertedId().awaitAsOne()
     }
 
-    suspend fun create(name: String, currency: Currency) = create(name, currency, 0L)
+    suspend fun create(name: String, currency: Currency): Long = create(name, currency, 0L)
 
     suspend fun delete(id: Long) {
         queries.deleteById(id)

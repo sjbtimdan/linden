@@ -14,12 +14,14 @@ interface EntryWrites {
 
 /** Creates accounts. Implemented by [AccountDao] and by test decorators. */
 interface AccountWrites {
-    suspend fun create(name: String, currency: Currency, initialBalance: Long)
+    /** Inserts the account and returns its generated id. */
+    suspend fun create(name: String, currency: Currency, initialBalance: Long): Long
 }
 
 /** Creates categories. Implemented by [CategoryDao] and by test decorators. */
 interface CategoryWrites {
-    suspend fun create(name: String, type: CategoryType, icon: CategoryIcon?)
+    /** Inserts the category and returns its generated id. */
+    suspend fun create(name: String, type: CategoryType, icon: CategoryIcon?): Long
 }
 
 /**

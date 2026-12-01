@@ -14,6 +14,9 @@ insertWithId:
 INSERT INTO AccountEntity (id, name, currency, initialBalance, hidden)
 VALUES (?, ?, ?, ?, ?);
 
+lastInsertedId:
+SELECT last_insert_rowid();
+
 update:
 UPDATE AccountEntity
 SET name = ?, currency = ?, initialBalance = ?
