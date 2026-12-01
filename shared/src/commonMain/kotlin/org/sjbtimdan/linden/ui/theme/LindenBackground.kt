@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -28,6 +29,10 @@ fun LindenBackground(modifier: Modifier = Modifier, amoled: Boolean = false, con
     val glow = lindenColors().heroAccent.copy(
         alpha = if (colors.background.luminance() > 0.5f) GLOW_LIGHT_ALPHA else GLOW_DARK_ALPHA,
     )
+    val backgroundBrush = remember(colors.background, colors.surfaceContainer) {
+        Brush.verticalGradient(listOf(colors.background, colors.surfaceContainer))
+    }
+    val glowColors = remember(glow) { listOf(glow, Color.Transparent) }
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -36,12 +41,12 @@ fun LindenBackground(modifier: Modifier = Modifier, amoled: Boolean = false, con
                     drawRect(colors.background)
                     return@drawBehind
                 }
-                drawRect(Brush.verticalGradient(listOf(colors.background, colors.surfaceContainer)))
+                drawRect(backgroundBrush)
                 val glowCenter = Offset(size.width * 0.9f, size.height * 0.08f)
                 val glowRadius = size.minDimension * 0.9f
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(glow, Color.Transparent),
+                        colors = glowColors,
                         center = glowCenter,
                         radius = glowRadius,
                     ),

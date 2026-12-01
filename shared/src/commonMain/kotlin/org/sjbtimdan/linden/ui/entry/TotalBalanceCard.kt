@@ -24,6 +24,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,6 +70,19 @@ internal fun TotalBalanceCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = lindenColors()
+    val heroBrush = remember(colors.heroGradient) { Brush.linearGradient(colors.heroGradient) }
+    val glowColors = remember(colors.heroAccent) {
+        listOf(
+            colors.heroAccent.copy(alpha = HERO_GLOW_ALPHA),
+            colors.heroAccent.copy(alpha = 0f),
+        )
+    }
+    val sheenColors = remember(colors.heroContent) {
+        listOf(
+            colors.heroContent.copy(alpha = HERO_SHEEN_ALPHA),
+            colors.heroContent.copy(alpha = 0f),
+        )
+    }
     val amountParts = when {
         hidden -> HeroAmountParts(whole = HIDDEN_AMOUNT)
         total == null -> HeroAmountParts(whole = "–")
@@ -80,7 +94,7 @@ internal fun TotalBalanceCard(
             .testTag(if (compact) "totalBalanceCompact" else "totalBalanceCard")
             .shadow(HeroElevation, HeroShape, clip = false)
             .clip(HeroShape)
-            .background(Brush.linearGradient(colors.heroGradient))
+            .background(heroBrush)
             .drawBehind {
                 // A warm glow bleeding off the bottom-right corner and a faint
                 // sheen from the top edge; both clipped to the card shape.
@@ -88,10 +102,7 @@ internal fun TotalBalanceCard(
                 val glowRadius = size.minDimension * 0.62f
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(
-                            colors.heroAccent.copy(alpha = HERO_GLOW_ALPHA),
-                            colors.heroAccent.copy(alpha = 0f),
-                        ),
+                        colors = glowColors,
                         center = glowCenter,
                         radius = glowRadius,
                     ),
@@ -102,10 +113,7 @@ internal fun TotalBalanceCard(
                 val sheenRadius = size.minDimension * 0.55f
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(
-                            colors.heroContent.copy(alpha = HERO_SHEEN_ALPHA),
-                            colors.heroContent.copy(alpha = 0f),
-                        ),
+                        colors = sheenColors,
                         center = sheenCenter,
                         radius = sheenRadius,
                     ),
