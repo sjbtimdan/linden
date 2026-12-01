@@ -1,10 +1,11 @@
 package org.sjbtimdan.linden.ui.ledger
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.ui.entry.EntryDialog
-import org.sjbtimdan.linden.ui.entry.EntryDraft
 
 /** Hosts the ledger's entry editor and Adjust Balance dialogs. */
 @Composable
@@ -12,13 +13,12 @@ internal fun LedgerDialogHost(
     viewModel: LedgerViewModel,
     accounts: List<Account>,
     categories: List<Category>,
-    dialogState: EntryDraft?,
-    saving: Boolean,
     adjustState: AdjustBalanceDialogState?,
     hideAmounts: Boolean,
     onAdjustStateChange: (AdjustBalanceDialogState?) -> Unit,
 ) {
-    dialogState?.let { state ->
+    val dialog by viewModel.dialogUiState.collectAsState()
+    dialog.draft?.let { state ->
         // Editing may open an entry that lives on a hidden account (its history is
         // kept), so the account pickers also offer exactly the hidden accounts the
         // draft references — switching onto any other hidden account stays impossible.
@@ -29,7 +29,7 @@ internal fun LedgerDialogHost(
             state = state,
             accounts = dialogAccounts,
             categories = categories,
-            saving = saving,
+            saving = dialog.saving,
             onAmountChange = viewModel::onAmountChange,
             onCategoryChange = viewModel::onCategoryChange,
             onAccountChange = viewModel::onAccountChange,

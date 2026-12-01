@@ -10,8 +10,8 @@ import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
+import org.sjbtimdan.linden.model.ExpenseEntry
 import org.sjbtimdan.linden.time.FakeClock
-import org.sjbtimdan.linden.ui.entry.EntryDraft
 import org.sjbtimdan.linden.ui.withLedgerViewModel
 
 @OptIn(ExperimentalTestApi::class)
@@ -22,10 +22,14 @@ class LedgerDialogHostTest : StringSpec({
             val hiddenReferenced = Account(2, "Hidden Referenced", Currency.CHF, hidden = true)
             val hiddenUnreferenced = Account(3, "Hidden Unreferenced", Currency.CHF, hidden = true)
             val groceries = Category(1, "Groceries", CategoryType.Expense)
-            val draft = EntryDraft.forNew(clock = FakeClock()).copy(
-                amountText = "10.00",
-                categoryId = groceries.id,
-                accountId = hiddenReferenced.id,
+            viewModel.openEditDialog(
+                ExpenseEntry(
+                    id = 1,
+                    category = groceries,
+                    description = null,
+                    account = hiddenReferenced,
+                    amount = 1_000,
+                ),
             )
 
             setContent {
@@ -33,15 +37,13 @@ class LedgerDialogHostTest : StringSpec({
                     viewModel = viewModel,
                     accounts = listOf(visible, hiddenReferenced, hiddenUnreferenced),
                     categories = listOf(groceries),
-                    dialogState = draft,
-                    saving = false,
                     adjustState = null,
                     hideAmounts = false,
                     onAdjustStateChange = {},
                 )
             }
 
-            onNodeWithText("New Expense").assertIsDisplayed()
+            onNodeWithText("Edit Expense").assertIsDisplayed()
             onNodeWithText("Hidden Referenced").assertIsDisplayed()
 
             onNodeWithText("Account").performScrollTo().performClick()

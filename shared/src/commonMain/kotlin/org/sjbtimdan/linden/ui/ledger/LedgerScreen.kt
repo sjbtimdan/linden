@@ -31,6 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.model.Currency
@@ -67,9 +69,12 @@ fun LedgerScreen(
     val categoryFilter = chrome.categoryFilter
     val accountFilter = chrome.accountFilter
     val hasAnyEntries = chrome.hasAnyEntries
-    val dialog by viewModel.dialogUiState.collectAsState()
-    val dialogState = dialog.draft
-    val saving = dialog.saving
+    // The root only needs to know whether the dialog is open, for back handling;
+    // its host collects the draft so typing does not recompose the whole ledger.
+    val hasDialogFlow = remember(viewModel) {
+        viewModel.dialogUiState.map { it.draft != null }.distinctUntilChanged()
+    }
+    val hasDialog by hasDialogFlow.collectAsState(initial = viewModel.dialogUiState.value.draft != null)
 
     val todayDate = viewModel.today()
     val periodStart = periodSelection.period.windowStart(periodSelection.anchor)
@@ -125,11 +130,11 @@ fun LedgerScreen(
         }
     }
 
-    BackHandler(enabled = dialogState == null && (categoryFilter != null || accountFilter != null)) {
+    BackHandler(enabled = !hasDialog && (categoryFilter != null || accountFilter != null)) {
         viewModel.exitDrillDown()
     }
 
-    BackHandler(enabled = dialogState != null) {
+    BackHandler(enabled = hasDialog) {
         viewModel.dismissDialog()
     }
 
@@ -329,8 +334,6 @@ fun LedgerScreen(
         viewModel = viewModel,
         accounts = accounts,
         categories = categories,
-        dialogState = dialogState,
-        saving = saving,
         adjustState = adjustState,
         hideAmounts = hideTotal,
         onAdjustStateChange = { adjustState = it },
