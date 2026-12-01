@@ -33,6 +33,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import org.sjbtimdan.linden.model.ThemeMode
 import org.sjbtimdan.linden.ui.ApplyLanguageOverride
 import org.sjbtimdan.linden.ui.BackHandler
 import org.sjbtimdan.linden.ui.FloatingNavigationBar
@@ -283,6 +284,7 @@ fun App(
                         onSelect = { currentScreen = it },
                         hazeState = hazeState,
                         modifier = Modifier.align(Alignment.BottomCenter),
+                        blurEnabled = themeMode != ThemeMode.AMOLED,
                     )
                 }
             }

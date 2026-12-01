@@ -58,6 +58,7 @@ private const val PILL_TINT_LIGHT = 0.38f
 private const val PILL_TINT_DARK = 0.5f
 private const val PILL_FALLBACK_LIGHT = 0.9f
 private const val PILL_FALLBACK_DARK = 0.92f
+private const val PILL_OPAQUE_ALPHA = 0.96f
 private const val PILL_HAIRLINE_ALPHA = 0.55f
 private const val PILL_SHEEN_ALPHA = 0.06f
 
@@ -66,7 +67,9 @@ private const val PILL_SHEEN_ALPHA = 0.06f
  * a spring-selected capsule on the side tabs and a raised gradient Add circle
  * in the center. The blur samples the content marked by [HazeState]'s source in
  * `App`; Android 31+ blurs natively, older Android falls back to a
- * tinted scrim. The bar is drawn after the content and owns the bottom inset.
+ * tinted scrim. AMOLED turns the blur off and paints an opaque pill instead,
+ * because the true-black backdrop leaves little to sample. The bar is drawn
+ * after the content and owns the bottom inset.
  */
 @Composable
 internal fun FloatingNavigationBar(
@@ -74,6 +77,7 @@ internal fun FloatingNavigationBar(
     onSelect: (Screen) -> Unit,
     hazeState: HazeState,
     modifier: Modifier = Modifier,
+    blurEnabled: Boolean = true,
 ) {
     val style = navPillStyle()
     Box(
@@ -96,7 +100,15 @@ internal fun FloatingNavigationBar(
                     .matchParentSize()
                     .shadow(PILL_SHADOW.dp, FloatingNavigationBarShape, clip = false)
                     .clip(FloatingNavigationBarShape)
-                    .hazeBlur(input = HazeInput.Sources(hazeState), style = style)
+                    .then(
+                        if (blurEnabled) {
+                            Modifier.hazeBlur(input = HazeInput.Sources(hazeState), style = style)
+                        } else {
+                            Modifier.background(
+                                MaterialTheme.colorScheme.surface.copy(alpha = PILL_OPAQUE_ALPHA),
+                            )
+                        },
+                    )
                     .background(
                         Brush.verticalGradient(
                             listOf(Color.White.copy(alpha = PILL_SHEEN_ALPHA), Color.Transparent),
