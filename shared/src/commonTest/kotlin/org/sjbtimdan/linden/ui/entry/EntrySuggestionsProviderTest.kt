@@ -8,6 +8,8 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -388,19 +390,24 @@ class EntrySuggestionsProviderTest : StringSpec({
                     ExpenseEntry(0, groceries, "Coffee", main, 450, createdAt = morning.minus(1.days)),
                 )
                 val draft = MutableStateFlow(EntryDraft.forNew(EntryType.Expense, clock = FakeClock(now = now)))
-                fun provider(zone: TimeZone) = EntrySuggestionsProvider(
-                    entryDao,
-                    categoryDao,
-                    accountDao,
-                    draft,
-                    CoroutineScope(Dispatchers.Main),
-                    descriptionDebounceMillis = 0,
-                    clock = FakeClock(now = now),
-                    zone = zone,
-                )
+                val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+                try {
+                    fun provider(zone: TimeZone) = EntrySuggestionsProvider(
+                        entryDao,
+                        categoryDao,
+                        accountDao,
+                        draft,
+                        scope,
+                        descriptionDebounceMillis = 0,
+                        clock = FakeClock(now = now),
+                        zone = zone,
+                    )
 
-                provider(TimeZone.of("Europe/Zurich")).quickEntries.awaitDescriptions(listOf("Coffee"))
-                provider(TimeZone.UTC).quickEntries.awaitEquals(emptyList())
+                    provider(TimeZone.of("Europe/Zurich")).quickEntries.awaitDescriptions(listOf("Coffee"))
+                    provider(TimeZone.UTC).quickEntries.awaitEquals(emptyList())
+                } finally {
+                    scope.cancel()
+                }
             }
         }
     }
@@ -418,21 +425,26 @@ private fun withSuggestionsProvider(
 ) {
     onTestMain {
         runComposeUiTest {
-            val database = lindenDatabase()
-            val entryDao = EntryDao(database.entryQueries)
-            val accountDao = AccountDao(database.accountQueries)
-            val categoryDao = CategoryDao(database.categoryQueries)
-            val draft = MutableStateFlow<EntryDraft?>(null)
-            val provider = EntrySuggestionsProvider(
-                entryDao,
-                categoryDao,
-                accountDao,
-                draft,
-                CoroutineScope(Dispatchers.Main),
-                descriptionDebounceMillis = 0,
-                clock = FakeClock(now = TEST_NOW),
-            )
-            block(entryDao, accountDao, categoryDao, provider, draft)
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+            try {
+                val database = lindenDatabase()
+                val entryDao = EntryDao(database.entryQueries)
+                val accountDao = AccountDao(database.accountQueries)
+                val categoryDao = CategoryDao(database.categoryQueries)
+                val draft = MutableStateFlow<EntryDraft?>(null)
+                val provider = EntrySuggestionsProvider(
+                    entryDao,
+                    categoryDao,
+                    accountDao,
+                    draft,
+                    scope,
+                    descriptionDebounceMillis = 0,
+                    clock = FakeClock(now = TEST_NOW),
+                )
+                block(entryDao, accountDao, categoryDao, provider, draft)
+            } finally {
+                scope.cancel()
+            }
         }
     }
 }
