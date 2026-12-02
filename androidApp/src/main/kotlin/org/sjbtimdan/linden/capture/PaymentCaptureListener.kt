@@ -214,15 +214,30 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
 
         /**
          * Called when the app returns to the foreground. The system can stop
-         * delivering callbacks or unbind the listener without telling the app;
-         * asking for a rebind and re-scanning the shade recovers what is still
-         * there instead of waiting for the next process restart.
+         * delivering callbacks or leave the listener bound to a dead binder
+         * without telling the app; a restart and a re-scan of the shade recover
+         * what is still there instead of waiting for the next process restart.
+         *
+         * A connected listener may be stale, so it is unbound before the rebind:
+         * [NotificationListenerService.requestRebind] only re-enables the
+         * component and would leave the stale registration in place.
          */
         fun recover(context: Context) {
-            if (connected == null) logMissingListener(context)
+            val listener = connected
+            if (listener == null) logMissingListener(context)
             CaptureRecovery(
-                listener = { connected },
-                requestRebind = { requestRebindSafely(context) },
+                listener = { listener },
+                requestRebind = {
+                    // A plain rebind only re-enables the component; an already
+                    // connected listener keeps its stale registration. Unbind the
+                    // live instance first so the system re-registers it.
+                    try {
+                        listener?.requestUnbind()
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Cannot unbind the listener before a rebind", e)
+                    }
+                    requestRebindSafely(context)
+                },
             ).recover()
         }
 
@@ -244,10 +259,9 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
         }
 
         private fun requestRebindSafely(context: Context) {
+            val component = ComponentName(context, PaymentCaptureListener::class.java)
             try {
-                NotificationListenerService.requestRebind(
-                    ComponentName(context, PaymentCaptureListener::class.java),
-                )
+                NotificationListenerService.requestRebind(component)
             } catch (e: Exception) {
                 Log.w(TAG, "Cannot request a listener rebind", e)
             }
