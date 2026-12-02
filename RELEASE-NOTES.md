@@ -1,16 +1,21 @@
-## Version 1.15.0
+## Version 1.6.0
 
 <en-US>
-- First-run setup now starts with your language, then introduces Linden before asking for currency, theme and payment capture.
+- First-run setup is now a guided walkthrough covering language, currency (suggested from your device), theme, accounts, starter categories and payment capture.
+- A first-entry coach card on the Entry screen points you at the form until you add your first entry.
+- Payment capture (Android) now recognises Spanish bank notifications.
 - Payment capture setup (Android) explains each step during first run, with a "Choose apps now" shortcut straight to Payment capture once access is granted.
-- Payment capture (Android) recovers more reliably when you return to the Entry screen.
-- However you finish setup, Linden lands on the Entry screen and confirms it once.
-- The system back gesture now steps back through the welcome steps.
+- Cross-currency transfers show the exchange rate the two amounts imply under the received amount.
+- The entry calculator auto-sizes long amounts, lets backspace edit prefilled or calculated values, and accepts hardware digits, decimal point and backspace.
+- Categories and Accounts now sit at the top of Settings, above the collapsible preferences.
 - The Ledger's Entries, Accounts and Categories views animate as you switch between them.
-- On tablets and desktop the app is centred in a comfortable column, and the floating navigation bar stays compact instead of stretching across the window.
+- However you finish setup, Linden lands on the Entry screen and confirms it once, and the system back gesture steps back through the welcome steps.
+- On tablets the app is centred in a comfortable column, and the floating navigation bar stays compact instead of stretching across the window.
 - The keyboard's search key now closes the keyboard on the account and category lists.
 - The entry dialog hides Save while the calculator is open; the keypad's Enter commits the amount, then Save returns.
 - Totals, balances, pace and Insights are computed in the background, so a large ledger no longer stalls when you change period or filter.
+- Currency conversions use exact integer arithmetic, so converted balances and totals no longer drift.
+- Linden is now Android-only; the desktop build has been retired.
 - Technical upgrades and bug fixes.
 </en-US>
 
