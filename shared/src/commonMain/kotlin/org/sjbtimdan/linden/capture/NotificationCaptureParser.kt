@@ -1,5 +1,6 @@
 package org.sjbtimdan.linden.capture
 
+import org.sjbtimdan.linden.model.AppLanguage
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.EntryType
 import org.sjbtimdan.linden.ui.entry.parseAmount
@@ -24,8 +25,8 @@ internal fun parseCaptureText(searchText: String, notification: CaptureNotificat
     val body = notification.bigText?.takeIf { it.isNotBlank() }
         ?: notification.text?.takeIf { it.isNotBlank() }
     val lower = searchText.lowercase()
-    if (OTP_KEYWORDS.any { lower.contains(it) }) return null
-    if (DECLINED_KEYWORDS.any { lower.contains(it) }) return null
+    if (OTP_KEYWORDS.containsAnyWord(lower)) return null
+    if (DECLINED_KEYWORDS.containsAnyWord(lower)) return null
 
     val match = amountMatches(searchText).firstOrNull() ?: return null
     val description = (body ?: notification.title.orEmpty())
@@ -157,7 +158,7 @@ private fun parseToken(raw: String, decimalDigits: Int): TokenAmount? {
 private fun direction(sign: Char?, lowerText: String): EntryType = when {
     sign == '-' || sign == '\u2212' -> EntryType.Expense
     sign == '+' -> EntryType.Income
-    INCOME_KEYWORDS.any { lowerText.contains(it) } -> EntryType.Income
+    INCOME_KEYWORDS.containsAnyWord(lowerText) -> EntryType.Income
     else -> EntryType.Expense
 }
 
@@ -179,17 +180,18 @@ private val CURRENCY_SYMBOLS: List<Pair<String, Currency?>> = listOf(
 )
 
 /**
- * Flattens keyword groups into one list. Each group's language label exists
- * only for maintainability: a notification's language is the bank app's, not
- * the user's Linden language, so every language is searched. These are
- * substring matches, never tokenized words.
+ * Keyword sets keyed by the app language they cover. The key records coverage
+ * only: a notification's language is the bank app's, not the user's Linden
+ * language, so every set is searched, never filtered. Every concrete
+ * [AppLanguage] must appear in all three tables, which the parser test
+ * enforces. These are substring matches, never tokenized words.
  */
-private fun keywordGroups(vararg groups: Pair<String, List<String>>): List<String> =
-    groups.flatMap { (_, words) -> words }
+private fun Map<AppLanguage, List<String>>.containsAnyWord(text: String): Boolean =
+    values.any { words -> words.any { text.contains(it) } }
 
 /** One-time-password wording: never captured, in every app language. */
-private val OTP_KEYWORDS = keywordGroups(
-    "English" to listOf(
+internal val OTP_KEYWORDS: Map<AppLanguage, List<String>> = mapOf(
+    AppLanguage.ENGLISH to listOf(
         "otp",
         "one-time",
         "one time",
@@ -203,18 +205,33 @@ private val OTP_KEYWORDS = keywordGroups(
         "code:",
         "passcode",
     ),
-    "German" to listOf("authentifizierung", "bestätigungscode", "sicherheitscode", "verifizierung"),
-    "French" to listOf("vérification", "code secret", "code de sécurité"),
-    "Italian" to listOf("codice di verifica", "codice otp", "codice di sicurezza"),
-    "Indonesian" to listOf("kode verifikasi", "kode otp", "kode keamanan"),
-    "Chinese (Simplified)" to listOf("验证码", "动态密码", "认证码"),
-    "Chinese (Traditional)" to listOf("驗證碼", "動態密碼", "認證碼"),
-    "Hindi" to listOf("सत्यापन", "सुरक्षा कोड", "ओटीपी"),
+    AppLanguage.GERMAN to listOf("authentifizierung", "bestätigungscode", "sicherheitscode", "verifizierung"),
+    AppLanguage.FRENCH to listOf("vérification", "code secret", "code de sécurité"),
+    AppLanguage.SPANISH to listOf(
+        "código de verificación",
+        "codigo de verificacion",
+        "código de seguridad",
+        "codigo de seguridad",
+        "código otp",
+        "codigo otp",
+        "verificación",
+        "verificacion",
+        "clave dinámica",
+        "clave dinamica",
+        "clave de seguridad",
+        "contraseña de un solo uso",
+        "contrasena de un solo uso",
+    ),
+    AppLanguage.ITALIAN to listOf("codice di verifica", "codice otp", "codice di sicurezza"),
+    AppLanguage.INDONESIAN to listOf("kode verifikasi", "kode otp", "kode keamanan"),
+    AppLanguage.CHINESE_SIMPLIFIED to listOf("验证码", "动态密码", "认证码"),
+    AppLanguage.CHINESE_TRADITIONAL_HK to listOf("驗證碼", "動態密碼", "認證碼"),
+    AppLanguage.HINDI to listOf("सत्यापन", "सुरक्षा कोड", "ओटीपी"),
 )
 
 /** Declined/voided wording: a failed charge must never become an entry. */
-private val DECLINED_KEYWORDS = keywordGroups(
-    "English" to listOf(
+internal val DECLINED_KEYWORDS: Map<AppLanguage, List<String>> = mapOf(
+    AppLanguage.ENGLISH to listOf(
         "declined",
         "rejected",
         "not approved",
@@ -225,23 +242,51 @@ private val DECLINED_KEYWORDS = keywordGroups(
         "canceled",
         "voided",
     ),
-    "German" to listOf("abgelehnt", "fehlgeschlagen", "nicht genehmigt", "storniert"),
-    "French" to listOf("refusé", "refusée", "rejeté", "échoué", "annulé"),
-    "Italian" to listOf("rifiutato", "negato", "non riuscito", "annullato"),
-    "Indonesian" to listOf("ditolak", "gagal", "dibatalkan"),
-    "Chinese (Simplified)" to listOf("失败", "已拒绝", "已取消"),
-    "Chinese (Traditional)" to listOf("失敗", "已拒絕", "已取消"),
-    "Hindi" to listOf("अस्वीकृत", "विफल", "रद्द"),
+    AppLanguage.GERMAN to listOf("abgelehnt", "fehlgeschlagen", "nicht genehmigt", "storniert"),
+    AppLanguage.FRENCH to listOf("refusé", "refusée", "rejeté", "échoué", "annulé"),
+    AppLanguage.SPANISH to listOf(
+        "rechazado",
+        "rechazada",
+        "denegado",
+        "denegada",
+        "no aprobado",
+        "no aprobada",
+        "fallido",
+        "fallida",
+        "cancelado",
+        "cancelada",
+        "anulado",
+        "anulada",
+    ),
+    AppLanguage.ITALIAN to listOf("rifiutato", "negato", "non riuscito", "annullato"),
+    AppLanguage.INDONESIAN to listOf("ditolak", "gagal", "dibatalkan"),
+    AppLanguage.CHINESE_SIMPLIFIED to listOf("失败", "已拒绝", "已取消"),
+    AppLanguage.CHINESE_TRADITIONAL_HK to listOf("失敗", "已拒絕", "已取消"),
+    AppLanguage.HINDI to listOf("अस्वीकृत", "विफल", "रद्द"),
 )
 
 /** Credited wording flips the default direction to income. */
-private val INCOME_KEYWORDS = keywordGroups(
-    "English" to listOf("received", "credited", "refund", "refunded", "incoming", "deposit"),
-    "German" to listOf("gutschrift", "erstattung", "rückerstattung", "erhalten", "eingegangen"),
-    "French" to listOf("crédité", "reçu", "remboursement", "encaissé"),
-    "Italian" to listOf("accreditato", "ricevuto", "rimborso"),
-    "Indonesian" to listOf("diterima", "dana masuk", "pengembalian"),
-    "Chinese (Simplified)" to listOf("已到账", "退款", "收入", "收到"),
-    "Chinese (Traditional)" to listOf("已到賬", "退款", "收入", "收到"),
-    "Hindi" to listOf("प्राप्त", "जमा", "वापसी"),
+internal val INCOME_KEYWORDS: Map<AppLanguage, List<String>> = mapOf(
+    AppLanguage.ENGLISH to listOf("received", "credited", "refund", "refunded", "incoming", "deposit"),
+    AppLanguage.GERMAN to listOf("gutschrift", "erstattung", "rückerstattung", "erhalten", "eingegangen"),
+    AppLanguage.FRENCH to listOf("crédité", "reçu", "remboursement", "encaissé"),
+    AppLanguage.SPANISH to listOf(
+        "recibido",
+        "recibida",
+        "acreditado",
+        "acreditada",
+        "abonado",
+        "abonada",
+        "reembolso",
+        "devolución",
+        "devolucion",
+        "depósito",
+        "deposito",
+        "ingreso",
+    ),
+    AppLanguage.ITALIAN to listOf("accreditato", "ricevuto", "rimborso"),
+    AppLanguage.INDONESIAN to listOf("diterima", "dana masuk", "pengembalian"),
+    AppLanguage.CHINESE_SIMPLIFIED to listOf("已到账", "退款", "收入", "收到"),
+    AppLanguage.CHINESE_TRADITIONAL_HK to listOf("已到賬", "退款", "收入", "收到"),
+    AppLanguage.HINDI to listOf("प्राप्त", "जमा", "वापसी"),
 )

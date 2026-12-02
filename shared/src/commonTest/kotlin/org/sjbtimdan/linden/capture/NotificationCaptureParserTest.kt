@@ -3,6 +3,7 @@ package org.sjbtimdan.linden.capture
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import org.sjbtimdan.linden.model.AppLanguage
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.EntryType
 
@@ -92,8 +93,22 @@ class NotificationCaptureParserTest : StringSpec({
             ParsedCapture(5000, Currency.CHF, "You received CHF 50.00 from Anna", EntryType.Income)
     }
 
+    "parses a Spanish card payment" {
+        parse(notification(text = "Compra de 24,50 € en MERCADONA")) shouldBe
+            ParsedCapture(2450, Currency.EUR, "Compra de 24,50 € en MERCADONA", EntryType.Expense)
+    }
+
+    "reads Spanish credited wording as income" {
+        parse(notification(text = "Has recibido una transferencia de 50,00 €")) shouldBe
+            ParsedCapture(5000, Currency.EUR, "Has recibido una transferencia de 50,00 €", EntryType.Income)
+    }
+
     "rejects declined payments" {
         parse(notification(text = "Your payment of CHF 24.50 was declined")) shouldBe null
+    }
+
+    "rejects a declined Spanish payment" {
+        parse(notification(text = "Tu compra de 24,50 € ha sido rechazada")) shouldBe null
     }
 
     "rejects failed payments" {
@@ -102,6 +117,12 @@ class NotificationCaptureParserTest : StringSpec({
 
     "rejects one-time-password notifications even when they carry an amount" {
         parse(notification(text = "Use OTP 123456 to confirm your CHF 24.50 payment")) shouldBe null
+    }
+
+    "rejects a Spanish one-time-password notification even when it carries an amount" {
+        parse(
+            notification(text = "Usa el código de verificación 123456 para confirmar tu pago de 24,50 €"),
+        ) shouldBe null
     }
 
     "rejects an OTP code without any currency" {
@@ -165,5 +186,42 @@ class NotificationCaptureParserTest : StringSpec({
 
     "amountIndexFor returns null when no match has the amount" {
         amountIndexFor("Balance CHF 500.00. You paid CHF 12.34.", 999L).shouldBeNull()
+    }
+
+    "every app language appears in all three keyword tables" {
+        val languages = AppLanguage.entries.filter { it != AppLanguage.SYSTEM }.toSet()
+        OTP_KEYWORDS.keys shouldBe languages
+        DECLINED_KEYWORDS.keys shouldBe languages
+        INCOME_KEYWORDS.keys shouldBe languages
+        OTP_KEYWORDS.keys.size shouldBe AppLanguage.entries.size - 1
+    }
+
+    "every keyword table is non-empty and lowercase" {
+        (OTP_KEYWORDS.values + DECLINED_KEYWORDS.values + INCOME_KEYWORDS.values).forEach { words ->
+            words.isNotEmpty() shouldBe true
+            words.forEach { word ->
+                word shouldBe word.lowercase()
+                word shouldBe word.trim()
+                word.isNotBlank() shouldBe true
+            }
+        }
+    }
+
+    "every OTP keyword rejects a notification carrying an amount" {
+        OTP_KEYWORDS.values.flatten().forEach { word ->
+            parse(notification(text = "Use $word CHF 1.00")) shouldBe null
+        }
+    }
+
+    "every declined keyword rejects a notification carrying an amount" {
+        DECLINED_KEYWORDS.values.flatten().forEach { word ->
+            parse(notification(text = "CHF 1.00 $word")) shouldBe null
+        }
+    }
+
+    "every income keyword reads the amount as income" {
+        INCOME_KEYWORDS.values.flatten().forEach { word ->
+            parse(notification(text = "CHF 1.00 $word"))?.type shouldBe EntryType.Income
+        }
     }
 })
