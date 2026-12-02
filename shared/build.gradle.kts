@@ -1,3 +1,6 @@
+@file:OptIn(ExperimentalKotlinGradlePluginApi::class)
+
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import java.io.File
 import java.time.Instant
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -132,7 +135,7 @@ kotlin {
         }
     }
     sourceSets {
-        val jvmIntegrationTest = getByName("jvmIntegrationTest") {
+        getByName("jvmIntegrationTest") {
             dependencies {
                 // The integration test source set compiles only its own sources
                 // but sees the compiled jvmTest classes and their dependencies
