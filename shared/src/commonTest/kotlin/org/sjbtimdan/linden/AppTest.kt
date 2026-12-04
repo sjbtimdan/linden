@@ -341,9 +341,10 @@ class AppTest : StringSpec({
         }
     }
 
-    "switching to the entry screen reinstates capture" {
+    "recovers capture on resume whatever screen is showing" {
         withApp { dependencies ->
             var recoverCalls = 0
+            var resumeEpoch by mutableStateOf(0)
             setContent {
                 App(
                     dependencies,
@@ -353,49 +354,23 @@ class AppTest : StringSpec({
                         openSettings = {},
                         recover = { recoverCalls++ },
                     ),
+                    resumeEpochOverride = resumeEpoch,
                 )
             }
             waitForIdle()
-            val initial = recoverCalls
 
             onNodeWithText("Ledger").performClick()
             waitForIdle()
-            onNodeWithText("Entry").performClick()
-            waitForIdle()
-
-            recoverCalls shouldBeGreaterThan initial
-        }
-    }
-
-    "swiping to the entry screen reinstates capture" {
-        withApp { dependencies ->
-            var recoverCalls = 0
-            setContent {
-                App(
-                    dependencies,
-                    notificationAccessOverride = NotificationAccess(
-                        supported = true,
-                        granted = true,
-                        openSettings = {},
-                        recover = { recoverCalls++ },
-                    ),
-                )
-            }
-            waitForIdle()
             val initial = recoverCalls
 
-            // Entry -> Ledger
-            swipeTopLevelPager(forward = false)
-            waitForIdle()
-            // Ledger -> Entry
-            swipeTopLevelPager(forward = true)
+            runOnIdle { resumeEpoch++ }
             waitForIdle()
 
             recoverCalls shouldBeGreaterThan initial
         }
     }
 
-    "recovers capture on the first entry composition" {
+    "recovers capture on the first composition" {
         withApp { dependencies ->
             var recoverCalls = 0
             setContent {
@@ -443,7 +418,7 @@ class AppTest : StringSpec({
         }
     }
 
-    "recovers capture again when resuming on entry" {
+    "recovers capture again when resuming" {
         withApp { dependencies ->
             var recoverCalls = 0
             var resumeEpoch by mutableStateOf(0)

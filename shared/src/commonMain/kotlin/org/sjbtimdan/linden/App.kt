@@ -99,8 +99,8 @@ fun App(
     startInCaptureSettings: Boolean = false,
     // First-run setup just finished: the start screen confirms it once.
     setupComplete: Boolean = false,
-    // Android supplies the full notification-listener recovery; shared code only
-    // calls it while Entry is active and access is granted.
+    // Android supplies the full notification-listener recovery; shared code
+    // calls it while access is granted, on first composition and every resume.
     captureRecovery: () -> Unit = {},
     // Test seam: the JVM target has no system back, so the real BackHandler is a no-op
     // and tests inject a handler they can invoke.
@@ -151,9 +151,10 @@ fun App(
         if (currentScreen != Screen.Ledger) dependencies.ledgerViewModelIfCreated()?.dismissDialog()
     }
 
-    // Entry owns capture recovery: first composition, tab/swipe changes and
-    // every resume while Entry is active. Permission is a key so a grant made
-    // in system settings reruns recovery after returning to the app.
+    // Capture recovery runs whatever screen is showing: a listener the system
+    // dropped must be revived before the user happens to open Entry. Permission
+    // is a key so a grant made in system settings reruns recovery after
+    // returning to the app.
     val lifecycleOwner = LocalLifecycleOwner.current
     var observedResumeEpoch by remember { mutableStateOf(0) }
     DisposableEffect(lifecycleOwner) {
@@ -164,8 +165,8 @@ fun App(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     val resumeEpoch = resumeEpochOverride ?: observedResumeEpoch
-    LaunchedEffect(currentScreen, notificationAccess.granted, resumeEpoch) {
-        if (currentScreen == Screen.Entry && notificationAccess.granted) notificationAccess.recover()
+    LaunchedEffect(notificationAccess.granted, resumeEpoch) {
+        if (notificationAccess.granted) notificationAccess.recover()
     }
     val themeMode by settingsViewModel.themeMode.collectAsState()
     val language by settingsViewModel.language.collectAsState()

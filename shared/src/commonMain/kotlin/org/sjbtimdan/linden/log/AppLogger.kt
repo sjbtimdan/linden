@@ -14,6 +14,7 @@ enum class AppFailure(val wireName: String) {
     ImportFailed("import"),
     CaptureWriteFailed("capture_write"),
     CaptureDbOpenFailed("capture_db_open"),
+    CaptureRecoveryFailed("capture_recovery"),
 }
 
 /**

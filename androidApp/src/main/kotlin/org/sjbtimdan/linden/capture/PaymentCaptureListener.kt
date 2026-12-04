@@ -3,6 +3,8 @@ package org.sjbtimdan.linden.capture
 import android.app.Notification
 import android.content.ComponentName
 import android.content.Context
+import android.os.Build
+import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
@@ -56,6 +58,7 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
     override fun onListenerConnected() {
         Log.i(TAG, "Listener connected")
         connected = this
+        connectionGeneration++
         applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putLong(KEY_LAST_CONNECTED, System.currentTimeMillis())
@@ -66,10 +69,11 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
     override fun onListenerDisconnected() {
         Log.i(TAG, "Listener disconnected")
         if (connected === this) connected = null
-        // Re-enables a listener the system snoozed; a listener the user
-        // turned off stays off, because the system denies the request
-        // without access.
-        requestRebindSafely(this)
+        // The system dropped this registration (or is dropping it for our own
+        // restart). Asking again re-enables a snoozed component and rebinds it;
+        // a listener the user turned off stays off, because the system denies
+        // the request without access.
+        recover(applicationContext)
     }
 
     override fun onDestroy() {
@@ -80,6 +84,21 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
 
     override fun recoverMissed() {
         recoverActive()
+    }
+
+    /**
+     * A round-trip to the notification manager: it throws once this listener's
+     * registration is gone, which is the state that silently drops every later
+     * callback while the component still reads as enabled.
+     */
+    override fun probe(): Boolean = try {
+        activeNotifications
+        true
+    } catch (_: SecurityException) {
+        false
+    } catch (e: Exception) {
+        Log.w(TAG, "Cannot probe the listener registration", e)
+        false
     }
 
     /**
@@ -200,9 +219,24 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
 
         private const val PREFS = "paymentCaptureDiagnostics"
         private const val KEY_LAST_CONNECTED = "lastConnectedAtMillis"
+        private const val ENABLED_LISTENERS_SETTING = "enabled_notification_listeners"
+
+        /** How long the system gets to process an unbind before the rebind follows. */
+        private const val RESTART_SETTLE_MILLIS = 1_000L
+
+        /** How long one rebind gets to produce a fresh registration. */
+        private const val RECONNECT_TIMEOUT_MILLIS = 5_000L
+        private const val RECONNECT_POLL_MILLIS = 100L
+        private const val RESTART_ATTEMPTS = 3
 
         @Volatile
         private var connected: PaymentCaptureListener? = null
+
+        @Volatile
+        private var connectionGeneration = 0
+
+        @Volatile
+        private var appContext: Context? = null
 
         @Volatile
         private var repository: CaptureRepository? = null
@@ -211,39 +245,40 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
         private var driver: SqlDriver? = null
 
         private val lock = Any()
+        private val recoveryLock = Mutex()
+        private val recoveryScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-        /**
-         * Called when the app returns to the foreground. The system can stop
-         * delivering callbacks or unbind the listener without telling the app;
-         * asking for a rebind and re-scanning the shade recovers what is still
-         * there instead of waiting for the next process restart.
-         */
-        fun recover(context: Context) {
-            if (connected == null) logMissingListener(context)
+        private val recovery: CaptureRecovery by lazy {
             CaptureRecovery(
                 listener = { connected },
-                requestRebind = { requestRebindSafely(context) },
-            ).recover()
+                requestRebind = { requestRebindForCurrentContext() },
+                restart = { restartListener() },
+            )
         }
 
         /**
-         * Logs a detectable marker when the app resumes with no connected
-         * listener — the listener was unbound (process death, battery
-         * optimization) and the system has not rebound it. Includes how long it
-         * has been inactive, so a silent outage is visible in logcat.
+         * Called when the app returns to the foreground. The system can drop the
+         * listener's registration without telling the app — the component still
+         * reads as enabled and only a fresh registration resumes callbacks — so
+         * ask the system for the active notifications as a liveness probe and
+         * recover accordingly.
          */
-        private fun logMissingListener(context: Context) {
-            val lastConnected = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getLong(KEY_LAST_CONNECTED, 0L)
-            if (lastConnected == 0L) {
-                Log.w(TAG, "Listener not connected; capture is inactive. Requesting a rebind.")
-            } else {
-                val staleMinutes = (System.currentTimeMillis() - lastConnected) / 60_000L
-                Log.w(TAG, "Listener not connected; capture inactive for ~$staleMinutes minutes. Requesting a rebind.")
+        fun recover(context: Context) {
+            val app = context.applicationContext
+            appContext = app
+            recoveryScope.launch {
+                if (!isListenerAccessGranted(app)) return@launch
+                recoveryLock.withLock { recovery.recover() }
             }
         }
 
-        private fun requestRebindSafely(context: Context) {
+        /**
+         * The documented way to bring back a listener the system snoozed or
+         * never bound: re-enable its component and let the system bind it.
+         */
+        private fun requestRebindForCurrentContext() {
+            val context = appContext ?: return
+            Log.w(TAG, "Listener not connected (${describeInactivity(context)}); requesting a rebind")
             try {
                 NotificationListenerService.requestRebind(
                     ComponentName(context, PaymentCaptureListener::class.java),
@@ -251,6 +286,88 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
             } catch (e: Exception) {
                 Log.w(TAG, "Cannot request a listener rebind", e)
             }
+        }
+
+        /**
+         * Replaces a listener the system still registers as enabled but no
+         * longer serves. A plain rebind is a no-op in that state, so the
+         * registration is unbound first and rebound only after the system has
+         * processed the unbind: both are binder calls handled on separate
+         * threads, and issuing them back to back can leave the component
+         * snoozed — capture off until the process dies.
+         */
+        private suspend fun restartListener() {
+            val context = appContext ?: return
+            val component = ComponentName(context, PaymentCaptureListener::class.java)
+            val generation = connectionGeneration
+            Log.w(TAG, "Listener is registered but dead (${describeInactivity(context)}); restarting it")
+            unbindRegistration(component)
+            delay(RESTART_SETTLE_MILLIS)
+            repeat(RESTART_ATTEMPTS) { attempt ->
+                try {
+                    NotificationListenerService.requestRebind(component)
+                } catch (e: Exception) {
+                    Log.w(TAG, "Cannot rebind the listener", e)
+                }
+                if (awaitReconnect(generation)) {
+                    Log.i(TAG, "Listener restarted")
+                    return
+                }
+                if (attempt < RESTART_ATTEMPTS - 1) delay(RESTART_SETTLE_MILLIS)
+            }
+            Log.w(TAG, "Listener did not come back after a restart")
+            appLogger.report(
+                AppFailure.CaptureRecoveryFailed,
+                IllegalStateException("Listener did not reconnect"),
+            )
+        }
+
+        /**
+         * Drops the listener's registration. From API 34 the component can be
+         * unbound without a live token, which also covers a registration the
+         * system lost; before that only the connected instance can unbind
+         * itself.
+         */
+        private fun unbindRegistration(component: ComponentName) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    NotificationListenerService.requestUnbind(component)
+                } else {
+                    connected?.requestUnbind()
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Cannot unbind the listener before restarting it", e)
+            }
+        }
+
+        /** Waits for the system to deliver a connection newer than [generation]. */
+        private suspend fun awaitReconnect(generation: Int): Boolean {
+            repeat((RECONNECT_TIMEOUT_MILLIS / RECONNECT_POLL_MILLIS).toInt()) {
+                if (connectionGeneration > generation) return true
+                delay(RECONNECT_POLL_MILLIS)
+            }
+            return connectionGeneration > generation
+        }
+
+        /** How long the listener has been without a connection, for the recovery log. */
+        private fun describeInactivity(context: Context): String {
+            val lastConnected = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getLong(KEY_LAST_CONNECTED, 0L)
+            if (lastConnected == 0L) return "no recorded connection"
+            val staleMinutes = (System.currentTimeMillis() - lastConnected) / 60_000L
+            return "inactive for ~$staleMinutes minutes"
+        }
+
+        /**
+         * Mirrors `NotificationManagerCompat.getEnabledListenerPackages` without another
+         * dependency, matching the package because OEMs store the component short-form
+         * (`pkg/.Listener`) where a flattened-component comparison would fail.
+         */
+        private fun isListenerAccessGranted(context: Context): Boolean {
+            val enabled = Settings.Secure.getString(context.contentResolver, ENABLED_LISTENERS_SETTING)
+            return enabled?.split(':')?.any { entry ->
+                entry.substringBefore('/').equals(context.packageName, ignoreCase = true)
+            } == true
         }
 
         /**
@@ -263,8 +380,13 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
             repository?.let { return it }
             val created = try {
                 val newDriver = DatabaseDriverFactory(context).createDriver()
-                val database = createLindenDatabase(newDriver)
-                CaptureRepository(SettingsDao(database.settingsQueries)) to newDriver
+                try {
+                    val database = createLindenDatabase(newDriver)
+                    CaptureRepository(SettingsDao(database.settingsQueries)) to newDriver
+                } catch (e: Exception) {
+                    closeQuietly(newDriver)
+                    throw e
+                }
             } catch (e: Exception) {
                 appLogger.report(AppFailure.CaptureDbOpenFailed, e)
                 return null
@@ -284,12 +406,16 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
         private fun discardSharedRepository() {
             synchronized(lock) {
                 repository = null
-                try {
-                    driver?.close()
-                } catch (_: Exception) {
-                    // A connection that cannot close is already unusable.
-                }
+                driver?.let(::closeQuietly)
                 driver = null
+            }
+        }
+
+        private fun closeQuietly(closable: SqlDriver) {
+            try {
+                closable.close()
+            } catch (_: Exception) {
+                // A connection that cannot close is already unusable.
             }
         }
     }
