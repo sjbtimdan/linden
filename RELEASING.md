@@ -58,6 +58,32 @@ intended safety behaviour.
 
 The signed AAB/APK is produced under `androidApp/build/outputs/`.
 
+### Installing a local build
+
+Use `./install-adb.sh` rather than a bare `adb install`. The script passes
+`-i com.android.vending`, which makes Android treat the sideload as a store
+install. Android 13+ otherwise places a plain adb install in **restricted
+settings**, where notification access cannot be granted — so payment capture
+cannot be enabled.
+
+If the app is already installed without the flag, reinstall it (this keeps app
+data):
+
+```bash
+adb install -r -i com.android.vending androidApp/build/outputs/apk/debug/androidApp-debug.apk
+```
+
+Alternatively, on the device allow restricted settings from App info → ⋮ →
+**Allow restricted settings**, then enable notification access.
+
+Copying the APK to Drive and opening it on the device uses the Drive/Files
+installer, so Android 13+ treats it as a sideload and blocks notification
+access too. There is **no build flag or manifest attribute** that marks an APK
+as trusted — the restriction is based on the installer package, not the APK
+contents. For testers without adb, distribute builds through **Play Internal
+App Sharing** or an internal testing track: the installer is then the Play
+Store and the restricted-settings step disappears.
+
 ## Minification (R8)
 
 Minification and resource shrinking are enabled for release builds (`isMinifyEnabled =
