@@ -236,7 +236,9 @@ private fun convert(
 }
 
 private fun linearProjection(spent: Long, dayOfMonth: Int, daysInMonth: Int): Long =
-    (spent.toDouble() * daysInMonth / dayOfMonth).roundToLong()
+    // Project month-to-date spend to a full month with integer half-up rounding
+    // (spent is never negative), keeping money off Double.
+    (spent * daysInMonth + dayOfMonth / 2) / dayOfMonth
 
 private fun quantile(values: List<Long>, fraction: Double): Double {
     if (values.isEmpty()) return 0.0
