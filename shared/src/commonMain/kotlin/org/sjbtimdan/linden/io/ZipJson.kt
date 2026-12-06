@@ -12,9 +12,9 @@ import java.util.zip.ZipInputStream
 internal fun readFirstJsonEntry(input: InputStream, decode: (ByteArray) -> String): String? {
     val zip = ZipInputStream(BufferedInputStream(input))
     zip.use { zis ->
-        generateSequence { zis.nextEntry }
-            .firstOrNull { it.name.endsWith(".json") }
-            ?: return null
-        return decode(zis.readBytes())
+        while (true) {
+            val entry = zis.nextEntry ?: return null
+            if (entry.name.endsWith(".json")) return decode(zis.readBytes())
+        }
     }
 }
