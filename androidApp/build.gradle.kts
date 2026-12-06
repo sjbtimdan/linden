@@ -37,7 +37,7 @@ dependencies {
 }
 
 detekt {
-    toolVersion = "2.0.0-alpha.6"
+    toolVersion = libs.versions.detekt.get()
     config.setFrom("$rootDir/detekt.yml")
     buildUponDefaultConfig = true
     // Scope: formatting only (ktlint-wrapper ruleset from detektPlugins).
