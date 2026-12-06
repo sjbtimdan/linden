@@ -9,18 +9,15 @@ import kotlin.time.Duration.Companion.seconds
 class CaptureRecoveryTest : StringSpec({
     "re-scans the shade when the listener answers the probe" {
         val listener = FakeListener()
-        var rebinds = 0
         var restarts = 0
         val recovery = CaptureRecovery(
             listener = { listener },
-            requestRebind = { rebinds++ },
             restart = { restarts++ },
         )
 
         recovery.recover()
 
         listener.rescans shouldBe 1
-        rebinds shouldBe 0
         restarts shouldBe 0
     }
 
@@ -29,7 +26,6 @@ class CaptureRecoveryTest : StringSpec({
         var restarts = 0
         val recovery = CaptureRecovery(
             listener = { listener },
-            requestRebind = {},
             restart = { restarts++ },
         )
 
@@ -38,42 +34,35 @@ class CaptureRecoveryTest : StringSpec({
         restarts shouldBe 0
     }
 
-    "re-enables the component when no listener is connected" {
-        var rebinds = 0
+    "restarts when no listener is connected" {
         var restarts = 0
         val recovery = CaptureRecovery(
             listener = { null },
-            requestRebind = { rebinds++ },
-            restart = { restarts++ },
-        )
-
-        recovery.recover() shouldBe true
-
-        rebinds shouldBe 1
-        restarts shouldBe 0
-    }
-
-    "restarts a listener that fails the probe" {
-        val listener = FakeListener(alive = false)
-        var rebinds = 0
-        var restarts = 0
-        val recovery = CaptureRecovery(
-            listener = { listener },
-            requestRebind = { rebinds++ },
             restart = { restarts++ },
         )
 
         recovery.recover() shouldBe true
 
         restarts shouldBe 1
-        rebinds shouldBe 0
+    }
+
+    "restarts a listener that fails the probe" {
+        val listener = FakeListener(alive = false)
+        var restarts = 0
+        val recovery = CaptureRecovery(
+            listener = { listener },
+            restart = { restarts++ },
+        )
+
+        recovery.recover() shouldBe true
+
+        restarts shouldBe 1
     }
 
     "does not re-scan a listener it restarts" {
         val listener = FakeListener(alive = false)
         val recovery = CaptureRecovery(
             listener = { listener },
-            requestRebind = {},
             restart = {},
         )
 
@@ -88,7 +77,6 @@ class CaptureRecoveryTest : StringSpec({
         var restarts = 0
         val recovery = CaptureRecovery(
             listener = { listener },
-            requestRebind = {},
             restart = { restarts++ },
             clock = clock,
         )
@@ -106,7 +94,6 @@ class CaptureRecoveryTest : StringSpec({
         var restarts = 0
         val recovery = CaptureRecovery(
             listener = { listener },
-            requestRebind = {},
             restart = { restarts++ },
             clock = clock,
         )
@@ -124,7 +111,6 @@ class CaptureRecoveryTest : StringSpec({
         var restarts = 0
         val recovery = CaptureRecovery(
             listener = { listener },
-            requestRebind = {},
             restart = { restarts++ },
             clock = clock,
         )

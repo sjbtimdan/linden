@@ -251,7 +251,6 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
         private val recovery: CaptureRecovery by lazy {
             CaptureRecovery(
                 listener = { connected },
-                requestRebind = { requestRebindForCurrentContext() },
                 restart = { restartListener() },
             )
         }
@@ -273,24 +272,10 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
         }
 
         /**
-         * The documented way to bring back a listener the system snoozed or
-         * never bound: re-enable its component and let the system bind it.
-         */
-        private fun requestRebindForCurrentContext() {
-            val context = appContext ?: return
-            Log.w(TAG, "Listener not connected (${describeInactivity(context)}); requesting a rebind")
-            try {
-                NotificationListenerService.requestRebind(
-                    ComponentName(context, PaymentCaptureListener::class.java),
-                )
-            } catch (e: Exception) {
-                Log.w(TAG, "Cannot request a listener rebind", e)
-            }
-        }
-
-        /**
-         * Replaces a listener the system still registers as enabled but no
-         * longer serves. A plain rebind is a no-op in that state, so the
+         * Replaces a listener the system registers as enabled but no longer
+         * serves — either because its process died and the system kept a stale
+         * "already bound" registration, or because the registration was dropped
+         * out from under it. A plain rebind is a no-op in those states, so the
          * registration is unbound first and rebound only after the system has
          * processed the unbind: both are binder calls handled on separate
          * threads, and issuing them back to back can leave the component
@@ -300,7 +285,7 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
             val context = appContext ?: return
             val component = ComponentName(context, PaymentCaptureListener::class.java)
             val generation = connectionGeneration
-            Log.w(TAG, "Listener is registered but dead (${describeInactivity(context)}); restarting it")
+            Log.w(TAG, "Listener not connected (${describeInactivity(context)}); restarting it")
             unbindRegistration(component)
             delay(RESTART_SETTLE_MILLIS)
             repeat(RESTART_ATTEMPTS) { attempt ->
