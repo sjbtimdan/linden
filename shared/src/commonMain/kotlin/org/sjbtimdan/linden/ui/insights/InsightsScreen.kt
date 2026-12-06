@@ -265,8 +265,6 @@ fun InsightsScreen(viewModel: InsightsViewModel, onNavigateBack: () -> Unit) {
     }
 }
 
-
-
 /** Horizontal drag distance that counts as a page swipe. */
 internal val PAGE_SWIPE_DISTANCE = 96.dp
 
