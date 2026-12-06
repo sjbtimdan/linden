@@ -170,7 +170,7 @@ fun InsightsScreen(viewModel: InsightsViewModel, onNavigateBack: () -> Unit) {
                                 Text(
                                     text = stringResource(
                                         Res.string.insights_average,
-                                        amountLabel(average, defaultCurrency),
+                                        formatAmountCompact(average, defaultCurrency),
                                     ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -265,9 +265,7 @@ fun InsightsScreen(viewModel: InsightsViewModel, onNavigateBack: () -> Unit) {
     }
 }
 
-/** Selected-month total, e.g. "1'234.56 CHF" (compact above one million). */
-internal fun amountLabel(valueMinor: Long, currency: Currency): String =
-    "${formatAmountCompact(valueMinor, currency.decimalDigits)} ${currency.symbol}"
+
 
 /** Horizontal drag distance that counts as a page swipe. */
 internal val PAGE_SWIPE_DISTANCE = 96.dp
@@ -317,7 +315,7 @@ private fun AmountRow(
             text = when {
                 hideTotal -> HIDDEN_AMOUNT
                 valueMinor == null -> "–"
-                else -> amountLabel(valueMinor, currency)
+                else -> formatAmountCompact(valueMinor, currency)
             },
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,

@@ -29,6 +29,7 @@ import org.sjbtimdan.linden.resources.Res
 import org.sjbtimdan.linden.resources.insights_expenses
 import org.sjbtimdan.linden.resources.insights_income
 import org.sjbtimdan.linden.resources.insights_vs_previous
+import org.sjbtimdan.linden.ui.entry.formatAmountCompact
 import org.sjbtimdan.linden.ui.ledger.BudgetProgressBar
 import org.sjbtimdan.linden.ui.ledger.formatTotal
 import org.sjbtimdan.linden.ui.theme.accentColor
@@ -158,7 +159,7 @@ private fun BreakdownCard(row: CategoryBreakdownRow, currency: Currency, previou
             Spacer(modifier = Modifier.width(12.dp))
             if (amount != null) {
                 Text(
-                    text = amountLabel(amount, currency),
+                    text = formatAmountCompact(amount, currency),
                     style = MaterialTheme.typography.titleMedium,
                 )
             }

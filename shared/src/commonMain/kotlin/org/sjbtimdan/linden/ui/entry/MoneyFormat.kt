@@ -111,6 +111,10 @@ fun formatAmountCompact(amount: Long, decimalDigits: Int = 2): String {
     return if (negative) "-$text" else text
 }
 
+/** Formats [amount] as a compact number plus the currency symbol, e.g. "1.25m CHF". */
+fun formatAmountCompact(amount: Long, currency: org.sjbtimdan.linden.model.Currency): String =
+    "${formatAmountCompact(amount, currency.decimalDigits)} ${currency.symbol}"
+
 private fun compact(absolute: Long, unitMinor: Long, suffix: String): String {
     var whole = absolute / unitMinor
     var decimals = (absolute % unitMinor * 1000 + unitMinor / 2) / unitMinor

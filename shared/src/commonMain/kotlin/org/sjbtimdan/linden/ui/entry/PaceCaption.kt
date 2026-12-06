@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import org.jetbrains.compose.resources.stringResource
-import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.resources.Res
 import org.sjbtimdan.linden.resources.pace_after_this
 
@@ -17,7 +16,7 @@ fun PaceCaption(pace: PaceAfterThis, modifier: Modifier = Modifier) {
     Text(
         text = stringResource(
             Res.string.pace_after_this,
-            amountLabel(pace.dailyAllowanceMinor, pace.currency),
+            formatAmountCompact(pace.dailyAllowanceMinor, pace.currency),
         ),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -26,6 +25,3 @@ fun PaceCaption(pace: PaceAfterThis, modifier: Modifier = Modifier) {
             .testTag("paceAfterThis"),
     )
 }
-
-private fun amountLabel(amount: Long, currency: Currency): String =
-    "${formatAmountCompact(amount, currency.decimalDigits)} ${currency.symbol}"

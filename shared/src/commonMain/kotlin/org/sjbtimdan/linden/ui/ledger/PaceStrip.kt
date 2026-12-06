@@ -98,7 +98,7 @@ private fun PaceBar(forecast: PaceForecast, currency: Currency, onExpand: () -> 
         Text(
             text = stringResource(
                 Res.string.pace_on_pace_for,
-                amountLabel(forecast.projectedMinor, currency),
+                formatAmountCompact(forecast.projectedMinor, currency),
             ),
             style = MaterialTheme.typography.labelLarge,
             maxLines = 1,
@@ -148,7 +148,7 @@ private fun PaceCard(
                 Text(
                     text = stringResource(
                         Res.string.pace_on_pace_for,
-                        amountLabel(forecast.projectedMinor, currency),
+                        formatAmountCompact(forecast.projectedMinor, currency),
                     ),
                     style = MaterialTheme.typography.titleMedium,
                 )
@@ -171,7 +171,7 @@ private fun PaceCard(
         Text(
             text = stringResource(
                 Res.string.pace_usual,
-                amountLabel(forecast.typicalMonthMinor, currency),
+                formatAmountCompact(forecast.typicalMonthMinor, currency),
             ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -182,8 +182,8 @@ private fun PaceCard(
         Text(
             text = stringResource(
                 Res.string.pace_likely_range,
-                amountLabel(forecast.likelyLowMinor, currency),
-                amountLabel(forecast.likelyHighMinor, currency),
+                formatAmountCompact(forecast.likelyLowMinor, currency),
+                formatAmountCompact(forecast.likelyHighMinor, currency),
             ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -192,7 +192,7 @@ private fun PaceCard(
         Text(
             text = stringResource(
                 Res.string.pace_daily_allowance,
-                amountLabel(forecast.dailyAllowanceMinor, currency),
+                formatAmountCompact(forecast.dailyAllowanceMinor, currency),
             ),
             style = MaterialTheme.typography.bodySmall,
         )
@@ -257,6 +257,3 @@ private fun deltaColor(forecast: PaceForecast): Color = when {
     forecast.projectedMinor < forecast.typicalMonthMinor -> lindenColors().income
     else -> MaterialTheme.colorScheme.onSurfaceVariant
 }
-
-private fun amountLabel(amount: Long, currency: Currency): String =
-    "${formatAmountCompact(amount, currency.decimalDigits)} ${currency.symbol}"
