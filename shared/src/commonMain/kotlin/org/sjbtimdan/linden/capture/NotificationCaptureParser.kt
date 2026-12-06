@@ -126,13 +126,15 @@ internal data class AmountMatch(val amountMinor: Long, val currency: Currency?, 
  * The number right after a marker, allowing a small gap and a sign. The token
  * charset excludes the regular space so a following number or word cannot be
  * swallowed; NBSP/NNBSP grouping (used by French-style formatting) is kept.
+ * Digits are any Unicode decimal digit (`\p{Nd}`) and the Arabic decimal/grouping
+ * separators are accepted, matching [parseAmount].
  */
-private val AMOUNT_AFTER = Regex("^[\\s\\u00A0\\u202F]{0,3}([+\\-\\u2212]?\\s?\\d[\\d.,'\\u00A0\\u202F]*)")
+private val AMOUNT_AFTER = Regex("^[\\s\\u00A0\\u202F]{0,3}([+\\-\\u2212]?\\s?\\p{Nd}[\\p{Nd}.,'\\u066B\\u066C\\u00A0\\u202F]*)")
 
 /** Mirror of [AMOUNT_AFTER] for amounts that precede the marker ("24,50 €"). */
-private val AMOUNT_BEFORE = Regex("([+\\-\\u2212]?\\s?\\d[\\d.,'\\u00A0\\u202F]*)[\\s\\u00A0\\u202F]{0,3}$")
+private val AMOUNT_BEFORE = Regex("([+\\-\\u2212]?\\s?\\p{Nd}[\\p{Nd}.,'\\u066B\\u066C\\u00A0\\u202F]*)[\\s\\u00A0\\u202F]{0,3}$")
 
-private const val TOKEN_TRAILING = " .,'\u00A0\u202F"
+private const val TOKEN_TRAILING = " .,'\u066B\u066C\u00A0\u202F"
 
 private fun amountAfter(text: String, from: Int, decimalDigits: Int): TokenAmount? {
     val window = text.substring(from)

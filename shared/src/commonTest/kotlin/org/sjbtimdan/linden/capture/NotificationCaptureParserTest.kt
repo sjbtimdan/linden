@@ -48,6 +48,16 @@ class NotificationCaptureParserTest : StringSpec({
             ParsedCapture(123456, Currency.CHF, "CHF 1\u00A0234.56", EntryType.Expense)
     }
 
+    "parses Arabic-Indic digits with the Arabic decimal separator" {
+        parse(notification(text = "CHF \u0662\u0664\u066B\u0665\u0660 at COOP")) shouldBe
+            ParsedCapture(2450, Currency.CHF, "CHF \u0662\u0664\u066B\u0665\u0660 at COOP", EntryType.Expense)
+    }
+
+    "parses Arabic-Indic digits with grouping" {
+        parse(notification(text = "CHF \u0661\u066C\u0662\u0663\u0664\u066B\u0665\u0666")) shouldBe
+            ParsedCapture(123456, Currency.CHF, "CHF \u0661\u066C\u0662\u0663\u0664\u066B\u0665\u0666", EntryType.Expense)
+    }
+
     "parses a symbol after the amount" {
         parse(notification(text = "Pagamento di 24,50 € presso COOP")) shouldBe
             ParsedCapture(2450, Currency.EUR, "Pagamento di 24,50 € presso COOP", EntryType.Expense)
