@@ -55,7 +55,12 @@ class NotificationCaptureParserTest : StringSpec({
 
     "parses Arabic-Indic digits with grouping" {
         parse(notification(text = "CHF \u0661\u066C\u0662\u0663\u0664\u066B\u0665\u0666")) shouldBe
-            ParsedCapture(123456, Currency.CHF, "CHF \u0661\u066C\u0662\u0663\u0664\u066B\u0665\u0666", EntryType.Expense)
+            ParsedCapture(
+                123456,
+                Currency.CHF,
+                "CHF \u0661\u066C\u0662\u0663\u0664\u066B\u0665\u0666",
+                EntryType.Expense,
+            )
     }
 
     "parses a symbol after the amount" {
