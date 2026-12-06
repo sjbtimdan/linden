@@ -62,16 +62,6 @@ class AppTest : StringSpec({
         }
     }
 
-    "finishing setup confirms it on the entry screen" {
-        withApp { dependencies ->
-            setContent { App(dependencies, setupComplete = true) }
-
-            waitUntil(timeoutMillis = 5_000) {
-                onAllNodesWithText(SETUP_COMPLETE).fetchSemanticsNodes().isNotEmpty()
-            }
-        }
-    }
-
     "the setup confirmation waits until the user leaves payment capture" {
         withApp { dependencies ->
             setContent { App(dependencies, startInCaptureSettings = true, setupComplete = true) }
@@ -165,20 +155,35 @@ class AppTest : StringSpec({
         }
     }
 
-    "bottom navigation switches screens" {
+    "bottom navigation switches screens and marks the active tab" {
         withApp { dependencies ->
             setContent { App(dependencies) }
 
+            onNodeWithText("Entry").assertIsSelected()
+            onNodeWithText("Ledger").assertIsNotSelected()
+
             onNodeWithText("Ledger").performClick()
+            waitForIdle()
             // A brand-new dataset is guided to its first entry.
             onNodeWithText("No entries yet.").assertExists()
             onNodeWithText("Add your first entry").assertExists()
+            onNodeWithText("Ledger").assertIsSelected()
+            onNodeWithText("Entry").assertIsNotSelected()
 
             onNodeWithText("Settings").performClick()
+            waitForIdle()
             onNodeWithText("Import from Ivy").assertExists()
 
+            // Settings → Ledger skips the middle tab and lands directly on it.
+            onNodeWithText("Ledger").performClick()
+            waitForIdle()
+            onNodeWithText("No entries yet.").assertExists()
+            onNodeWithText("Ledger").assertIsSelected()
+
             onNodeWithText("Entry").performClick()
+            waitForIdle()
             onNodeWithText("Add").assertExists()
+            onNodeWithText("Entry").assertIsSelected()
         }
     }
 
@@ -313,35 +318,7 @@ class AppTest : StringSpec({
         }
     }
 
-    "the active tab is marked selected in the bottom navigation" {
-        withApp { dependencies ->
-            setContent { App(dependencies) }
-
-            onNodeWithText("Entry").assertIsSelected()
-            onNodeWithText("Ledger").assertIsNotSelected()
-
-            onNodeWithText("Ledger").performClick()
-            onNodeWithText("Ledger").assertIsSelected()
-            onNodeWithText("Entry").assertIsNotSelected()
-        }
-    }
-
-    "tapping a non-adjacent tab lands on it without stopping on the middle screen" {
-        withApp { dependencies ->
-            setContent { App(dependencies) }
-
-            onNodeWithText("Settings").performClick()
-            waitForIdle()
-            onNodeWithText("Import from Ivy").assertExists()
-
-            onNodeWithText("Ledger").performClick()
-            waitForIdle()
-            onNodeWithText("No entries yet.").assertExists()
-            onNode(hasText("Ledger") and isSelectable()).assertIsSelected()
-        }
-    }
-
-    "recovers capture on resume whatever screen is showing" {
+    "recovers capture on the first composition and again on resume whatever screen is showing" {
         withApp { dependencies ->
             var recoverCalls = 0
             var resumeEpoch by mutableStateOf(0)
@@ -358,6 +335,7 @@ class AppTest : StringSpec({
                 )
             }
             waitForIdle()
+            recoverCalls shouldBeGreaterThan 0
 
             onNodeWithText("Ledger").performClick()
             waitForIdle()
@@ -367,26 +345,6 @@ class AppTest : StringSpec({
             waitForIdle()
 
             recoverCalls shouldBeGreaterThan initial
-        }
-    }
-
-    "recovers capture on the first composition" {
-        withApp { dependencies ->
-            var recoverCalls = 0
-            setContent {
-                App(
-                    dependencies,
-                    notificationAccessOverride = NotificationAccess(
-                        supported = true,
-                        granted = true,
-                        openSettings = {},
-                        recover = { recoverCalls++ },
-                    ),
-                )
-            }
-            waitForIdle()
-
-            recoverCalls shouldBeGreaterThan 0
         }
     }
 
@@ -415,32 +373,6 @@ class AppTest : StringSpec({
             waitForIdle()
 
             recoverCalls shouldBe 0
-        }
-    }
-
-    "recovers capture again when resuming" {
-        withApp { dependencies ->
-            var recoverCalls = 0
-            var resumeEpoch by mutableStateOf(0)
-            setContent {
-                App(
-                    dependencies,
-                    notificationAccessOverride = NotificationAccess(
-                        supported = true,
-                        granted = true,
-                        openSettings = {},
-                        recover = { recoverCalls++ },
-                    ),
-                    resumeEpochOverride = resumeEpoch,
-                )
-            }
-            waitForIdle()
-            val initial = recoverCalls
-
-            runOnIdle { resumeEpoch++ }
-            waitForIdle()
-
-            recoverCalls shouldBeGreaterThan initial
         }
     }
 

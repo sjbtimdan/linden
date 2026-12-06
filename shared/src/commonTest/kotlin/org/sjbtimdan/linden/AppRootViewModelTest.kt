@@ -14,6 +14,7 @@ import org.sjbtimdan.linden.log.RecordingAppLogger
 import org.sjbtimdan.linden.model.AppLanguage
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.ThemeMode
+import org.sjbtimdan.linden.ui.onTestCleanup
 import org.sjbtimdan.linden.ui.onTestMain
 
 private suspend fun testDependencies(firstRun: Boolean = false): AppDependencies = AppDependencies(
@@ -24,7 +25,7 @@ private suspend fun testDependencies(firstRun: Boolean = false): AppDependencies
     initialHideEntryTotal = false,
     initialLanguage = AppLanguage.SYSTEM,
     fxRatesSource = FakeFxRatesSource(),
-)
+).also { dependencies -> onTestCleanup { dependencies.close() } }
 
 class AppRootViewModelTest : StringSpec({
     "loads dependencies eagerly and reaches Ready" {

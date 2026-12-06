@@ -31,7 +31,7 @@ jobs:
           validate-wrappers: true
 
       - name: Run check
-        run: ./gradlew check
+        run: ./gradlew check -Pcoverage
 
       - name: Upload reports on failure
         if: failure()

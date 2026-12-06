@@ -13,6 +13,7 @@ import org.sjbtimdan.linden.data.lindenDatabase
 import org.sjbtimdan.linden.model.AppLanguage
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.ThemeMode
+import org.sjbtimdan.linden.ui.onTestCleanup
 import org.sjbtimdan.linden.ui.onTestMain
 import java.util.Locale
 
@@ -31,6 +32,7 @@ class AppRootTest : StringSpec({
                     firstRun = false,
                     fxRatesSource = FakeFxRatesSource(),
                 )
+                onTestCleanup { dependencies.close() }
 
                 setContent {
                     AppRoot { gate.await() }
@@ -75,6 +77,7 @@ class AppRootTest : StringSpec({
                     firstRun = false,
                     fxRatesSource = FakeFxRatesSource(),
                 )
+                onTestCleanup { dependencies.close() }
 
                 setContent {
                     AppRoot {
@@ -110,6 +113,7 @@ class AppRootTest : StringSpec({
                         firstRun = true,
                         fxRatesSource = FakeFxRatesSource(),
                     )
+                    onTestCleanup { dependencies.close() }
 
                     setContent {
                         AppRoot { dependencies }

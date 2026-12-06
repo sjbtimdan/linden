@@ -42,7 +42,7 @@ class AccountListScreenTest : StringSpec({
         }
     }
 
-    "creating an account via dialog shows it in the list" {
+    "creating an account persists its name, currency and filtered initial balance" {
         withAccountViewModel { viewModel ->
             setContent {
                 AccountListScreen(
@@ -56,32 +56,17 @@ class AccountListScreenTest : StringSpec({
 
             onAllNodes(hasSetTextAction())[1].performTextInput("Main")
             onNodeWithText("USD").performClick()
+            // Letters are filtered out of amount input.
+            onAllNodes(hasSetTextAction())[2].performTextInput("15o00.50")
             onNodeWithText("Save").performClick()
 
             onNodeWithText("Main").assertIsDisplayed()
             onNodeWithText("USD").assertIsDisplayed()
-        }
-    }
-
-    "creating an account with an initial balance persists it" {
-        withAccountViewModel { viewModel ->
-            setContent {
-                AccountListScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = {},
-                )
-            }
-
-            onNodeWithContentDescription("New Account").performClick()
-            onAllNodes(hasSetTextAction())[1].performTextInput("Main")
-            onAllNodes(hasSetTextAction())[2].performTextInput("1500.50")
-            onNodeWithText("Save").performClick()
-
             viewModel.accounts.value.single().initialBalance shouldBe 150_050
         }
     }
 
-    "creating an account with a duplicate name shows an error and keeps the dialog open" {
+    "creating an account requires a unique non-empty name and keeps the dialog open" {
         withAccountViewModel { viewModel ->
             viewModel.createAccount("Main", Currency.CHF)
 
@@ -93,6 +78,9 @@ class AccountListScreenTest : StringSpec({
             }
 
             onNodeWithContentDescription("New Account").performClick()
+            onNodeWithText("Save").performClick()
+
+            onNodeWithText("A name is required").assertIsDisplayed()
             onAllNodes(hasSetTextAction())[1].performTextInput("Main")
             onNodeWithText("Save").performClick()
 
@@ -102,25 +90,7 @@ class AccountListScreenTest : StringSpec({
         }
     }
 
-    "creating an account with an empty name shows a required-name error and keeps the dialog open" {
-        withAccountViewModel { viewModel ->
-            setContent {
-                AccountListScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = {},
-                )
-            }
-
-            onNodeWithContentDescription("New Account").performClick()
-            onNodeWithText("Save").performClick()
-
-            onNodeWithText("A name is required").assertIsDisplayed()
-            onNode(hasText("New Account") and !hasClickAction()).assertIsDisplayed()
-            viewModel.accounts.value.shouldHaveSize(0)
-        }
-    }
-
-    "editing an account to a duplicate name shows an error and keeps the dialog open" {
+    "editing an account requires a unique non-empty name and keeps the dialog open" {
         withAccountViewModel { viewModel ->
             viewModel.createAccount("Main", Currency.CHF)
             viewModel.createAccount("Savings", Currency.USD)
@@ -134,6 +104,9 @@ class AccountListScreenTest : StringSpec({
 
             onNodeWithText("Main").performClick()
             onAllNodesWithContentDescription("Clear")[0].performClick()
+            onNodeWithText("Save").performClick()
+
+            onNodeWithText("A name is required").assertIsDisplayed()
             onAllNodes(hasSetTextAction())[1].performTextInput("Savings")
             onNodeWithText("Save").performClick()
 
@@ -143,49 +116,7 @@ class AccountListScreenTest : StringSpec({
         }
     }
 
-    "editing an account to an empty name shows a required-name error and keeps the dialog open" {
-        withAccountViewModel { viewModel ->
-            viewModel.createAccount("Main", Currency.CHF)
-
-            setContent {
-                AccountListScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = {},
-                )
-            }
-
-            onNodeWithText("Main").performClick()
-            onAllNodesWithContentDescription("Clear")[0].performClick()
-            onNodeWithText("Save").performClick()
-
-            onNodeWithText("A name is required").assertIsDisplayed()
-            onNodeWithText("Edit Account").assertIsDisplayed()
-            viewModel.accounts.value.map { it.name } shouldBe listOf("Main")
-        }
-    }
-
-    "editing an account's initial balance to a negative value persists it" {
-        withAccountViewModel { viewModel ->
-            viewModel.createAccount("Main", Currency.CHF, initialBalance = 5_000)
-
-            setContent {
-                AccountListScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = {},
-                )
-            }
-
-            onNodeWithText("Main").performClick()
-            onNodeWithText("Edit Account").assertIsDisplayed()
-            onAllNodesWithContentDescription("Clear")[1].performClick()
-            onAllNodes(hasSetTextAction())[2].performTextInput("-500")
-            onNodeWithText("Save").performClick()
-
-            viewModel.accounts.value.single().initialBalance shouldBe -50_000
-        }
-    }
-
-    "entering an invalid initial balance shows a warning and does not save" {
+    "editing the initial balance rejects invalid input and saves a negative value" {
         withAccountViewModel { viewModel ->
             viewModel.createAccount("Main", Currency.CHF, initialBalance = 5_000)
 
@@ -204,29 +135,16 @@ class AccountListScreenTest : StringSpec({
 
             onNodeWithText("Enter a valid amount").assertIsDisplayed()
             viewModel.accounts.value.single().initialBalance shouldBe 5_000
-        }
-    }
 
-    "letters cannot be typed into the initial balance field" {
-        withAccountViewModel { viewModel ->
-            setContent {
-                AccountListScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = {},
-                )
-            }
-
-            onNodeWithContentDescription("New Account").performClick()
-            onAllNodes(hasSetTextAction())[1].performTextInput("Main")
-            onAllNodes(hasSetTextAction())[2].performTextInput("1o5o0")
+            onAllNodesWithContentDescription("Clear")[1].performClick()
+            onAllNodes(hasSetTextAction())[2].performTextInput("-500")
             onNodeWithText("Save").performClick()
 
-            onNodeWithText("Main").assertIsDisplayed()
-            viewModel.accounts.value.single().initialBalance shouldBe 15_000
+            viewModel.accounts.value.single().initialBalance shouldBe -50_000
         }
     }
 
-    "dialog has an initial balance field" {
+    "the new-account dialog offers every currency, an initial balance and no delete action" {
         withAccountViewModel { viewModel ->
             setContent {
                 AccountListScreen(
@@ -236,27 +154,18 @@ class AccountListScreenTest : StringSpec({
             }
 
             onNodeWithContentDescription("New Account").performClick()
+
+            onNode(hasText("New Account") and !hasClickAction()).assertIsDisplayed()
             onNodeWithText("Initial balance").assertIsDisplayed()
-        }
-    }
-
-    "dialog offers all currencies as selectable chips" {
-        withAccountViewModel { viewModel ->
-            setContent {
-                AccountListScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = {},
-                )
-            }
-
-            onNodeWithContentDescription("New Account").performClick()
             Currency.entries.forEach { currency ->
                 onNodeWithText(currency.name).assertIsDisplayed()
             }
+            onNodeWithText("EUR").assertIsEnabled()
+            onNodeWithText("Delete Account").assertDoesNotExist()
         }
     }
 
-    "currency chips are disabled when editing an account with entries" {
+    "an account with entries cannot change currency or be deleted" {
         withAccountViewModel { accountDao, entryDao, categoryDao, viewModel ->
             val (main, groceries) = seed(accountDao, categoryDao)
             entryDao.create(ExpenseEntry(0, groceries, "Coffee", main, 450))
@@ -273,12 +182,14 @@ class AccountListScreenTest : StringSpec({
             onNodeWithText("Edit Account").assertIsDisplayed()
             onNodeWithText("Currency cannot be changed: this account has entries.").assertIsDisplayed()
             onNodeWithText("EUR").assertIsNotEnabled()
+            onNodeWithText("This account cannot be deleted: it has entries.").assertIsDisplayed()
+            onNodeWithText("Delete Account").assertIsNotEnabled()
         }
     }
 
-    "currency chips stay enabled when editing an account without entries" {
+    "editing an account shows its current values with enabled currency and delete actions" {
         withAccountViewModel { viewModel ->
-            viewModel.createAccount("Main", Currency.CHF)
+            viewModel.createAccount("Savings", Currency.CHF, initialBalance = 5_000)
 
             setContent {
                 AccountListScreen(
@@ -287,22 +198,12 @@ class AccountListScreenTest : StringSpec({
                 )
             }
 
-            onNodeWithText("Main").performClick()
-            onNodeWithText("EUR").assertIsEnabled()
-        }
-    }
-
-    "currency chips stay enabled when creating a new account" {
-        withAccountViewModel { viewModel ->
-            setContent {
-                AccountListScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = {},
-                )
-            }
-
-            onNodeWithContentDescription("New Account").performClick()
-            onNodeWithText("EUR").assertIsEnabled()
+            onNodeWithText("Savings").performClick()
+            onNodeWithText("Edit Account").assertIsDisplayed()
+            onAllNodes(hasSetTextAction())[2].assertTextContains("50.00")
+            onNodeWithText("USD").assertIsEnabled()
+            onNodeWithText("Delete Account").assertIsDisplayed()
+            onNodeWithText("Delete Account").assertIsEnabled()
         }
     }
 
@@ -381,7 +282,7 @@ class AccountListScreenTest : StringSpec({
         }
     }
 
-    "search filters the account list and clears on the clear button" {
+    "search filters the list, clears, and reports when nothing matches" {
         withAccountViewModel { viewModel ->
             viewModel.createAccount("Main", Currency.CHF)
             viewModel.createAccount("Savings", Currency.USD)
@@ -401,75 +302,9 @@ class AccountListScreenTest : StringSpec({
             onNodeWithContentDescription("Clear").performClick()
 
             onNodeWithText("Savings").assertIsDisplayed()
-        }
-    }
-
-    "search with no matches shows the no-matches message" {
-        withAccountViewModel { viewModel ->
-            viewModel.createAccount("Main", Currency.CHF)
-
-            setContent {
-                AccountListScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = {},
-                )
-            }
 
             onAllNodes(hasSetTextAction())[0].performTextInput("nonexistent")
-
             onNodeWithText("No matching accounts.").assertIsDisplayed()
-        }
-    }
-
-    "delete button is shown when editing an account without entries" {
-        withAccountViewModel { viewModel ->
-            viewModel.createAccount("Main", Currency.CHF)
-
-            setContent {
-                AccountListScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = {},
-                )
-            }
-
-            onNodeWithText("Main").performClick()
-            onNodeWithText("Delete Account").assertIsDisplayed()
-            onNodeWithText("Delete Account").assertIsEnabled()
-        }
-    }
-
-    "delete button is hidden when creating a new account" {
-        withAccountViewModel { viewModel ->
-            setContent {
-                AccountListScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = {},
-                )
-            }
-
-            onNodeWithContentDescription("New Account").performClick()
-            onNode(hasText("New Account") and !hasClickAction()).assertIsDisplayed()
-            onNodeWithText("Delete Account").assertDoesNotExist()
-        }
-    }
-
-    "delete button is disabled with a note when editing an account with entries" {
-        withAccountViewModel { accountDao, entryDao, categoryDao, viewModel ->
-            val (main, groceries) = seed(accountDao, categoryDao)
-            entryDao.create(ExpenseEntry(0, groceries, "Coffee", main, 450))
-            viewModel.accountsWithEntries.first { main.id in it }
-
-            setContent {
-                AccountListScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = {},
-                )
-            }
-
-            onNodeWithText("Main").performClick()
-            onNodeWithText("Edit Account").assertIsDisplayed()
-            onNodeWithText("This account cannot be deleted: it has entries.").assertIsDisplayed()
-            onNodeWithText("Delete Account").assertIsNotEnabled()
         }
     }
 
@@ -536,7 +371,7 @@ class AccountListScreenTest : StringSpec({
         }
     }
 
-    "hiding a zero-balance account takes effect immediately" {
+    "hiding a zero-balance account needs no confirmation and unhiding needs none either" {
         withAccountViewModel { viewModel ->
             viewModel.createAccount("Main", Currency.CHF)
 
@@ -552,10 +387,16 @@ class AccountListScreenTest : StringSpec({
 
             onNodeWithText("Hide account?").assertDoesNotExist()
             viewModel.accounts.value.single().hidden shouldBe true
+
+            onNodeWithText("Cancel").performClick()
+            onNodeWithText("Main").performClick()
+            onNodeWithTag("hiddenSwitch").performClick()
+
+            viewModel.accounts.value.single().hidden shouldBe false
         }
     }
 
-    "hiding a non-zero account asks for confirmation before hiding" {
+    "hiding an account with a balance asks for confirmation and can be cancelled" {
         withAccountViewModel { viewModel ->
             viewModel.createAccount("Main", Currency.CHF, initialBalance = 5_000)
 
@@ -571,54 +412,19 @@ class AccountListScreenTest : StringSpec({
 
             onNodeWithText("Hide account?").assertIsDisplayed()
             onNode(hasText("has a balance of 50.00 CHF", substring = true)).assertIsDisplayed()
-            onNodeWithText("Hide").performClick()
-
-            viewModel.accounts.value.single().hidden shouldBe true
-            onNodeWithText("Hide account?").assertDoesNotExist()
-        }
-    }
-
-    "cancelling the hide confirmation keeps the account visible" {
-        withAccountViewModel { viewModel ->
-            viewModel.createAccount("Main", Currency.CHF, initialBalance = 5_000)
-
-            setContent {
-                AccountListScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = {},
-                )
-            }
-
-            onNodeWithText("Main").performClick()
-            onNodeWithTag("hiddenSwitch").performClick()
-            onNodeWithText("Hide account?").assertIsDisplayed()
             // The edit dialog behind the confirmation also has a Cancel; the
             // confirmation (composed last) owns the second one.
             onAllNodesWithText("Cancel")[1].performClick()
 
             onNodeWithText("Hide account?").assertDoesNotExist()
             viewModel.accounts.value.single().hidden shouldBe false
-        }
-    }
 
-    "unhiding an account needs no confirmation" {
-        withAccountViewModel { accountDao, _, _, viewModel ->
-            accountDao.create("Main", Currency.CHF)
-            val main = accountDao.getAll().first().first()
-            accountDao.setHidden(main.id, true)
-            viewModel.accounts.first { it.single().hidden }
-
-            setContent {
-                AccountListScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = {},
-                )
-            }
-
-            onNodeWithText("Main").performClick()
             onNodeWithTag("hiddenSwitch").performClick()
+            onNodeWithText("Hide account?").assertIsDisplayed()
+            onNodeWithText("Hide").performClick()
 
-            viewModel.accounts.value.single().hidden shouldBe false
+            viewModel.accounts.value.single().hidden shouldBe true
+            onNodeWithText("Hide account?").assertDoesNotExist()
         }
     }
 })

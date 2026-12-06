@@ -189,10 +189,13 @@ detekt {
     )
 }
 
-// `./gradlew fastCheck` and `-PnoKover` skip coverage instrumentation entirely;
-// `check` keeps the Kover agent and the 50% gate.
+// Coverage instrumentation roughly doubles jvmTest wall time, so it is opt-in:
+// CI runs `check -Pcoverage`, while the local `check`/`fastCheck` skip the agent.
+// Running a Kover task directly (e.g. ./gradlew koverVerifyJvm) also opts in.
+val coverageRequested = providers.gradleProperty("coverage").isPresent ||
+    gradle.startParameter.taskNames.any { it.substringAfterLast(':').startsWith("kover") }
 val fastCheckRequested = gradle.startParameter.taskNames.any { it.substringAfterLast(':') == "fastCheck" }
-val noKover = fastCheckRequested || providers.gradleProperty("noKover").isPresent
+val noKover = fastCheckRequested || !coverageRequested || providers.gradleProperty("noKover").isPresent
 
 kover {
     if (noKover) disable()
@@ -211,6 +214,10 @@ kover {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    // Enabling coverage changes the test JVM's agent; make the switch an explicit
+    // input so alternating local checks and coverage runs always re-executes tests
+    // instead of reusing a non-instrumented (or stale) result.
+    inputs.property("koverEnabled", !noKover)
     // Run test classes in parallel across forked JVMs: each fork is isolated, so
     // Compose UI tests keep running sequentially per fork while unrelated
     // test classes (DAOs, parsers, ViewModels) execute concurrently.
@@ -267,8 +274,8 @@ if (!noKover) {
     }
 }
 
-// Fast development check: runs jvmTest with Kover instrumentation disabled.
-// Use ./gradlew fastCheck for rapid iteration, ./gradlew check for CI coverage.
+// Fast development check: runs jvmTest only. Coverage is opt-in for every task;
+// CI runs `check -Pcoverage`, which also wires in the Kover gate.
 tasks.register("fastCheck") {
     dependsOn("jvmTest")
 }

@@ -31,7 +31,8 @@ When running tests: if a test configuration is not available (e.g. for jvmTests)
 ## Tests
 
 Always run tests at the end of each change. Use `./check.sh` as that runs everything (`./gradlew check`).
-During development, prefer `./gradlew fastCheck` (runs `jvmTest` without the Kover gate) or IntelliJ MCP.
+Local `check` skips Kover coverage instrumentation; CI runs `./gradlew check -Pcoverage` for the 50% gate.
+During development, prefer `./gradlew fastCheck` (runs `jvmTest` only) or IntelliJ MCP.
 Run a single test class with `./gradlew :shared:jvmTest --tests "org.sjbtimdan.linden.ui.entry.EntryPointSaveTest"`.
 
 ## Modules
@@ -59,7 +60,7 @@ Run a single test class with `./gradlew :shared:jvmTest --tests "org.sjbtimdan.l
 ./gradlew :shared:compileAndroidMain        # verify shared Android target
 ./gradlew :androidApp:compileDebugKotlin    # verify Android app
 ./gradlew :shared:jvmTest                   # run Kotest suite (commonTest + jvmTest)
-./gradlew fastCheck                         # jvmTest only, no Kover gate — fast dev loop
+./gradlew fastCheck                         # jvmTest only — fast dev loop
 ./integration-test.sh                       # manual-only integration tests (wraps :shared:integrationTest; real on-disk DB, seeded from integrationTestData/)
 ./gradlew :androidApp:assembleDebug         # full Android debug build
 ./gradlew check                             # full check — CI runs this too (.github/workflows/check.yml)
@@ -79,8 +80,10 @@ The `:shared` Android target compiles via `compileAndroidMain`, **not** `compile
 (that task only exists on `:androidApp`). `:shared` uses the AGP 9 `com.android.kotlin.multiplatform.library` plugin
 and also defines an instrumentation test builder (`androidx.test.runner.AndroidJUnitRunner`) — device-only tests.
 
-`./gradlew check` also runs the Kover coverage gate (`koverVerifyJvm`, 50% min) on the shared JVM variant —
-coverage is only enforced there because the Android target runs device tests only, which Kover doesn't support.
+Kover coverage (`koverVerifyJvm`, 50% min) is opt-in because instrumentation roughly doubles test time:
+`./gradlew check -Pcoverage` runs the gate (CI does this), while local `check`/`fastCheck` skip it. Running any
+`kover*` task directly also opts in. Coverage is only enforced on the shared JVM variant because the Android target
+runs device tests only, which Kover doesn't support.
 
 `shared/build.gradle.kts` has a `generateBuildInfo` task that emits `BuildInfo.kt` into commonMain (version +
 git describe). It is generated code — never edit it.

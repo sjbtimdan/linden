@@ -12,9 +12,12 @@ import org.sjbtimdan.linden.model.Currency
 class AppDependenciesTest : StringSpec({
     "createAppDependencies reports firstRun and defers seeding on a fresh database" {
         val dependencies = createAppDependencies(createTestSqlDriver())
-
-        dependencies.firstRun shouldBe true
-        AccountDao(dependencies.database.accountQueries).getAll().first() shouldBe emptyList()
+        try {
+            dependencies.firstRun shouldBe true
+            AccountDao(dependencies.database.accountQueries).getAll().first() shouldBe emptyList()
+        } finally {
+            dependencies.close()
+        }
     }
 
     "createAppDependencies reports not-first-run and does not seed once a currency is set" {
@@ -23,16 +26,22 @@ class AppDependenciesTest : StringSpec({
         SettingsDao(database.settingsQueries).setDefaultCurrency(Currency.EUR)
 
         val dependencies = createAppDependencies(driver)
-
-        dependencies.firstRun shouldBe false
-        AccountDao(dependencies.database.accountQueries).getAll().first() shouldBe emptyList()
+        try {
+            dependencies.firstRun shouldBe false
+            AccountDao(dependencies.database.accountQueries).getAll().first() shouldBe emptyList()
+        } finally {
+            dependencies.close()
+        }
     }
 
     "screen ViewModels are created on first access" {
         val dependencies = createAppDependencies(createTestSqlDriver())
-
-        dependencies.ledgerViewModelIfCreated() shouldBe null
-        val ledger = dependencies.ledgerViewModel
-        dependencies.ledgerViewModelIfCreated() shouldBe ledger
+        try {
+            dependencies.ledgerViewModelIfCreated() shouldBe null
+            val ledger = dependencies.ledgerViewModel
+            dependencies.ledgerViewModelIfCreated() shouldBe ledger
+        } finally {
+            dependencies.close()
+        }
     }
 })

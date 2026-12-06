@@ -70,18 +70,12 @@ class FirstRunScreenTest : StringSpec({
     }
 
     "the categories step shows the sample categories a fresh install starts with" {
-        runFirstRunTest {
-            setContent {
-                FirstRunScreen(onComplete = { _, _, _, _, _ -> })
-            }
+        runComposeUiTest {
+            setContent { CategoriesStep() }
 
-            advance(3)
-
-            onNodeWithText("Set up your categories").assertIsDisplayed()
             onNodeWithText(
                 "Linden starts with a few sample categories. You can add or edit them at any time in Settings.",
-            )
-                .assertIsDisplayed()
+            ).assertIsDisplayed()
             listOf("Groceries", "Car", "Bills", "Salary", "Interest", "Dividends").forEach {
                 onNodeWithText(it).assertIsDisplayed()
             }
@@ -95,6 +89,7 @@ class FirstRunScreenTest : StringSpec({
             }
 
             advance(3)
+            onNodeWithText("Set up your categories").assertIsDisplayed()
             onNodeWithTag("firstRunBack").performClick()
 
             onNodeWithText("Set up your accounts").assertIsDisplayed()
@@ -165,22 +160,7 @@ class FirstRunScreenTest : StringSpec({
         }
     }
 
-    "completes with the selected currency from the combined screen" {
-        runFirstRunTest {
-            var completed: Currency? = null
-            setContent {
-                FirstRunScreen { _, currency, _, _, _ -> completed = currency }
-            }
-
-            advance()
-            onNodeWithTag("firstRunCurrency-CHF").performClick()
-            advance(3)
-
-            completed shouldBe Currency.CHF
-        }
-    }
-
-    "completes with the selected language and theme" {
+    "completes with the selected language, currency and theme" {
         runFirstRunTest {
             var completed: Triple<AppLanguage, Currency, ThemeMode>? = null
             setContent {
@@ -190,30 +170,16 @@ class FirstRunScreenTest : StringSpec({
             }
 
             advance()
+            onNodeWithTag("firstRunCurrency-CHF").performClick()
             onNodeWithTag("firstRunLanguage-FRENCH").performClick()
-            onNodeWithTag("firstRunTheme-DARK").performClick()
-            advance(3)
-
-            completed shouldBe Triple(AppLanguage.FRENCH, Currency.USD, ThemeMode.DARK)
-        }
-    }
-
-    "completes with the AMOLED theme" {
-        runFirstRunTest {
-            var completed: ThemeMode? = null
-            setContent {
-                FirstRunScreen { _, _, theme, _, _ -> completed = theme }
-            }
-
-            advance()
             onNodeWithTag("firstRunTheme-AMOLED").performClick()
             advance(3)
 
-            completed shouldBe ThemeMode.AMOLED
+            completed shouldBe Triple(AppLanguage.FRENCH, Currency.CHF, ThemeMode.AMOLED)
         }
     }
 
-    "picking a language previews it immediately" {
+    "picking a language previews it and renders the screen in it immediately" {
         runFirstRunTest {
             setContent {
                 FirstRunScreen(onComplete = { _, _, _, _, _ -> })
@@ -223,18 +189,6 @@ class FirstRunScreenTest : StringSpec({
             onNodeWithTag("firstRunLanguage-FRENCH").performClick()
 
             onNodeWithText("Continuer").assertIsDisplayed()
-        }
-    }
-
-    "the combined screen renders in the picked language" {
-        runFirstRunTest {
-            setContent {
-                FirstRunScreen(onComplete = { _, _, _, _, _ -> })
-            }
-
-            advance()
-            onNodeWithTag("firstRunLanguage-FRENCH").performClick()
-
             onNodeWithText("Personnalisez").assertIsDisplayed()
             onNodeWithText("Choisissez votre devise").assertIsDisplayed()
             onNodeWithText("Choisissez votre thème").assertIsDisplayed()
@@ -363,7 +317,7 @@ class FirstRunScreenTest : StringSpec({
         }
     }
 
-    "payment capture is introduced with its grant on its own step when supported" {
+    "payment capture is introduced with its grant and setup steps on its own step" {
         runFirstRunTest {
             var opened = false
             setContent {
@@ -378,6 +332,16 @@ class FirstRunScreenTest : StringSpec({
             onNodeWithTag("firstRunCaptureAccess").assertIsDisplayed()
             onNodeWithTag("firstRunCaptureFind").assertIsDisplayed()
             onNodeWithTag("firstRunCaptureAllowed").assertDoesNotExist()
+            onNodeWithText("How it works").assertIsDisplayed()
+            onNodeWithText("Grant access to Linden.").assertIsDisplayed()
+            onNodeWithText("Finish setup.").assertIsDisplayed()
+            onNodeWithText(
+                "Open Settings → Payment capture, tap Add app, pick a banking app, " +
+                    "then choose the account its payments post to.",
+            ).assertIsDisplayed()
+            onNodeWithText("You can add or remove apps any time in Settings → Payment capture.")
+                .assertIsDisplayed()
+            onNodeWithTag("firstRunCaptureChooseApps").assertDoesNotExist()
 
             onNodeWithTag("firstRunCaptureAccess").performClick()
 
@@ -403,47 +367,7 @@ class FirstRunScreenTest : StringSpec({
         }
     }
 
-    "granted notification access replaces the button with its state" {
-        runFirstRunTest {
-            setContent {
-                FirstRunScreen(
-                    onComplete = { _, _, _, _, _ -> },
-                    access = access(supported = true, granted = true),
-                )
-            }
-
-            advance(4)
-            onNodeWithTag("firstRunCaptureAllowed").assertIsDisplayed()
-            onNodeWithTag("firstRunCaptureAccess").assertDoesNotExist()
-            onNodeWithTag("firstRunCaptureFind").assertDoesNotExist()
-        }
-    }
-
-    "the capture step explains the setup and how apps are added" {
-        runFirstRunTest {
-            setContent {
-                FirstRunScreen(
-                    onComplete = { _, _, _, _, _ -> },
-                    access = access(supported = true),
-                )
-            }
-
-            advance(4)
-
-            onNodeWithText("How it works").assertIsDisplayed()
-            onNodeWithText("Grant access to Linden.").assertIsDisplayed()
-            onNodeWithText("Finish setup.").assertIsDisplayed()
-            onNodeWithText(
-                "Open Settings → Payment capture, tap Add app, pick a banking app, " +
-                    "then choose the account its payments post to.",
-            ).assertIsDisplayed()
-            onNodeWithText("You can add or remove apps any time in Settings → Payment capture.")
-                .assertIsDisplayed()
-            onNodeWithTag("firstRunCaptureChooseApps").assertDoesNotExist()
-        }
-    }
-
-    "choose apps now completes setup and asks for payment capture" {
+    "granted access offers choose apps now, which completes setup and opens capture" {
         runFirstRunTest {
             var completed: Triple<AppLanguage, Currency, ThemeMode>? = null
             var openCapture: Boolean? = null
@@ -458,6 +382,9 @@ class FirstRunScreenTest : StringSpec({
             }
 
             advance(4)
+            onNodeWithTag("firstRunCaptureAllowed").assertIsDisplayed()
+            onNodeWithTag("firstRunCaptureAccess").assertDoesNotExist()
+            onNodeWithTag("firstRunCaptureFind").assertDoesNotExist()
             onNodeWithTag("firstRunCaptureChooseApps").performClick()
 
             completed shouldBe Triple(AppLanguage.ENGLISH, Currency.USD, ThemeMode.SYSTEM)

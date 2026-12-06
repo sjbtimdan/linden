@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -58,6 +59,20 @@ import org.sjbtimdan.linden.util.FlowPolicy
 /** Dispatcher created by [onTestMain] for the running test; null outside one. */
 private var testDispatcher: CoroutineDispatcher? = null
 
+/** Scopes created by test helpers; cancelled before the test's Main dispatcher is reset. */
+private val testScopes = mutableListOf<CoroutineScope>()
+
+/** Cleanup hooks registered during a test, run before the Main dispatcher is reset. */
+private val testCleanups = mutableListOf<() -> Unit>()
+
+private fun testScope(): CoroutineScope =
+    CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { testScopes += it }
+
+/** Registers [action] to run when the enclosing [onTestMain] test finishes. */
+fun onTestCleanup(action: () -> Unit) {
+    testCleanups += action
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 fun onTestMain(block: suspend () -> Unit) {
     val dispatcher = UnconfinedTestDispatcher()
@@ -66,6 +81,10 @@ fun onTestMain(block: suspend () -> Unit) {
     try {
         runBlocking { block() }
     } finally {
+        testCleanups.forEach { it() }
+        testCleanups.clear()
+        testScopes.forEach { it.cancel() }
+        testScopes.clear()
         testDispatcher = null
         Dispatchers.resetMain()
     }
@@ -93,7 +112,7 @@ fun testFlowPolicy(): FlowPolicy = FlowPolicy(
 internal fun testRatesProvider(settingsDao: SettingsDao, fxRateDao: FxRateDao): RatesFlowProvider = RatesFlowProvider(
     settingsDao,
     FxRatesRepository(fxRateDao, FakeFxRatesSource(), clock = FakeClock()),
-    CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+    testScope(),
     testFlowPolicy().started,
 )
 
@@ -103,7 +122,7 @@ internal fun testRatesProvider(settingsDao: SettingsDao, fxRateDao: FxRateDao): 
  * composition root wiring); the flow collects on the test's Main dispatcher.
  */
 internal fun testAllEntries(entryDao: EntryDao): StateFlow<List<Entry>> = entryDao.getAll()
-    .stateIn(CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), SharingStarted.Eagerly, emptyList())
+    .stateIn(testScope(), SharingStarted.Eagerly, emptyList())
 
 @OptIn(ExperimentalTestApi::class)
 fun withApp(
@@ -112,20 +131,24 @@ fun withApp(
     block: suspend ComposeUiTest.(AppDependencies) -> Unit,
 ) {
     onTestMain {
-        runComposeUiTest {
-            val database = lindenDatabase()
-            if (ratesSeen) SettingsDao(database.settingsQueries).setRatesSeen(true)
-            val dependencies = AppDependencies(
-                database = database,
-                initialTheme = ThemeMode.SYSTEM,
-                initialCurrency = Currency.CHF,
-                initialHideEntryTotal = false,
-                initialLanguage = AppLanguage.SYSTEM,
-                firstRun = false,
-                fxRatesSource = fxRatesSource,
-                flowPolicy = testFlowPolicy(),
-            )
-            block(dependencies)
+        val database = lindenDatabase()
+        if (ratesSeen) SettingsDao(database.settingsQueries).setRatesSeen(true)
+        val dependencies = AppDependencies(
+            database = database,
+            initialTheme = ThemeMode.SYSTEM,
+            initialCurrency = Currency.CHF,
+            initialHideEntryTotal = false,
+            initialLanguage = AppLanguage.SYSTEM,
+            firstRun = false,
+            fxRatesSource = fxRatesSource,
+            flowPolicy = testFlowPolicy(),
+        )
+        try {
+            runComposeUiTest { block(dependencies) }
+        } finally {
+            // Cancel the app scope so collectors do not outlive the test's Main
+            // dispatcher (which onTestMain resets for the next test).
+            dependencies.close()
         }
     }
 }

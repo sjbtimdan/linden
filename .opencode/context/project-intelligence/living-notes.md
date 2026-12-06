@@ -17,7 +17,7 @@
 | No migration path yet — the first post-release schema change must add a `.sqm` | Schema is v1 with no `.sqm` files. The pre-release workaround (delete `~/.linden/linden.db`, reinstall the app) would wipe a published user's ledger, and Auto Backup is off | High (when triggered) | At the first actual DDL change, ship `Schema.version = 2` + `migrations/2.sqm` + a v1→v2 migration test — never delete a shipped user's DB |
 | Android DB with a newer schema opened by an older app | `DatabaseDriverFactory` (androidMain) overrides `onDowngrade` to no-op, so the DB opens but keeps its newer columns, re-stamped to the older `user_version`. With a single schema version this only matters across unreleased dev builds | Low | Reinstall the debug app |
 | `:shared` Android compiles via `compileAndroidMain`, not `compileDebugKotlin` | Confusing for new devs | Low | Documented in AGENTS.md |
-| Kover coverage only on JVM variant | Android target runs device tests only | Low | `koverVerifyJvm` (50% min) runs as part of `check` |
+| Kover coverage only on JVM variant | Android target runs device tests only | Low | `koverVerifyJvm` (50% min) runs for `check -Pcoverage` (CI); local `check`/`fastCheck` skip instrumentation |
 | FX history is never stored | `FxRateEntity` is keyed `(baseCurrency, quoteCurrency)` and overwritten on refresh, so past periods convert at today's rate | Medium | See `decisions-log.md` → "Historical FX Rates and Frankfurter v1 vs v2" |
 
 ### Technical Debt Details
@@ -67,6 +67,7 @@
 - **`formatAmountCompact` not parseable** - Can't pre-fill edit fields with it
 
 ### Lessons Learned
+- **Coverage instrumentation is opt-in (2026-12-06)** - Kover roughly doubles test time (jvmTest 55.5s → 30.6s on 6 forks; summed class time 231s → 145s). Local `./gradlew check`/`fastCheck` skip it; CI runs `./gradlew check -Pcoverage` to enforce the 50% `koverVerifyJvm` gate, and any `kover*` task opts in. Compose-heavy specs dominate (`AppTest`, `FirstRunScreenTest`, `LedgerScreenTest`, `AccountListScreenTest`): prefer one scene per test with several assertions, and close `AppDependencies`/test collector scopes in `finally` (the `onTestMain` harness does this) or leaked collectors fire after `Dispatchers.resetMain()` and surface as `UnsupportedOperationException`.
 - **Money is always integer minor units** - Never `Double`/`BigDecimal`; `ArchitectureInvariantsTest` fails on a `Double`/`Float`/`BigDecimal` field in `model/` or a `REAL` column in any `.sq` (`FxRate` is the documented exception)
 - **`formatAmountCompact` is display-only** - `parseAmount` can't parse "1.25m"
 - **`compileAndroidMain` for `:shared`** - `compileDebugKotlin` only exists on `:androidApp`
