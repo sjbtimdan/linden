@@ -111,6 +111,28 @@ class EntryPointChromeTest : StringSpec({
         }
     }
 
+    "hero card opens budgets" {
+        withEntryPoint(clock = FakeClock()) { entryDao, accountDao, categoryDao, viewModel ->
+            accountDao.create("Main", Currency.CHF, initialBalance = 12_345)
+            categoryDao.create("Groceries", CategoryType.Expense)
+            val main = accountDao.getAll().first().first()
+            val groceries = categoryDao.getAll().first().first()
+            entryDao.create(ExpenseEntry(0, groceries, "Coffee", main, 450, createdAt = TEST_NOW))
+
+            var navigatedToBudgets = false
+            setContent {
+                EntryPoint(
+                    viewModel = viewModel,
+                    onNavigateToBudgets = { navigatedToBudgets = true },
+                )
+            }
+
+            onNodeWithTag("entryBudgetsAction").performClick()
+
+            navigatedToBudgets shouldBe true
+        }
+    }
+
     "expense is the default selected type" {
         withEntryPoint(clock = FakeClock()) { viewModel ->
             setContent {

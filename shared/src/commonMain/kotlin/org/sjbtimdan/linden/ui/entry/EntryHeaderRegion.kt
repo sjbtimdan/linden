@@ -17,6 +17,7 @@ internal fun EntryHeaderRegion(
     compact: Boolean,
     onSetRates: () -> Unit,
     onNavigateToInsights: () -> Unit,
+    onNavigateToBudgets: () -> Unit,
 ) {
     val hasEntries by viewModel.totals.hasEntries.collectAsState()
     val totalMinor by viewModel.totals.totalMinor.collectAsState()
@@ -33,6 +34,7 @@ internal fun EntryHeaderRegion(
             compact = compact,
             onToggleHidden = { viewModel.setHideTotal(!hideTotal) },
             onNavigateToInsights = onNavigateToInsights,
+            onNavigateToBudgets = onNavigateToBudgets,
         )
     }
 

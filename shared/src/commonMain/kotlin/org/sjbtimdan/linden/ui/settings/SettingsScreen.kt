@@ -12,11 +12,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -49,8 +47,6 @@ import org.sjbtimdan.linden.resources.nav_settings
 import org.sjbtimdan.linden.resources.settings_default_currency
 import org.sjbtimdan.linden.resources.settings_hide_totals
 import org.sjbtimdan.linden.resources.settings_language
-import org.sjbtimdan.linden.resources.settings_nav_budgets
-import org.sjbtimdan.linden.resources.settings_nav_insights
 import org.sjbtimdan.linden.resources.settings_nav_rates
 import org.sjbtimdan.linden.resources.settings_privacy
 import org.sjbtimdan.linden.resources.settings_theme
@@ -72,8 +68,6 @@ fun SettingsScreen(
     onNavigateToCategories: () -> Unit = {},
     onNavigateToAccounts: () -> Unit = {},
     onNavigateToRates: () -> Unit = {},
-    onNavigateToBudgets: () -> Unit = {},
-    onNavigateToInsights: () -> Unit = {},
     onNavigateToCapture: () -> Unit = {},
     pickImportFile: (() -> Unit)? = null,
     pickBackupFile: (() -> Unit)? = null,
@@ -137,18 +131,6 @@ fun SettingsScreen(
                 icon = Icons.Filled.Person,
                 label = stringResource(Res.string.common_accounts),
                 onClick = onNavigateToAccounts,
-            )
-            HorizontalDivider()
-            SettingsNavRow(
-                icon = Icons.Filled.Savings,
-                label = stringResource(Res.string.settings_nav_budgets),
-                onClick = onNavigateToBudgets,
-            )
-            HorizontalDivider()
-            SettingsNavRow(
-                icon = Icons.Filled.BarChart,
-                label = stringResource(Res.string.settings_nav_insights),
-                onClick = onNavigateToInsights,
             )
             HorizontalDivider()
             SettingsNavRow(

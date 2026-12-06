@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,6 +43,7 @@ import org.sjbtimdan.linden.resources.Res
 import org.sjbtimdan.linden.resources.entry_hide_total
 import org.sjbtimdan.linden.resources.entry_show_total
 import org.sjbtimdan.linden.resources.entry_total_balance
+import org.sjbtimdan.linden.resources.settings_nav_budgets
 import org.sjbtimdan.linden.resources.settings_nav_insights
 import org.sjbtimdan.linden.ui.theme.lindenColors
 
@@ -67,6 +69,7 @@ internal fun TotalBalanceCard(
     compact: Boolean,
     onToggleHidden: () -> Unit,
     onNavigateToInsights: () -> Unit = {},
+    onNavigateToBudgets: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colors = lindenColors()
@@ -140,6 +143,7 @@ internal fun TotalBalanceCard(
                 accentColor = colors.heroAccent,
                 onToggleHidden = onToggleHidden,
                 onNavigateToInsights = onNavigateToInsights,
+                onNavigateToBudgets = onNavigateToBudgets,
             )
         }
     }
@@ -154,6 +158,7 @@ private fun ExpandedTotalContent(
     accentColor: Color,
     onToggleHidden: () -> Unit,
     onNavigateToInsights: () -> Unit,
+    onNavigateToBudgets: () -> Unit,
 ) {
     Column(
         modifier = Modifier.padding(start = HeroPadding, top = 12.dp, end = 10.dp, bottom = 20.dp),
@@ -165,6 +170,7 @@ private fun ExpandedTotalContent(
                 color = contentColor.copy(alpha = HERO_LABEL_ALPHA),
                 modifier = Modifier.weight(1f),
             )
+            HeroBudgetsButton(contentColor = contentColor, onNavigateToBudgets = onNavigateToBudgets)
             HeroInsightsButton(contentColor = contentColor, onNavigateToInsights = onNavigateToInsights)
             HeroEyeButton(hidden = hidden, contentColor = contentColor, onToggleHidden = onToggleHidden)
         }
@@ -252,6 +258,23 @@ private fun CompactTotalRow(
             }
         }
         HeroEyeButton(hidden = hidden, contentColor = contentColor, onToggleHidden = onToggleHidden)
+    }
+}
+
+@Composable
+private fun HeroBudgetsButton(contentColor: Color, onNavigateToBudgets: () -> Unit) {
+    IconButton(
+        onClick = onNavigateToBudgets,
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(contentColor.copy(alpha = HERO_BUTTON_ALPHA))
+            .testTag("entryBudgetsAction"),
+    ) {
+        Icon(
+            imageVector = Icons.Filled.AttachMoney,
+            contentDescription = stringResource(Res.string.settings_nav_budgets),
+            tint = contentColor,
+        )
     }
 }
 

@@ -227,6 +227,7 @@ fun App(
                                             viewModel = entryViewModel,
                                             onNavigateToRates = { openSubScreen(Screen.Rates) },
                                             onNavigateToInsights = { openSubScreen(Screen.Insights) },
+                                            onNavigateToBudgets = { openSubScreen(Screen.Budgets) },
                                             ratesWarning = ratesWarning,
                                             captureViewModel = capturedPaymentsViewModel,
                                             setupComplete = setupComplete,
@@ -237,8 +238,6 @@ fun App(
                                             onNavigateToCategories = { openSubScreen(Screen.CategoryList) },
                                             onNavigateToAccounts = { openSubScreen(Screen.AccountList) },
                                             onNavigateToRates = { openSubScreen(Screen.Rates) },
-                                            onNavigateToBudgets = { openSubScreen(Screen.Budgets) },
-                                            onNavigateToInsights = { openSubScreen(Screen.Insights) },
                                             onNavigateToCapture = { openSubScreen(Screen.CaptureSettings) },
                                         )
                                     }

@@ -166,36 +166,6 @@ class SettingsScreenTest : StringSpec({
         }
     }
 
-    "clicking Budgets row triggers navigation" {
-        withSettingsViewModel { viewModel ->
-            var navigatedToBudgets = false
-
-            setContent {
-                SettingsScreen(
-                    viewModel = viewModel,
-                    onNavigateToBudgets = { navigatedToBudgets = true },
-                )
-            }
-            onNodeWithText("Budgets").performClick()
-            navigatedToBudgets shouldBe true
-        }
-    }
-
-    "clicking Insights row triggers navigation" {
-        withSettingsViewModel { viewModel ->
-            var navigatedToInsights = false
-
-            setContent {
-                SettingsScreen(
-                    viewModel = viewModel,
-                    onNavigateToInsights = { navigatedToInsights = true },
-                )
-            }
-            onNodeWithText("Insights").performClick()
-            navigatedToInsights shouldBe true
-        }
-    }
-
     "clicking Import in the confirmation dialog triggers the file picker" {
         withSettingsViewModel { viewModel ->
             var pickerInvoked = false

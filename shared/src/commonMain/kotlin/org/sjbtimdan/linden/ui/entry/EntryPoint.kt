@@ -57,6 +57,7 @@ fun EntryPoint(
     viewModel: EntryPointViewModel,
     onNavigateToRates: () -> Unit = {},
     onNavigateToInsights: () -> Unit = {},
+    onNavigateToBudgets: () -> Unit = {},
     ratesWarning: RatesWarning? = null,
     captureViewModel: CapturedPaymentsViewModel? = null,
     // First-run setup just finished somewhere the user could not see the app:
@@ -232,6 +233,7 @@ fun EntryPoint(
                 compact = draftTouched,
                 onSetRates = onNavigateToRates,
                 onNavigateToInsights = onNavigateToInsights,
+                onNavigateToBudgets = onNavigateToBudgets,
             )
 
             if (showFirstEntryCoach) {
