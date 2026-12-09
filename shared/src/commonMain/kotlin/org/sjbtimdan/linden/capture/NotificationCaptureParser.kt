@@ -5,6 +5,12 @@ import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.EntryType
 import org.sjbtimdan.linden.ui.entry.parseAmount
 
+/** Outcome of parsing a notification: a capture, or the reason it was skipped. */
+internal sealed interface ParseResult {
+    data class Parsed(val capture: ParsedCapture) : ParseResult
+    data class Skipped(val reason: String) : ParseResult
+}
+
 /**
  * Parses a payment notification into a [ParsedCapture], or null when the text
  * is not a payment. Deliberately conservative — everything accepted here is
@@ -20,37 +26,44 @@ import org.sjbtimdan.linden.ui.entry.parseAmount
  * [searchText] is the text [captureSearchText] extracts; a caller that
  * retained it on the capture passes it in rather than recomputing it.
  */
-internal fun parseCaptureText(searchText: String, notification: CaptureNotification): ParsedCapture? {
-    if (searchText.isEmpty()) return null
+internal fun parseCaptureText(searchText: String, notification: CaptureNotification): ParsedCapture? =
+    (parseCapture(searchText, notification) as? ParseResult.Parsed)?.capture
+
+/** [parseCaptureText], but reports why a non-payment was skipped so the caller can log it. */
+internal fun parseCapture(searchText: String, notification: CaptureNotification): ParseResult {
+    if (searchText.isEmpty()) return ParseResult.Skipped("empty text")
     val body = notification.bigText?.takeIf { it.isNotBlank() }
         ?: notification.text?.takeIf { it.isNotBlank() }
     val lower = searchText.lowercase()
-    if (OTP_KEYWORDS.containsAnyWord(lower)) return null
-    if (DECLINED_KEYWORDS.containsAnyWord(lower)) return null
+    if (OTP_KEYWORDS.containsAnyWord(lower)) return ParseResult.Skipped("otp")
+    if (DECLINED_KEYWORDS.containsAnyWord(lower)) return ParseResult.Skipped("declined")
 
-    val match = amountMatches(searchText).firstOrNull() ?: return null
+    val match = amountMatches(searchText).firstOrNull() ?: return ParseResult.Skipped("no amount")
     val description = (body ?: notification.title.orEmpty())
         .replace('\n', ' ')
         .trim()
         .take(DESCRIPTION_MAX_LENGTH)
-    return ParsedCapture(
-        amountMinor = match.amountMinor,
-        currency = match.currency,
-        description = description,
-        type = direction(match.sign, lower),
+    return ParseResult.Parsed(
+        ParsedCapture(
+            amountMinor = match.amountMinor,
+            currency = match.currency,
+            description = description,
+            type = direction(match.sign, lower),
+        ),
     )
 }
 
-/** The text an amount is parsed from: title, body and subtext joined on one line. */
-internal fun captureSearchText(notification: CaptureNotification): String {
-    val body = notification.bigText?.takeIf { it.isNotBlank() }
-        ?: notification.text?.takeIf { it.isNotBlank() }
-    return listOfNotNull(notification.title, body, notification.subText)
+/**
+ * The text an amount is parsed from: title, short text, expanded text and
+ * subtext joined on one line. Both the short and expanded text are searched, so
+ * an amount in either field is found.
+ */
+internal fun captureSearchText(notification: CaptureNotification): String =
+    listOfNotNull(notification.title, notification.text, notification.bigText, notification.subText)
         .filter { it.isNotBlank() }
         .joinToString(" ")
         .replace('\n', ' ')
         .trim()
-}
 
 private const val DESCRIPTION_MAX_LENGTH = 140
 

@@ -3,7 +3,7 @@ package org.sjbtimdan.linden.capture
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import org.sjbtimdan.linden.data.SettingsDao
 import org.sjbtimdan.linden.data.lindenDatabase
 import org.sjbtimdan.linden.model.Currency
@@ -99,9 +99,9 @@ class CaptureIngestTest : StringSpec({
         repository.setRule(CaptureRule(BANK, accountId = 7))
         val ingest = ingest(repository)
 
-        ingest.process(candidate()) shouldNotBe null
+        ingest.process(candidate()).shouldBeInstanceOf<CaptureResult.Captured>()
 
-        ingest.process(candidate()) shouldBe null
+        ingest.process(candidate()) shouldBe CaptureResult.Skipped("already processed")
         repository.pending().size shouldBe 1
     }
 
@@ -110,17 +110,25 @@ class CaptureIngestTest : StringSpec({
         repository.setRule(CaptureRule(BANK, accountId = 7))
         val otp = candidate(content = CaptureNotification(title = "Your code", text = "OTP CHF 12.50"))
 
-        ingest(repository).process(otp) shouldBe null
+        ingest(repository).process(otp) shouldBe CaptureResult.Skipped("otp")
 
         repository.pending().shouldBeEmpty()
         repository.processedNotifications() shouldBe null
+    }
+
+    "process reports why an amountless notification is skipped" {
+        val repository = newRepository()
+        repository.setRule(CaptureRule(BANK, accountId = 7))
+        val noAmount = candidate(content = CaptureNotification(title = "Paid", text = "Paid at Coop"))
+
+        ingest(repository).process(noAmount) shouldBe CaptureResult.Skipped("no amount")
     }
 
     "a disabled rule blocks processing" {
         val repository = newRepository()
         repository.setRule(CaptureRule(BANK, accountId = 7, enabled = false))
 
-        ingest(repository).process(candidate()) shouldBe null
+        ingest(repository).process(candidate()) shouldBe CaptureResult.Skipped("not allowlisted")
 
         repository.pending().shouldBeEmpty()
     }
@@ -186,8 +194,8 @@ class CaptureIngestTest : StringSpec({
         val first = candidate(key = "same", content = CaptureNotification("Paid", "CHF 12.50 at Coop"))
         val second = candidate(key = "same", content = CaptureNotification("Paid", "CHF 8.00 at Migros"))
 
-        ingest.process(first) shouldNotBe null
-        ingest.process(second) shouldNotBe null
+        ingest.process(first).shouldBeInstanceOf<CaptureResult.Captured>()
+        ingest.process(second).shouldBeInstanceOf<CaptureResult.Captured>()
 
         repository.pending().size shouldBe 2
     }

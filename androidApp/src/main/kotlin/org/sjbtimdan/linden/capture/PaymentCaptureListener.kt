@@ -56,19 +56,22 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
     }
 
     override fun onListenerConnected() {
-        Log.i(TAG, "Listener connected")
         connected = this
         connectionGeneration++
+        appContext = applicationContext
+        startPeriodicRecovery(applicationContext)
         applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putLong(KEY_LAST_CONNECTED, System.currentTimeMillis())
             .apply()
+        dumpEventLog(applicationContext)
+        recordEvent(applicationContext, "listener connected")
         recoverActive()
     }
 
     override fun onListenerDisconnected() {
-        Log.i(TAG, "Listener disconnected")
         if (connected === this) connected = null
+        recordEvent(applicationContext, "listener disconnected")
         // The system dropped this registration (or is dropping it for our own
         // restart). Asking again re-enables a snoozed component and rebinds it;
         // a listener the user turned off stays off, because the system denies
@@ -95,9 +98,11 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
         activeNotifications
         true
     } catch (_: SecurityException) {
+        recordEvent(applicationContext, "probe failed: SecurityException (registration dropped)")
         false
     } catch (e: Exception) {
         Log.w(TAG, "Cannot probe the listener registration", e)
+        recordEvent(applicationContext, "probe failed: ${e.javaClass.simpleName}")
         false
     }
 
@@ -141,7 +146,8 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
                 .filter { it.packageName in allowed }
                 .mapNotNull { it.toCandidate() }
             val result = ingest.catchUp(candidates)
-            result.seeded?.let { Log.i(TAG, "Seeded $it active notifications") }
+            result.seeded?.let { recordEvent(applicationContext, "catch-up: seeded $it notifications") }
+            if (result.imported > 0) recordEvent(applicationContext, "catch-up: recovered ${result.imported}")
         }
     }
 
@@ -154,7 +160,14 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
         retrying(label = sbn.packageName) { ingest ->
             if (!ingest.isAllowed(sbn.packageName)) return@retrying
             val candidate = sbn.toCandidate() ?: return@retrying
-            ingest.process(candidate)
+            recordEvent(applicationContext, "posted ${candidate.packageName} key=${candidate.key}")
+            when (val result = ingest.process(candidate)) {
+                is CaptureResult.Captured ->
+                    recordEvent(applicationContext, "captured ${candidate.packageName}")
+
+                is CaptureResult.Skipped ->
+                    recordEvent(applicationContext, "skipped ${candidate.packageName}: ${result.reason}")
+            }
         }
     }
 
@@ -229,6 +242,11 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
         private const val RECONNECT_POLL_MILLIS = 100L
         private const val RESTART_ATTEMPTS = 3
 
+        /** How often the process re-probes the listener so a silently dropped registration is revived. */
+        private const val PERIODIC_RECOVERY_INTERVAL_MILLIS = 30_000L
+
+        private const val KEY_EVENT_LOG = "eventLog"
+
         @Volatile
         private var connected: PaymentCaptureListener? = null
 
@@ -243,6 +261,11 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
 
         @Volatile
         private var driver: SqlDriver? = null
+
+        @Volatile
+        private var periodicRecoveryStarted = false
+
+        private var eventLog: CaptureEventLog? = null
 
         private val lock = Any()
         private val recoveryLock = Mutex()
@@ -265,11 +288,58 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
         fun recover(context: Context) {
             val app = context.applicationContext
             appContext = app
+            startPeriodicRecovery(app)
+            recoveryScope.launch { runRecovery(app) }
+        }
+
+        /** One recovery pass: probe the listener and re-scan or restart it. */
+        private suspend fun runRecovery(context: Context) {
+            if (!isListenerAccessGranted(context)) return
+            recoveryLock.withLock { recovery.recover() }
+        }
+
+        /**
+         * Starts a process-wide loop that re-runs recovery every
+         * [PERIODIC_RECOVERY_INTERVAL_MILLIS]. Recovery otherwise runs only on
+         * ON_RESUME and on disconnect, so while the app stays foreground a
+         * registration the system silently dropped goes unnoticed and every later
+         * notification is missed until the next resume. The loop lives on
+         * [recoveryScope], so it keeps probing while the process is alive.
+         */
+        private fun startPeriodicRecovery(context: Context) {
+            if (periodicRecoveryStarted) return
+            periodicRecoveryStarted = true
             recoveryScope.launch {
-                if (!isListenerAccessGranted(app)) return@launch
-                recoveryLock.withLock { recovery.recover() }
+                while (true) {
+                    delay(PERIODIC_RECOVERY_INTERVAL_MILLIS)
+                    runRecovery(context)
+                }
             }
         }
+
+        /** Records one diagnostic event to logcat and the persisted ring. */
+        private fun recordEvent(context: Context, message: String) {
+            Log.i(TAG, "capture: $message")
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            synchronized(lock) {
+                val log = loadEventLog(prefs.getString(KEY_EVENT_LOG, null))
+                log.record(CaptureEvent(System.currentTimeMillis(), message))
+                prefs.edit().putString(KEY_EVENT_LOG, log.toJson()).apply()
+            }
+        }
+
+        /** Writes the persisted history to logcat so it survives a reconnect. */
+        private fun dumpEventLog(context: Context) {
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val events = synchronized(lock) {
+                loadEventLog(prefs.getString(KEY_EVENT_LOG, null)).snapshot()
+            }
+            events.forEach { Log.i(TAG, "history: ${it.atMillis} ${it.message}") }
+        }
+
+        /** The cached ring, or the one decoded from [raw]; only called while holding [lock]. */
+        private fun loadEventLog(raw: String?): CaptureEventLog =
+            eventLog ?: CaptureEventLog.fromJson(raw).also { eventLog = it }
 
         /**
          * Replaces a listener the system registers as enabled but no longer
@@ -285,6 +355,7 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
             val context = appContext ?: return
             val component = ComponentName(context, PaymentCaptureListener::class.java)
             val generation = connectionGeneration
+            recordEvent(context, "restart: begin (${describeInactivity(context)})")
             Log.w(TAG, "Listener not connected (${describeInactivity(context)}); restarting it")
             unbindRegistration(component)
             delay(RESTART_SETTLE_MILLIS)
@@ -295,11 +366,13 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
                     Log.w(TAG, "Cannot rebind the listener", e)
                 }
                 if (awaitReconnect(generation)) {
+                    recordEvent(context, "restart: reconnected")
                     Log.i(TAG, "Listener restarted")
                     return
                 }
                 if (attempt < RESTART_ATTEMPTS - 1) delay(RESTART_SETTLE_MILLIS)
             }
+            recordEvent(context, "restart: did not reconnect")
             Log.w(TAG, "Listener did not come back after a restart")
             appLogger.report(
                 AppFailure.CaptureRecoveryFailed,

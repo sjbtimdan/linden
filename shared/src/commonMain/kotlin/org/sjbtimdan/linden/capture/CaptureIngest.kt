@@ -40,6 +40,12 @@ data class CaptureCatchUpResult(
     val seeded: Int? = null,
 )
 
+/** Outcome of ingesting one notification: a capture, or the reason it was skipped. */
+sealed interface CaptureResult {
+    data class Captured(val capture: PendingCapture) : CaptureResult
+    data class Skipped(val reason: String) : CaptureResult
+}
+
 /**
  * Turns allowlisted notifications into pending captures and remembers the
  * fingerprints of the versions already handled, so a reconnect or a re-post can
@@ -61,16 +67,20 @@ class CaptureIngest(
         repository.rules().filter { it.enabled }.mapTo(HashSet()) { it.packageName }
 
     /**
-     * Handles [candidate]. Returns the pending capture it created, or null when
-     * the app is not allowlisted, the notification is not a payment, or this
-     * version was already handled.
+     * Handles [candidate]. Returns the capture it created, or the reason it was
+     * skipped: not allowlisted, already processed, or not a payment.
      */
-    suspend fun process(candidate: CaptureCandidate): PendingCapture? {
-        if (!isAllowed(candidate.packageName)) return null
+    suspend fun process(candidate: CaptureCandidate): CaptureResult {
+        if (!isAllowed(candidate.packageName)) return CaptureResult.Skipped("not allowlisted")
         val fingerprint = fingerprint(candidate)
-        if (repository.processedNotifications()?.contains(fingerprint) == true) return null
+        if (repository.processedNotifications()?.contains(fingerprint) == true) {
+            return CaptureResult.Skipped("already processed")
+        }
         val searchText = captureSearchText(candidate.content)
-        val parsed = parseCaptureText(searchText, candidate.content) ?: return null
+        val parsed = when (val result = parseCapture(searchText, candidate.content)) {
+            is ParseResult.Skipped -> return CaptureResult.Skipped(result.reason)
+            is ParseResult.Parsed -> result.capture
+        }
         val capture = PendingCapture(
             packageName = candidate.packageName,
             amountMinor = parsed.amountMinor,
@@ -83,7 +93,7 @@ class CaptureIngest(
         )
         if (!repository.containsPending(capture)) repository.addPending(capture)
         repository.rememberProcessed(listOf(fingerprint))
-        return capture
+        return CaptureResult.Captured(capture)
     }
 
     /**
@@ -104,7 +114,7 @@ class CaptureIngest(
         var imported = 0
         for (candidate in recent) {
             if (fingerprint(candidate) in processed) continue
-            if (process(candidate) != null) imported++
+            if (process(candidate) is CaptureResult.Captured) imported++
         }
         return CaptureCatchUpResult(imported = imported)
     }

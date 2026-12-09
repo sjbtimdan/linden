@@ -16,6 +16,8 @@ private fun notification(
 
 private fun parse(capture: CaptureNotification) = parseCaptureText(captureSearchText(capture), capture)
 
+private fun parseOutcome(capture: CaptureNotification) = parseCapture(captureSearchText(capture), capture)
+
 class NotificationCaptureParserTest : StringSpec({
 
     "parses a card payment with the currency code before the amount" {
@@ -148,6 +150,13 @@ class NotificationCaptureParserTest : StringSpec({
         parse(notification(text = "You paid 24.50 at COOP")) shouldBe null
     }
 
+    "parseCapture reports why a notification is skipped" {
+        parseOutcome(notification()) shouldBe ParseResult.Skipped("empty text")
+        parseOutcome(notification(text = "Your verification code is 123456")) shouldBe ParseResult.Skipped("otp")
+        parseOutcome(notification(text = "CHF 24.50 payment failed")) shouldBe ParseResult.Skipped("declined")
+        parseOutcome(notification(text = "You paid 24.50 at COOP")) shouldBe ParseResult.Skipped("no amount")
+    }
+
     "rejects a zero amount" {
         parse(notification(text = "CHF 0.00")) shouldBe null
     }
@@ -165,6 +174,12 @@ class NotificationCaptureParserTest : StringSpec({
         parse(
             notification(text = "Payment", bigText = "Payment of CHF 24.50 at COOP"),
         ) shouldBe ParsedCapture(2450, Currency.CHF, "Payment of CHF 24.50 at COOP", EntryType.Expense)
+    }
+
+    "finds the amount in the short text even when an expanded text is also set" {
+        parse(
+            notification(text = "HKD 45.00 at 7-Eleven", bigText = "Card ending 1234 was used"),
+        ) shouldBe ParsedCapture(4500, Currency.HKD, "Card ending 1234 was used", EntryType.Expense)
     }
 
     "falls back to the title for the description" {
