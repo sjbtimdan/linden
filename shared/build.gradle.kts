@@ -98,7 +98,9 @@ kotlin {
             implementation(libs.sqldelight.coroutines)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
-            implementation(libs.kotlinx.serialization.json)
+            // api, not implementation: CaptureRepository exposes kotlinx.serialization.json.Json
+            // in its constructor default, so consumers (androidApp) need the type on their classpath.
+            api(libs.kotlinx.serialization.json)
             implementation(libs.ktor.client.core)
         }
         commonTest.dependencies {
