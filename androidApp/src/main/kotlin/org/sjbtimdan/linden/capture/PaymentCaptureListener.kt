@@ -289,6 +289,9 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
             val app = context.applicationContext
             appContext = app
             startPeriodicRecovery(app)
+            // Surface the persisted history on resume so it can be pulled without
+            // force-stopping, which destabilizes the listener registration.
+            dumpEventLog(app)
             recoveryScope.launch { runRecovery(app) }
         }
 
@@ -309,6 +312,7 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
         private fun startPeriodicRecovery(context: Context) {
             if (periodicRecoveryStarted) return
             periodicRecoveryStarted = true
+            recordEvent(context, "periodic recovery started")
             recoveryScope.launch {
                 while (true) {
                     delay(PERIODIC_RECOVERY_INTERVAL_MILLIS)
