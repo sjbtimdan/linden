@@ -58,7 +58,13 @@ kotlin {
 
     android {
         namespace = "org.sjbtimdan.linden.shared"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        // KotlinMultiplatformAndroidLibraryExtension has no compileSdkMinor
+        // property; the compileSdk block is how the minor API level (37.1) is set.
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
         minSdk = libs.versions.android.minSdk.get().toInt()
 
         compilerOptions {
