@@ -17,11 +17,13 @@ internal fun ComposeUiTest.waitForText(text: String) {
 
 /**
  * Taps dead space to drop focus, as a user would to close the keyboard and
- * bring the full form back.
+ * bring the full form back. The horizontal centre is used (not the left edge)
+ * so the tap always lands inside the centred content column, whose max width
+ * (720dp) is narrower than the test canvas on wide surfaces.
  */
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.tapOutside() {
     onRoot().performTouchInput {
-        click(Offset(centerX * 0.2f, bottom - 40f))
+        click(Offset(centerX, bottom - 40f))
     }
 }
