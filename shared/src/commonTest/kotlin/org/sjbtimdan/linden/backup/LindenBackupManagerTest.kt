@@ -185,6 +185,26 @@ class LindenBackupManagerTest : StringSpec({
             .map { it.description to it.classification_override } shouldBe listOf("Coffee" to null)
     }
 
+    "restoreFrom maps legacy classification fields onto the five-way split" {
+        val backupJson = """
+            {
+              "formatVersion": 2,
+              "accounts": [{"id": 1, "name": "Cash", "currency": "CHF", "initialBalance": 500}],
+              "categories": [{"id": 1, "name": "Food", "type": "Expense", "defaultClassification": "Need"}],
+              "entries": [{"id": 1, "type": "Expense", "categoryId": 1, "description": "Coffee", "accountId": 1, "amount": 450, "createdAt": 1700000000000, "createdZone": "Europe/Zurich", "classificationOverride": "Need"}]
+            }
+        """.trimIndent()
+
+        val restored = lindenDatabase()
+        LindenBackupManager(restored).restoreFrom(ByteArrayInputStream(buildBackupZip(backupJson)))
+
+        restored.categoryQueries.selectAll().awaitAsList().map { it.name to it.split } shouldBe
+            listOf("Food" to CategorySplit.AlwaysNeed.name)
+        restored.entryQueries.selectAllRows().awaitAsList()
+            .map { it.description to it.classification_override } shouldBe
+            listOf("Coffee" to CategorySplit.AlwaysNeed.name)
+    }
+
     "restoreFrom keeps accounts visible when the backup predates the hidden field" {
         val backupJson = """
             {

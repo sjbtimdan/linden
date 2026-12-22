@@ -17,6 +17,17 @@ import java.util.zip.ZipOutputStream
 
 const val BACKUP_FORMAT_VERSION = 2
 
+/**
+ * Maps a classification value read from a backup onto the five-way split names:
+ * the pre-split names "Need"/"Want" become "AlwaysNeed"/"AlwaysWant", while
+ * split names (and null) pass through unchanged.
+ */
+private fun normalizeClassification(value: String?): String? = when (value) {
+    "Need" -> CategorySplit.AlwaysNeed.name
+    "Want" -> CategorySplit.AlwaysWant.name
+    else -> value
+}
+
 /** Name of the single JSON entry inside a zipped Linden backup. */
 private const val BACKUP_ENTRY_NAME = "linden-backup.json"
 
@@ -59,6 +70,8 @@ data class BackupCategory(
     val type: String,
     val icon: String? = null,
     val split: String? = null,
+    /** Legacy field from before categories carried a five-way split; mapped onto [split] on restore. */
+    val defaultClassification: String? = null,
 )
 
 @Serializable
@@ -146,7 +159,9 @@ class LindenBackupManager(private val database: LindenDatabase) {
                     category.name,
                     category.type,
                     category.icon,
-                    category.split ?: CategorySplit.AlwaysWant.name,
+                    category.split
+                        ?: normalizeClassification(category.defaultClassification)
+                        ?: CategorySplit.AlwaysWant.name,
                 )
             }
             backup.entries.forEach { entry ->
@@ -161,7 +176,7 @@ class LindenBackupManager(private val database: LindenDatabase) {
                     toAmount = entry.toAmount,
                     createdAt = entry.createdAt,
                     createdZone = entry.createdZone,
-                    classificationOverride = entry.classificationOverride,
+                    classificationOverride = normalizeClassification(entry.classificationOverride),
                 )
             }
             backup.settings.forEach { setting ->
