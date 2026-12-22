@@ -106,7 +106,7 @@ class JvmDatabaseStartupTest : StringSpec({
 
         // The file is stamped with the current schema version, so the next boot
         // skips the migration instead of replaying it.
-        userVersionOf(dbFile) shouldBe 1L
+        userVersionOf(dbFile) shouldBe 2L
     }
 })
 

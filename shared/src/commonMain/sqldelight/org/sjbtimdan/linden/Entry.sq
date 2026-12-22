@@ -8,7 +8,8 @@ CREATE TABLE IF NOT EXISTS EntryEntity (
     to_account_id INTEGER,
     to_amount INTEGER CHECK (to_amount IS NULL OR to_amount >= 0),
     created_at INTEGER NOT NULL,
-    created_zone TEXT NOT NULL
+    created_zone TEXT NOT NULL,
+    classification_override TEXT
 );
 
 -- Single source of the entry row shape shared by every read query: the entry
@@ -27,11 +28,13 @@ SELECT EntryEntity.id,
        EntryEntity.to_amount AS toAmount,
        EntryEntity.created_at AS createdAt,
        EntryEntity.created_zone AS createdZone,
+       EntryEntity.classification_override AS classificationOverride,
        AccountEntity.name AS accountName,
        AccountEntity.currency AS accountCurrency,
        CategoryEntity.name AS categoryName,
        CategoryEntity.type AS categoryType,
        CategoryEntity.icon AS categoryIcon,
+       CategoryEntity.default_classification AS categoryDefaultClassification,
        ToAccountEntity.name AS toAccountName,
        ToAccountEntity.currency AS toAccountCurrency,
        AccountEntity.hidden AS accountHidden,
@@ -53,18 +56,18 @@ CREATE INDEX IF NOT EXISTS entry_to_account_id_idx ON EntryEntity (to_account_id
 insert:
 INSERT INTO EntryEntity (
     type, category_id, description, account_id, amount,
-    to_account_id, to_amount, created_at, created_zone
+    to_account_id, to_amount, created_at, created_zone, classification_override
 )
 VALUES (:type, :categoryId, :description, :accountId, :amount,
-        :toAccountId, :toAmount, :createdAt, :createdZone);
+        :toAccountId, :toAmount, :createdAt, :createdZone, :classificationOverride);
 
 insertWithId:
 INSERT INTO EntryEntity (
     id, type, category_id, description, account_id, amount,
-    to_account_id, to_amount, created_at, created_zone
+    to_account_id, to_amount, created_at, created_zone, classification_override
 )
 VALUES (:id, :type, :categoryId, :description, :accountId, :amount,
-        :toAccountId, :toAmount, :createdAt, :createdZone);
+        :toAccountId, :toAmount, :createdAt, :createdZone, :classificationOverride);
 
 -- Generated id of the row the last insert created. Read right after insert on
 -- the same connection, so callers can reference the entry they just wrote.
@@ -140,7 +143,8 @@ selectCategoriesForAccount:
 SELECT CategoryEntity.id,
        CategoryEntity.name,
        CategoryEntity.type,
-       CategoryEntity.icon
+       CategoryEntity.icon,
+       CategoryEntity.default_classification AS defaultClassification
 FROM EntryEntity
 JOIN CategoryEntity ON CategoryEntity.id = EntryEntity.category_id
 WHERE EntryEntity.account_id = :accountId
@@ -158,7 +162,8 @@ SET type = :type,
     to_account_id = :toAccountId,
     to_amount = :toAmount,
     created_at = :createdAt,
-    created_zone = :createdZone
+    created_zone = :createdZone,
+    classification_override = :classificationOverride
 WHERE id = :id;
 
 deleteAll:

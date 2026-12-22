@@ -9,6 +9,7 @@ import kotlinx.datetime.TimeZone
 import org.sjbtimdan.linden.EntryQueries
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
+import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryIcon
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
@@ -35,6 +36,7 @@ class EntryDao(private val queries: EntryQueries) : EntryWrites {
             toAmount = args.toAmount,
             createdAt = entry.createdAt.toEpochMilliseconds(),
             createdZone = entry.createdZone.id,
+            classificationOverride = entry.classificationOverride?.name,
         )
         return queries.lastInsertedId().awaitAsOne()
     }
@@ -51,6 +53,7 @@ class EntryDao(private val queries: EntryQueries) : EntryWrites {
             toAmount = args.toAmount,
             createdAt = entry.createdAt.toEpochMilliseconds(),
             createdZone = entry.createdZone.id,
+            classificationOverride = entry.classificationOverride?.name,
             id = entry.id,
         )
     }
@@ -83,6 +86,9 @@ class EntryDao(private val queries: EntryQueries) : EntryWrites {
                 name = row.name,
                 type = CategoryType.valueOf(row.type),
                 icon = row.icon?.let { CategoryIcon.valueOf(it) },
+                defaultClassification = CategoryClassification.valueOf(
+                    row.defaultClassification,
+                ),
             )
         }
 
@@ -93,12 +99,13 @@ class EntryDao(private val queries: EntryQueries) : EntryWrites {
     fun categoriesWithEntries(): Flow<Set<Long>> = queries.categoriesWithEntries().asListFlow().map { it.toSet() }
 
     private fun Entry.sqlArgs(): SqlArgs = when (this) {
-        is ExpenseEntry, is IncomeEntry -> SqlArgs(category?.id, null, null)
+        is ExpenseEntry, is IncomeEntry -> SqlArgs(category?.id, null, null, classificationOverride)
 
         is TransferEntry -> SqlArgs(
             category?.id,
             toAccount.id,
             if (account.currency == toAccount.currency) null else toAmount,
+            classificationOverride,
         )
     }
 
@@ -113,11 +120,13 @@ class EntryDao(private val queries: EntryQueries) : EntryWrites {
         toAmount: Long?,
         createdAt: Long,
         createdZone: String,
+        classificationOverride: String?,
         accountName: String,
         accountCurrency: String,
         categoryName: String?,
         categoryType: String?,
         categoryIcon: String?,
+        categoryDefaultClassification: String?,
         toAccountName: String?,
         toAccountCurrency: String?,
         // Hidden flags are part of the shared EntryView row shape and are only
@@ -136,8 +145,14 @@ class EntryDao(private val queries: EntryQueries) : EntryWrites {
                 name = requireNotNull(categoryName) { "Missing name for category $it" },
                 type = CategoryType.valueOf(requireNotNull(categoryType) { "Missing type for category $it" }),
                 icon = categoryIcon?.let { icon -> CategoryIcon.valueOf(icon) },
+                defaultClassification = CategoryClassification.valueOf(
+                    requireNotNull(categoryDefaultClassification) {
+                        "Missing default_classification for category $it"
+                    },
+                ),
             )
         }
+        val classification = classificationOverride?.let { CategoryClassification.valueOf(it) }
         return when (EntryType.valueOf(type)) {
             EntryType.Income -> IncomeEntry(
                 id = id,
@@ -147,6 +162,7 @@ class EntryDao(private val queries: EntryQueries) : EntryWrites {
                 amount = amount,
                 createdAt = Instant.fromEpochMilliseconds(createdAt),
                 createdZone = TimeZone.of(createdZone),
+                classificationOverride = classification,
             )
 
             EntryType.Expense -> ExpenseEntry(
@@ -157,6 +173,7 @@ class EntryDao(private val queries: EntryQueries) : EntryWrites {
                 amount = amount,
                 createdAt = Instant.fromEpochMilliseconds(createdAt),
                 createdZone = TimeZone.of(createdZone),
+                classificationOverride = classification,
             )
 
             EntryType.Transfer -> {
@@ -175,6 +192,7 @@ class EntryDao(private val queries: EntryQueries) : EntryWrites {
                     amount = amount,
                     createdAt = Instant.fromEpochMilliseconds(createdAt),
                     createdZone = TimeZone.of(createdZone),
+                    classificationOverride = classification,
                     toAccount = toAccount,
                     toAmount = if (account.currency == toAccount.currency) null else toAmount,
                 )
@@ -187,4 +205,5 @@ private data class SqlArgs(
     val categoryId: Long?,
     val toAccountId: Long?,
     val toAmount: Long?,
+    val classificationOverride: CategoryClassification?,
 )

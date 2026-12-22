@@ -2,23 +2,24 @@ CREATE TABLE IF NOT EXISTS CategoryEntity (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE,
     type TEXT NOT NULL,
-    icon TEXT
+    icon TEXT,
+    default_classification TEXT NOT NULL DEFAULT 'WANT'
 );
 
 insert:
-INSERT INTO CategoryEntity (name, type, icon)
-VALUES (?, ?, ?);
+INSERT INTO CategoryEntity (name, type, icon, default_classification)
+VALUES (?, ?, ?, ?);
 
 insertWithId:
-INSERT INTO CategoryEntity (id, name, type, icon)
-VALUES (?, ?, ?, ?);
+INSERT INTO CategoryEntity (id, name, type, icon, default_classification)
+VALUES (?, ?, ?, ?, ?);
 
 lastInsertedId:
 SELECT last_insert_rowid();
 
 update:
 UPDATE CategoryEntity
-SET name = ?, type = ?, icon = ?
+SET name = ?, type = ?, icon = ?, default_classification = ?
 WHERE id = ?;
 
 selectAll:

@@ -9,6 +9,7 @@ import io.kotest.matchers.string.shouldContain
 import kotlinx.datetime.LocalDateTime
 import org.sjbtimdan.linden.data.THEME_KEY
 import org.sjbtimdan.linden.data.lindenDatabase
+import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.ThemeMode
 import java.io.ByteArrayInputStream
@@ -25,7 +26,7 @@ class LindenBackupManagerTest : StringSpec({
         val cashId = importQueries.lastInsertId().awaitAsOne()
         accountQueries.insert("Savings", "EUR", 0)
         val savingsId = importQueries.lastInsertId().awaitAsOne()
-        categoryQueries.insert("Food", CategoryType.Expense.name, null)
+        categoryQueries.insert("Food", CategoryType.Expense.name, null, CategoryClassification.Need.name)
         val categoryId = importQueries.lastInsertId().awaitAsOne()
         entryQueries.insert(
             type = "Expense",
@@ -37,6 +38,7 @@ class LindenBackupManagerTest : StringSpec({
             toAmount = null,
             createdAt = 1_700_000_000_000,
             createdZone = "Europe/Zurich",
+            classificationOverride = CategoryClassification.Need.name,
         )
         entryQueries.insert(
             type = "Transfer",
@@ -48,6 +50,7 @@ class LindenBackupManagerTest : StringSpec({
             toAmount = 90,
             createdAt = 1_700_100_000_000,
             createdZone = "Europe/Zurich",
+            classificationOverride = null,
         )
         entryQueries.insert(
             type = "Income",
@@ -59,6 +62,7 @@ class LindenBackupManagerTest : StringSpec({
             toAmount = null,
             createdAt = 1_700_200_000_000,
             createdZone = "Europe/Zurich",
+            classificationOverride = null,
         )
         settingsQueries.insertOrReplace(THEME_KEY, ThemeMode.DARK.name)
         fxRateQueries.insertOrReplace("CHF", "EUR", 1.04, "2026-08-23", 42)
@@ -78,8 +82,11 @@ class LindenBackupManagerTest : StringSpec({
 
         restored.accountQueries.selectAll().awaitAsList().map { it.id to it.name to it.currency to it.initialBalance }
             .shouldBe(listOf(1L to "Cash" to "CHF" to 500L, 2L to "Savings" to "EUR" to 0L))
-        restored.categoryQueries.selectAll().awaitAsList().map { it.id to it.name to it.type }
-            .shouldBe(listOf(1L to "Food" to CategoryType.Expense.name))
+        restored.categoryQueries.selectAll().awaitAsList().map {
+            it.id to it.name to it.type to
+                it.default_classification
+        }
+            .shouldBe(listOf(1L to "Food" to CategoryType.Expense.name to CategoryClassification.Need.name))
 
         val entries = restored.entryQueries.selectAllRows().awaitAsList()
         entries.map { it.id to it.description to it.type } shouldBe
@@ -94,12 +101,14 @@ class LindenBackupManagerTest : StringSpec({
             it.amount shouldBe 450L
             it.created_at shouldBe 1_700_000_000_000L
             it.created_zone shouldBe "Europe/Zurich"
+            it.classification_override shouldBe CategoryClassification.Need.name
         }
         entries[1].let {
             it.category_id shouldBe null
             it.account_id shouldBe 1L
             it.to_account_id shouldBe 2L
             it.to_amount shouldBe 90L
+            it.classification_override shouldBe null
         }
         entries[2].let {
             it.type shouldBe "Income"
@@ -120,7 +129,7 @@ class LindenBackupManagerTest : StringSpec({
         val bytes = ByteArrayOutputStream().also { LindenBackupManager(seedDatabase()).backupTo(it) }.toByteArray()
         val target = lindenDatabase().apply {
             accountQueries.insert("Old", "USD", 0)
-            categoryQueries.insert("Old category", CategoryType.Income.name, null)
+            categoryQueries.insert("Old category", CategoryType.Income.name, null, CategoryClassification.Want.name)
             settingsQueries.insertOrReplace(THEME_KEY, ThemeMode.LIGHT.name)
         }
 
@@ -170,7 +179,10 @@ class LindenBackupManagerTest : StringSpec({
         result.categories shouldBe 1
         result.entries shouldBe 1
         restored.accountQueries.selectAll().awaitAsList().map { it.name } shouldBe listOf("Cash")
-        restored.entryQueries.selectAllRows().awaitAsList().map { it.description } shouldBe listOf("Coffee")
+        restored.categoryQueries.selectAll().awaitAsList().map { it.name to it.default_classification } shouldBe
+            listOf("Food" to CategoryClassification.Want.name)
+        restored.entryQueries.selectAllRows().awaitAsList()
+            .map { it.description to it.classification_override } shouldBe listOf("Coffee" to null)
     }
 
     "restoreFrom keeps accounts visible when the backup predates the hidden field" {

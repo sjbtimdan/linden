@@ -2,6 +2,7 @@ package org.sjbtimdan.linden.data
 
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import org.sjbtimdan.linden.db.LindenDatabase
+import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryIcon
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
@@ -25,7 +26,12 @@ class DefaultDataSeeder(private val database: LindenDatabase) {
         if (!isEmpty()) return
         database.transaction {
             SEEDED_CATEGORIES.forEach { category ->
-                database.categoryQueries.insert(category.name, category.type.name, category.icon.name)
+                database.categoryQueries.insert(
+                    category.name,
+                    category.type.name,
+                    category.icon.name,
+                    CategoryClassification.Want.name,
+                )
             }
             accountSeeds.forEach { seed ->
                 database.accountQueries.insert(seed.name, seed.currency.name, seed.initialBalance)

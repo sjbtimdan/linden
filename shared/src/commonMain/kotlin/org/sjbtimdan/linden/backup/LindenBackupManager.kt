@@ -6,6 +6,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import org.sjbtimdan.linden.db.LindenDatabase
 import org.sjbtimdan.linden.io.readFirstJsonEntry
+import org.sjbtimdan.linden.model.CategoryClassification
 import java.io.BufferedOutputStream
 import java.io.ByteArrayInputStream
 import java.io.IOException
@@ -14,7 +15,7 @@ import java.io.OutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-const val BACKUP_FORMAT_VERSION = 1
+const val BACKUP_FORMAT_VERSION = 2
 
 /** Name of the single JSON entry inside a zipped Linden backup. */
 private const val BACKUP_ENTRY_NAME = "linden-backup.json"
@@ -52,7 +53,13 @@ data class BackupAccount(
 )
 
 @Serializable
-data class BackupCategory(val id: Long, val name: String, val type: String, val icon: String? = null)
+data class BackupCategory(
+    val id: Long,
+    val name: String,
+    val type: String,
+    val icon: String? = null,
+    val defaultClassification: String? = null,
+)
 
 @Serializable
 data class BackupEntry(
@@ -66,6 +73,7 @@ data class BackupEntry(
     val toAmount: Long? = null,
     val createdAt: Long,
     val createdZone: String,
+    val classificationOverride: String? = null,
 )
 
 @Serializable
@@ -133,7 +141,13 @@ class LindenBackupManager(private val database: LindenDatabase) {
                 )
             }
             backup.categories.forEach { category ->
-                database.categoryQueries.insertWithId(category.id, category.name, category.type, category.icon)
+                database.categoryQueries.insertWithId(
+                    category.id,
+                    category.name,
+                    category.type,
+                    category.icon,
+                    category.defaultClassification ?: CategoryClassification.Want.name,
+                )
             }
             backup.entries.forEach { entry ->
                 database.entryQueries.insertWithId(
@@ -147,6 +161,7 @@ class LindenBackupManager(private val database: LindenDatabase) {
                     toAmount = entry.toAmount,
                     createdAt = entry.createdAt,
                     createdZone = entry.createdZone,
+                    classificationOverride = entry.classificationOverride,
                 )
             }
             backup.settings.forEach { setting ->
@@ -180,10 +195,10 @@ class LindenBackupManager(private val database: LindenDatabase) {
         } catch (e: SerializationException) {
             throw LindenBackupException("The backup is not a valid Linden backup: ${e.message}", e)
         }
-        if (backup.formatVersion != BACKUP_FORMAT_VERSION) {
+        if (backup.formatVersion !in 1..BACKUP_FORMAT_VERSION) {
             throw LindenBackupException(
                 "The backup was created by an incompatible app version " +
-                    "(expected format $BACKUP_FORMAT_VERSION, found ${backup.formatVersion})",
+                    "(expected format up to $BACKUP_FORMAT_VERSION, found ${backup.formatVersion})",
             )
         }
         if (backup.accounts.isEmpty() && backup.categories.isEmpty() && backup.entries.isEmpty()) {
@@ -218,7 +233,13 @@ class LindenBackupManager(private val database: LindenDatabase) {
                 BackupAccount(account.id, account.name, account.currency, account.initialBalance, account.hidden != 0L)
             },
             categories = database.categoryQueries.selectAll().awaitAsList().map { category ->
-                BackupCategory(category.id, category.name, category.type, category.icon)
+                BackupCategory(
+                    category.id,
+                    category.name,
+                    category.type,
+                    category.icon,
+                    category.default_classification,
+                )
             },
             entries = database.entryQueries.selectAllRows().awaitAsList().map { entry ->
                 BackupEntry(
@@ -232,6 +253,7 @@ class LindenBackupManager(private val database: LindenDatabase) {
                     toAmount = entry.to_amount,
                     createdAt = entry.created_at,
                     createdZone = entry.created_zone,
+                    classificationOverride = entry.classification_override,
                 )
             },
             settings = database.settingsQueries.selectAll().awaitAsList().map { setting ->

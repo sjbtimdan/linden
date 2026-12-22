@@ -68,4 +68,5 @@ data class Category(
     override val name: String,
     val type: CategoryType,
     val icon: CategoryIcon? = null,
+    val defaultClassification: CategoryClassification = CategoryClassification.Want,
 ) : NamedEntity

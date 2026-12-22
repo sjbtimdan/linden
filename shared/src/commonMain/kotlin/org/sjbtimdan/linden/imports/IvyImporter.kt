@@ -91,6 +91,7 @@ class IvyImporter(
             toAmount = transaction.toAmount,
             createdAt = transaction.createdAt,
             createdZone = TimeZone.currentSystemDefault().id,
+            classificationOverride = null,
         )
     }
 

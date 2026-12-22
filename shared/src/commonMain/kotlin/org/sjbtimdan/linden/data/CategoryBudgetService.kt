@@ -12,7 +12,13 @@ class CategoryBudgetService(private val database: LindenDatabase) {
     /** Updates [updated], moving a budget from [previousName] to the new name. */
     suspend fun updateCategory(updated: Category, previousName: String?) {
         database.transaction {
-            database.categoryQueries.update(updated.name, updated.type.name, updated.icon?.name, updated.id)
+            database.categoryQueries.update(
+                updated.name,
+                updated.type.name,
+                updated.icon?.name,
+                updated.defaultClassification.name,
+                updated.id,
+            )
             if (previousName != null && previousName != updated.name) {
                 database.budgetQueries.renameByCategoryName(newName = updated.name, oldName = previousName)
             }
