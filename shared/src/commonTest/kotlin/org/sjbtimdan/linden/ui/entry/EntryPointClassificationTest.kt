@@ -34,11 +34,14 @@ class EntryPointClassificationTest : StringSpec({
             onNodeWithText("Main").performClick()
             tapOutside()
 
+            onNodeWithTag("entrySplitChip").assertIsDisplayed()
             onNodeWithText("Following: Always Want").assertIsDisplayed()
 
-            onNodeWithTag("entrySplit-AlwaysNeed").performClick()
+            onNodeWithTag("entrySplitChip").performClick()
+            onNodeWithText("Always Need").performClick()
             waitForIdle()
-            onNodeWithText("Changed for this entry").assertIsDisplayed()
+
+            onNodeWithText("Split: Always Need").assertIsDisplayed()
 
             onNodeWithText("Add").performClick()
             waitForIdle()
@@ -48,7 +51,7 @@ class EntryPointClassificationTest : StringSpec({
         }
     }
 
-    "tapping the category's own split returns to following" {
+    "follow category clears an override" {
         withEntryPoint(clock = FakeClock()) { entryDao, accountDao, categoryDao, viewModel ->
             seed(accountDao, categoryDao)
 
@@ -63,11 +66,13 @@ class EntryPointClassificationTest : StringSpec({
             onNodeWithText("Main").performClick()
             tapOutside()
 
-            onNodeWithTag("entrySplit-MostlyNeed").performClick()
+            onNodeWithTag("entrySplitChip").performClick()
+            onNodeWithText("Mostly Need").performClick()
             waitForIdle()
-            onNodeWithText("Changed for this entry").assertIsDisplayed()
+            onNodeWithText("Split: Mostly Need").assertIsDisplayed()
 
-            onNodeWithTag("entrySplit-AlwaysWant").performClick()
+            onNodeWithTag("entrySplitChip").performClick()
+            onNodeWithText("Follow category").performClick()
             waitForIdle()
             onNodeWithText("Following: Always Want").assertIsDisplayed()
 
@@ -97,9 +102,11 @@ class EntryPointClassificationTest : StringSpec({
 
             onNodeWithText("Following: Mostly Need").assertIsDisplayed()
 
-            onNodeWithTag("entrySplit-FiftyFifty").performClick()
+            onNodeWithTag("entrySplitChip").performClick()
+            onNodeWithText("50/50").performClick()
             waitForIdle()
-            onNodeWithText("Changed for this entry").assertIsDisplayed()
+
+            onNodeWithText("Split: 50/50").assertIsDisplayed()
         }
     }
 })

@@ -234,19 +234,6 @@ fun EntryForm(
             onToAmountWarningClear = { toAmountWarning = null },
         )
 
-        // Classification only applies to spending: expenses get the chip that
-        // defaults from their category, income and transfers have nothing to
-        // classify.
-        val selectedCategory = ui.selectedCategory
-        if (state.type == EntryType.Expense && selectedCategory != null && activeField == null) {
-            Spacer(modifier = Modifier.height(16.dp))
-            EntryClassificationPicker(
-                split = state.classificationOverride,
-                categorySplit = selectedCategory.split,
-                onSelect = onClassificationChange,
-            )
-        }
-
         if (!editing) {
             Spacer(modifier = Modifier.height(16.dp))
         }
@@ -269,6 +256,19 @@ fun EntryForm(
                 createdAt = state.createdAt,
                 createdZone = state.createdZone,
                 onChange = onCreatedAtChange,
+                trailing = {
+                    // Classification only applies to spending: expenses get the
+                    // compact split chip inline with the date, income and
+                    // transfers have nothing to classify.
+                    val category = ui.selectedCategory
+                    if (state.type == EntryType.Expense && category != null) {
+                        EntryClassificationChip(
+                            split = state.classificationOverride,
+                            categorySplit = category.split,
+                            onSelect = onClassificationChange,
+                        )
+                    }
+                },
             )
 
             if (suggestions.quickEntries.isNotEmpty()) {

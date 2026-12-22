@@ -361,8 +361,6 @@
     <string name="capture_templates_empty">अभी तक कुछ नहीं सीखा। कैप्चर किया गया भुगतान दर्ज करें और Linden याद रखेगा कि आपने उसे कैसे वर्गीकृत किया।</string>
     <string name="classification_need">आवश्यकता</string>
     <string name="classification_want">इच्छा</string>
-    <string name="entry_classification">वर्गीकरण</string>
-    <string name="entry_classification_overridden">इस प्रविष्टि के लिए बदला गया</string>
     <string name="spending_type_title">खर्च का विभाजन</string>
     <string name="spending_type_empty">अपनी आवश्यकता और इच्छा का विभाजन देखने के लिए एक खर्च जोड़ें।</string>
     <string name="spending_type_by_category">श्रेणी के अनुसार</string>
@@ -379,4 +377,6 @@
     <string name="category_split_mostly_need">अधिकतर आवश्यकता</string>
     <string name="category_split_always_need">हमेशा आवश्यकता</string>
     <string name="entry_classification_following">अनुसरण: %1$s</string>
+    <string name="entry_split_value">विभाजन: %1$s</string>
+    <string name="entry_split_follow_category">श्रेणी का अनुसरण करें</string>
 </resources>

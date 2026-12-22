@@ -358,8 +358,6 @@
     <string name="capture_templates_empty">Belum ada yang dipelajari. Catat pembayaran yang ditangkap dan Linden akan mengingat klasifikasi Anda.</string>
     <string name="classification_need">Kebutuhan</string>
     <string name="classification_want">Keinginan</string>
-    <string name="entry_classification">Klasifikasi</string>
-    <string name="entry_classification_overridden">Diubah untuk entri ini</string>
     <string name="spending_type_title">Rincian pengeluaran</string>
     <string name="spending_type_empty">Tambahkan pengeluaran untuk melihat rincian kebutuhan dan keinginan Anda.</string>
     <string name="spending_type_by_category">Berdasarkan kategori</string>
@@ -376,4 +374,6 @@
     <string name="category_split_mostly_need">Sebagian besar Kebutuhan</string>
     <string name="category_split_always_need">Selalu Kebutuhan</string>
     <string name="entry_classification_following">Mengikuti: %1$s</string>
+    <string name="entry_split_value">Pembagian: %1$s</string>
+    <string name="entry_split_follow_category">Ikuti kategori</string>
 </resources>

@@ -361,8 +361,6 @@
     <string name="capture_templates_empty">Rien d'appris pour l'instant. Enregistrez un paiement capturé et Linden retiendra votre classement.</string>
     <string name="classification_need">Besoin</string>
     <string name="classification_want">Envie</string>
-    <string name="entry_classification">Classification</string>
-    <string name="entry_classification_overridden">Modifié pour cette saisie</string>
     <string name="spending_type_title">Répartition des dépenses</string>
     <string name="spending_type_empty">Ajoutez une dépense pour voir la répartition besoins/envies.</string>
     <string name="spending_type_by_category">Par catégorie</string>
@@ -379,4 +377,6 @@
     <string name="category_split_mostly_need">Surtout Besoin</string>
     <string name="category_split_always_need">Toujours Besoin</string>
     <string name="entry_classification_following">Suit : %1$s</string>
+    <string name="entry_split_value">Répartition : %1$s</string>
+    <string name="entry_split_follow_category">Suivre la catégorie</string>
 </resources>

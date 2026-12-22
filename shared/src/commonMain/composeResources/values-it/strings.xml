@@ -355,8 +355,6 @@
     <string name="capture_templates_empty">Ancora nulla appreso. Registra un pagamento acquisito e Linden ricorderà come l'hai classificato.</string>
     <string name="classification_need">Bisogno</string>
     <string name="classification_want">Desiderio</string>
-    <string name="entry_classification">Classificazione</string>
-    <string name="entry_classification_overridden">Modificata per questa voce</string>
     <string name="spending_type_title">Ripartizione delle spese</string>
     <string name="spending_type_empty">Aggiungi una spesa per vedere la ripartizione bisogni/desideri.</string>
     <string name="spending_type_by_category">Per categoria</string>
@@ -373,4 +371,6 @@
     <string name="category_split_mostly_need">Per lo più Bisogno</string>
     <string name="category_split_always_need">Sempre Bisogno</string>
     <string name="entry_classification_following">Segue: %1$s</string>
+    <string name="entry_split_value">Ripartizione: %1$s</string>
+    <string name="entry_split_follow_category">Segui la categoria</string>
 </resources>

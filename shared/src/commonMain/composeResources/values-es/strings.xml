@@ -361,8 +361,6 @@
     <string name="capture_templates_empty">Aún no has aprendido nada. Registra un pago capturado y Linden recordará cómo lo clasificaste.</string>
     <string name="classification_need">Necesidad</string>
     <string name="classification_want">Deseo</string>
-    <string name="entry_classification">Clasificación</string>
-    <string name="entry_classification_overridden">Cambiada para esta entrada</string>
     <string name="spending_type_title">Distribución de gastos</string>
     <string name="spending_type_empty">Añade un gasto para ver tu distribución de necesidades y deseos.</string>
     <string name="spending_type_by_category">Por categoría</string>
@@ -379,4 +377,6 @@
     <string name="category_split_mostly_need">Mayormente Necesidad</string>
     <string name="category_split_always_need">Siempre Necesidad</string>
     <string name="entry_classification_following">Siguiendo: %1$s</string>
+    <string name="entry_split_value">División: %1$s</string>
+    <string name="entry_split_follow_category">Seguir la categoría</string>
 </resources>
