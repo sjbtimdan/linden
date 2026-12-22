@@ -380,7 +380,5 @@
     <string name="category_split_fifty_fifty">50/50</string>
     <string name="category_split_mostly_need">Mostly Need</string>
     <string name="category_split_always_need">Always Need</string>
-    <string name="entry_classification_following">Following: %1$s</string>
-    <string name="entry_split_value">Split: %1$s</string>
-    <string name="entry_split_follow_category">Follow category</string>
+    <string name="entry_split_use_category">Use category's split</string>
 </resources>

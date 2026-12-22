@@ -17,16 +17,14 @@ import androidx.compose.ui.platform.testTag
 import org.jetbrains.compose.resources.stringResource
 import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.resources.Res
-import org.sjbtimdan.linden.resources.entry_classification_following
-import org.sjbtimdan.linden.resources.entry_split_follow_category
-import org.sjbtimdan.linden.resources.entry_split_value
+import org.sjbtimdan.linden.resources.entry_split_use_category
 import org.sjbtimdan.linden.ui.categories.displayName
 
 /**
- * A compact chip that summarizes the expense's NEED/WANT split — "Following:
- * <split>" while it inherits the category, "Split: <split>" once overridden —
- * and opens a menu of the five presets plus "Follow category" to clear the
- * override. Keeping it to one chip lets it sit inline with the date and time.
+ * A compact chip showing the expense's NEED/WANT split — the category's split
+ * until the user picks another — that opens a menu of the five presets plus
+ * "Use category's split" to reset. Keeping it to one chip lets it sit inline
+ * with the date and time.
  */
 @Composable
 internal fun EntryClassificationChip(
@@ -38,15 +36,7 @@ internal fun EntryClassificationChip(
     var expanded by remember { mutableStateOf(false) }
     AssistChip(
         onClick = { expanded = true },
-        label = {
-            Text(
-                text = if (split == null) {
-                    stringResource(Res.string.entry_classification_following, categorySplit.displayName())
-                } else {
-                    stringResource(Res.string.entry_split_value, split.displayName())
-                },
-            )
-        },
+        label = { Text((split ?: categorySplit).displayName()) },
         trailingIcon = {
             Icon(imageVector = Icons.Default.ArrowDropDown, contentDescription = null)
         },
@@ -54,7 +44,7 @@ internal fun EntryClassificationChip(
     )
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
         DropdownMenuItem(
-            text = { Text(stringResource(Res.string.entry_split_follow_category)) },
+            text = { Text(stringResource(Res.string.entry_split_use_category)) },
             onClick = {
                 onSelect(categorySplit)
                 expanded = false

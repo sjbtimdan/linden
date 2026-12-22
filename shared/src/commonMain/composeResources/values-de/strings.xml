@@ -376,7 +376,5 @@
     <string name="category_split_fifty_fifty">50/50</string>
     <string name="category_split_mostly_need">Meist Bedarf</string>
     <string name="category_split_always_need">Immer Bedarf</string>
-    <string name="entry_classification_following">Folgt: %1$s</string>
-    <string name="entry_split_value">Aufteilung: %1$s</string>
-    <string name="entry_split_follow_category">Kategorie übernehmen</string>
+    <string name="entry_split_use_category">Aufteilung der Kategorie übernehmen</string>
 </resources>

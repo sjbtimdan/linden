@@ -369,7 +369,5 @@
     <string name="category_split_fifty_fifty">50/50</string>
     <string name="category_split_mostly_need">多數需要</string>
     <string name="category_split_always_need">總是需要</string>
-    <string name="entry_classification_following">跟隨：%1$s</string>
-    <string name="entry_split_value">劃分：%1$s</string>
-    <string name="entry_split_follow_category">跟隨類別</string>
+    <string name="entry_split_use_category">使用類別的劃分</string>
 </resources>

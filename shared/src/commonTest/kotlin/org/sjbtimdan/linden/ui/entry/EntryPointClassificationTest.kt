@@ -19,7 +19,7 @@ import org.sjbtimdan.linden.ui.withEntryPoint
 @OptIn(ExperimentalTestApi::class)
 class EntryPointClassificationTest : StringSpec({
 
-    "an endpoint category follows by default and an override saves" {
+    "the chip shows the category's split and an override saves" {
         withEntryPoint(clock = FakeClock()) { entryDao, accountDao, categoryDao, viewModel ->
             seed(accountDao, categoryDao) // Groceries defaults to Always Want
 
@@ -35,13 +35,13 @@ class EntryPointClassificationTest : StringSpec({
             tapOutside()
 
             onNodeWithTag("entrySplitChip").assertIsDisplayed()
-            onNodeWithText("Following: Always Want").assertIsDisplayed()
+            onNodeWithText("Always Want").assertIsDisplayed()
 
             onNodeWithTag("entrySplitChip").performClick()
             onNodeWithText("Always Need").performClick()
             waitForIdle()
 
-            onNodeWithText("Split: Always Need").assertIsDisplayed()
+            onNodeWithText("Always Need").assertIsDisplayed()
 
             onNodeWithText("Add").performClick()
             waitForIdle()
@@ -51,7 +51,7 @@ class EntryPointClassificationTest : StringSpec({
         }
     }
 
-    "follow category clears an override" {
+    "use category's split resets an override" {
         withEntryPoint(clock = FakeClock()) { entryDao, accountDao, categoryDao, viewModel ->
             seed(accountDao, categoryDao)
 
@@ -69,12 +69,12 @@ class EntryPointClassificationTest : StringSpec({
             onNodeWithTag("entrySplitChip").performClick()
             onNodeWithText("Mostly Need").performClick()
             waitForIdle()
-            onNodeWithText("Split: Mostly Need").assertIsDisplayed()
+            onNodeWithText("Mostly Need").assertIsDisplayed()
 
             onNodeWithTag("entrySplitChip").performClick()
-            onNodeWithText("Follow category").performClick()
+            onNodeWithText("Use category's split").performClick()
             waitForIdle()
-            onNodeWithText("Following: Always Want").assertIsDisplayed()
+            onNodeWithText("Always Want").assertIsDisplayed()
 
             onNodeWithText("Add").performClick()
             waitForIdle()
@@ -84,7 +84,7 @@ class EntryPointClassificationTest : StringSpec({
         }
     }
 
-    "a mixed category shows its split as the default and picking a split overrides" {
+    "a mixed category's split is the default and picking a split overrides" {
         withEntryPoint(clock = FakeClock()) { _, accountDao, categoryDao, viewModel ->
             seed(accountDao, categoryDao)
             categoryDao.create("Rent", CategoryType.Expense, null, CategorySplit.MostlyNeed)
@@ -100,13 +100,13 @@ class EntryPointClassificationTest : StringSpec({
             onNodeWithText("Main").performClick()
             tapOutside()
 
-            onNodeWithText("Following: Mostly Need").assertIsDisplayed()
+            onNodeWithText("Mostly Need").assertIsDisplayed()
 
             onNodeWithTag("entrySplitChip").performClick()
             onNodeWithText("50/50").performClick()
             waitForIdle()
 
-            onNodeWithText("Split: 50/50").assertIsDisplayed()
+            onNodeWithText("50/50").assertIsDisplayed()
         }
     }
 })
