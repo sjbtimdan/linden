@@ -57,6 +57,7 @@ import org.sjbtimdan.linden.resources.first_run_categories_title
 import org.sjbtimdan.linden.resources.first_run_choose_currency
 import org.sjbtimdan.linden.resources.first_run_choose_language
 import org.sjbtimdan.linden.resources.first_run_choose_theme
+import org.sjbtimdan.linden.resources.first_run_classification_title
 import org.sjbtimdan.linden.resources.first_run_continue
 import org.sjbtimdan.linden.resources.first_run_get_started
 import org.sjbtimdan.linden.resources.first_run_setup_title
@@ -66,7 +67,7 @@ import org.sjbtimdan.linden.ui.entry.platformLocaleTag
 import org.sjbtimdan.linden.ui.theme.LindenTheme
 
 /** The ordered steps of the first-run wizard. */
-internal enum class FirstRunStep { Welcome, Setup, Accounts, Categories, Capture }
+internal enum class FirstRunStep { Welcome, Setup, Accounts, Categories, Classification, Capture }
 
 /** The wizard steps; payment capture is only offered where the platform supports it. */
 internal fun firstRunSteps(captureSupported: Boolean): List<FirstRunStep> = buildList {
@@ -74,6 +75,7 @@ internal fun firstRunSteps(captureSupported: Boolean): List<FirstRunStep> = buil
     add(FirstRunStep.Setup)
     add(FirstRunStep.Accounts)
     add(FirstRunStep.Categories)
+    add(FirstRunStep.Classification)
     if (captureSupported) add(FirstRunStep.Capture)
 }
 
@@ -185,6 +187,8 @@ fun FirstRunScreen(
 
                         FirstRunStep.Categories -> CategoriesStep()
 
+                        FirstRunStep.Classification -> FirstRunClassificationStep()
+
                         FirstRunStep.Capture -> CaptureStep(
                             access = access,
                             onChooseApps = { onComplete(language, currency, theme, accountSeeds, true) },
@@ -216,6 +220,7 @@ private fun stepTitle(step: FirstRunStep): String = when (step) {
     FirstRunStep.Setup -> stringResource(Res.string.first_run_setup_title)
     FirstRunStep.Accounts -> stringResource(Res.string.first_run_accounts_title)
     FirstRunStep.Categories -> stringResource(Res.string.first_run_categories_title)
+    FirstRunStep.Classification -> stringResource(Res.string.first_run_classification_title)
     FirstRunStep.Capture -> stringResource(Res.string.capture_title)
     FirstRunStep.Welcome -> ""
 }

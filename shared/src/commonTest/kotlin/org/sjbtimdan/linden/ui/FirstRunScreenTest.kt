@@ -57,7 +57,13 @@ class FirstRunScreenTest : StringSpec({
 
     "firstRunSteps opens on welcome, collects preferences, accounts and categories, then optional capture" {
         firstRunSteps(captureSupported = false) shouldBe
-            listOf(FirstRunStep.Welcome, FirstRunStep.Setup, FirstRunStep.Accounts, FirstRunStep.Categories)
+            listOf(
+                FirstRunStep.Welcome,
+                FirstRunStep.Setup,
+                FirstRunStep.Accounts,
+                FirstRunStep.Categories,
+                FirstRunStep.Classification,
+            )
 
         firstRunSteps(captureSupported = true) shouldBe
             listOf(
@@ -65,6 +71,7 @@ class FirstRunScreenTest : StringSpec({
                 FirstRunStep.Setup,
                 FirstRunStep.Accounts,
                 FirstRunStep.Categories,
+                FirstRunStep.Classification,
                 FirstRunStep.Capture,
             )
     }
@@ -150,7 +157,7 @@ class FirstRunScreenTest : StringSpec({
                 }
             }
 
-            advance(4)
+            advance(5)
 
             completed shouldBe Triple(AppLanguage.ENGLISH, Currency.USD, ThemeMode.SYSTEM)
             accounts shouldBe listOf(
@@ -173,7 +180,7 @@ class FirstRunScreenTest : StringSpec({
             onNodeWithTag("firstRunCurrency-CHF").performClick()
             onNodeWithTag("firstRunLanguage-FRENCH").performClick()
             onNodeWithTag("firstRunTheme-AMOLED").performClick()
-            advance(3)
+            advance(4)
 
             completed shouldBe Triple(AppLanguage.FRENCH, Currency.CHF, ThemeMode.AMOLED)
         }
@@ -234,7 +241,7 @@ class FirstRunScreenTest : StringSpec({
 
             advance()
             onNodeWithTag("firstRunCurrency-JPY").performClick()
-            advance(3)
+            advance(4)
 
             accounts shouldBe listOf(
                 AccountSeed("Current Account", Currency.JPY),
@@ -258,7 +265,7 @@ class FirstRunScreenTest : StringSpec({
             onNodeWithTag("firstRunAccountName-1").performTextClearance()
             onNodeWithTag("firstRunAccountName-1").performTextInput("Rainy day")
             onNodeWithTag("firstRunAccountBalance-1").performTextInput("2.50")
-            advance(2)
+            advance(3)
 
             accounts shouldBe listOf(
                 AccountSeed("Everyday", Currency.JPY, 1_250_000),
@@ -276,7 +283,7 @@ class FirstRunScreenTest : StringSpec({
 
             advance(2)
             onNodeWithTag("firstRunAccountBalance-0").performTextInput("abc1x00.5")
-            advance(2)
+            advance(3)
 
             accounts?.first()?.initialBalance shouldBe 10_050
         }
@@ -317,6 +324,21 @@ class FirstRunScreenTest : StringSpec({
         }
     }
 
+    "the classification step explains needs and wants defaults" {
+        runFirstRunTest {
+            setContent {
+                FirstRunScreen(onComplete = { _, _, _, _, _ -> })
+            }
+
+            advance(4)
+
+            onNodeWithText("Needs and wants").assertIsDisplayed()
+            onNodeWithTag("firstRunClassificationBody").assertIsDisplayed()
+            onNodeWithText("Want").assertIsDisplayed()
+            onNodeWithText("Need").assertIsDisplayed()
+        }
+    }
+
     "payment capture is introduced with its grant and setup steps on its own step" {
         runFirstRunTest {
             var opened = false
@@ -327,7 +349,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(4)
+            advance(5)
             onNodeWithText("Payment capture").assertIsDisplayed()
             onNodeWithTag("firstRunCaptureAccess").assertIsDisplayed()
             onNodeWithTag("firstRunCaptureFind").assertIsDisplayed()
@@ -359,7 +381,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(4)
+            advance(5)
 
             onNodeWithText("Payment capture").assertDoesNotExist()
             onNodeWithTag("firstRunCaptureAccess").assertDoesNotExist()
@@ -381,7 +403,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(4)
+            advance(5)
             onNodeWithTag("firstRunCaptureAllowed").assertIsDisplayed()
             onNodeWithTag("firstRunCaptureAccess").assertDoesNotExist()
             onNodeWithTag("firstRunCaptureFind").assertDoesNotExist()
@@ -402,7 +424,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(5)
+            advance(6)
 
             openCapture shouldBe false
         }
@@ -436,7 +458,7 @@ class FirstRunScreenTest : StringSpec({
                 )
             }
 
-            advance(4)
+            advance(5)
             onNodeWithText("Payment capture").assertIsDisplayed()
             waitForIdle()
 
@@ -444,7 +466,7 @@ class FirstRunScreenTest : StringSpec({
             systemBack!!.invoke()
             waitForIdle()
 
-            onNodeWithText("Set up your categories").assertIsDisplayed()
+            onNodeWithText("Needs and wants").assertIsDisplayed()
         }
     }
 })

@@ -54,6 +54,7 @@ import org.sjbtimdan.linden.ui.ledger.LedgerPeriod
 import org.sjbtimdan.linden.ui.ledger.LedgerViewModel
 import org.sjbtimdan.linden.ui.rates.RatesViewModel
 import org.sjbtimdan.linden.ui.settings.SettingsViewModel
+import org.sjbtimdan.linden.ui.spendingtype.SpendingTypeViewModel
 import org.sjbtimdan.linden.util.FlowPolicy
 
 /** Dispatcher created by [onTestMain] for the running test; null outside one. */
@@ -505,6 +506,40 @@ fun withInsightsViewModel(
                 settingsDao,
                 testRatesProvider(settingsDao, fxRateDao),
                 BudgetDao(database.budgetQueries),
+                testAllEntries(entryDao),
+                initialHideEntryTotal = hideEntryTotal,
+                clock = clock,
+                zone = TimeZone.UTC,
+                flowPolicy = testFlowPolicy(),
+            )
+            block(accountDao, categoryDao, entryDao, viewModel)
+        }
+    }
+}
+
+@OptIn(ExperimentalTestApi::class)
+fun withSpendingTypeViewModel(
+    clock: AppClock,
+    defaultCurrency: Currency = Currency.CHF,
+    rates: List<FxRate> = emptyList(),
+    hideEntryTotal: Boolean = false,
+    block: suspend ComposeUiTest.(AccountDao, CategoryDao, EntryDao, SpendingTypeViewModel) -> Unit,
+) {
+    onTestMain {
+        runComposeUiTest {
+            val database = lindenDatabase()
+            val accountDao = AccountDao(database.accountQueries)
+            val categoryDao = CategoryDao(database.categoryQueries)
+            val entryDao = EntryDao(database.entryQueries)
+            val settingsDao = SettingsDao(database.settingsQueries)
+            if (defaultCurrency != Currency.CHF) settingsDao.setDefaultCurrency(defaultCurrency)
+            if (hideEntryTotal) settingsDao.setHideEntryTotal(true)
+            val fxRateDao = FxRateDao(database.fxRateQueries)
+            if (rates.isNotEmpty()) fxRateDao.replaceRates(rates, fetchedAt = 0L)
+            val viewModel = SpendingTypeViewModel(
+                entryDao,
+                settingsDao,
+                testRatesProvider(settingsDao, fxRateDao),
                 testAllEntries(entryDao),
                 initialHideEntryTotal = hideEntryTotal,
                 clock = clock,

@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +49,7 @@ import org.sjbtimdan.linden.resources.settings_default_currency
 import org.sjbtimdan.linden.resources.settings_hide_totals
 import org.sjbtimdan.linden.resources.settings_language
 import org.sjbtimdan.linden.resources.settings_nav_rates
+import org.sjbtimdan.linden.resources.settings_nav_spending_type
 import org.sjbtimdan.linden.resources.settings_privacy
 import org.sjbtimdan.linden.resources.settings_theme
 import org.sjbtimdan.linden.resources.settings_your_data
@@ -68,6 +70,7 @@ fun SettingsScreen(
     onNavigateToCategories: () -> Unit = {},
     onNavigateToAccounts: () -> Unit = {},
     onNavigateToRates: () -> Unit = {},
+    onNavigateToSpendingType: () -> Unit = {},
     onNavigateToCapture: () -> Unit = {},
     pickImportFile: (() -> Unit)? = null,
     pickBackupFile: (() -> Unit)? = null,
@@ -137,6 +140,12 @@ fun SettingsScreen(
                 icon = Icons.Filled.CurrencyExchange,
                 label = stringResource(Res.string.settings_nav_rates),
                 onClick = onNavigateToRates,
+            )
+            HorizontalDivider()
+            SettingsNavRow(
+                icon = Icons.Filled.PieChart,
+                label = stringResource(Res.string.settings_nav_spending_type),
+                onClick = onNavigateToSpendingType,
             )
             HorizontalDivider()
             SettingsNavRow(

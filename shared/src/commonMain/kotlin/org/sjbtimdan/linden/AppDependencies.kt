@@ -44,6 +44,7 @@ import org.sjbtimdan.linden.ui.insights.InsightsViewModel
 import org.sjbtimdan.linden.ui.ledger.LedgerViewModel
 import org.sjbtimdan.linden.ui.rates.RatesViewModel
 import org.sjbtimdan.linden.ui.settings.SettingsViewModel
+import org.sjbtimdan.linden.ui.spendingtype.SpendingTypeViewModel
 import org.sjbtimdan.linden.util.FlowPolicy
 import org.sjbtimdan.linden.util.stateFlow
 
@@ -211,6 +212,18 @@ class AppDependencies(
             settingsDao,
             ratesProvider,
             budgetDao,
+            allEntries,
+            initialHideEntryTotal = initialHideEntryTotal,
+            clock = SystemClock,
+            logger = logger,
+            flowPolicy = flowPolicy,
+        )
+    }
+    val spendingTypeViewModel: SpendingTypeViewModel by lazy {
+        SpendingTypeViewModel(
+            entryDao,
+            settingsDao,
+            ratesProvider,
             allEntries,
             initialHideEntryTotal = initialHideEntryTotal,
             clock = SystemClock,
