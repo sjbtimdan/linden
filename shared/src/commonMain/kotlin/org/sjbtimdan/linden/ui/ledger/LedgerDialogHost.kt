@@ -32,6 +32,7 @@ internal fun LedgerDialogHost(
             saving = dialog.saving,
             onAmountChange = viewModel::onAmountChange,
             onCategoryChange = viewModel::onCategoryChange,
+            onClassificationChange = viewModel::onClassificationChange,
             onAccountChange = viewModel::onAccountChange,
             onToAccountChange = viewModel::onToAccountChange,
             onToAmountChange = viewModel::onToAmountChange,

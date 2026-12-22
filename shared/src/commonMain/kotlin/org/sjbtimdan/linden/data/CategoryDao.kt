@@ -11,8 +11,13 @@ import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.util.asListFlow
 
 class CategoryDao(private val queries: CategoryQueries) : CategoryWrites {
-    override suspend fun create(name: String, type: CategoryType, icon: CategoryIcon?): Long {
-        queries.insert(name, type.name, icon?.name, CategoryClassification.Want.name)
+    override suspend fun create(
+        name: String,
+        type: CategoryType,
+        icon: CategoryIcon?,
+        classification: CategoryClassification,
+    ): Long {
+        queries.insert(name, type.name, icon?.name, classification.name)
         return queries.lastInsertedId().awaitAsOne()
     }
 

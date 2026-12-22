@@ -359,4 +359,19 @@
     <string name="capture_no_apps_found">Aucune application trouvée.</string>
     <string name="capture_templates_header">Règles apprises</string>
     <string name="capture_templates_empty">Rien d'appris pour l'instant. Enregistrez un paiement capturé et Linden retiendra votre classement.</string>
+    <string name="classification_need">Besoin</string>
+    <string name="classification_want">Envie</string>
+    <string name="entry_classification">Classification</string>
+    <string name="entry_classification_category_default">Défini par la catégorie</string>
+    <string name="entry_classification_overridden">Modifié pour cette saisie</string>
+    <string name="category_default_classification">Classification par défaut</string>
+    <string name="spending_type_title">Répartition des dépenses</string>
+    <string name="spending_type_empty">Ajoutez une dépense pour voir la répartition besoins/envies.</string>
+    <string name="spending_type_by_category">Par catégorie</string>
+    <string name="spending_type_overridden">%1$d modifiées</string>
+    <string name="settings_nav_spending_type">Répartition des dépenses</string>
+    <string name="first_run_classification_title">Besoins et envies</string>
+    <string name="first_run_classification_body">Chaque catégorie est par défaut une envie. Vous pouvez marquer des catégories comme besoins dans les Réglages et changer chaque dépense lors de la saisie.</string>
+    <string name="first_run_classification_want_note">Agréable à avoir : restaurants, loisirs, hobbies.</string>
+    <string name="first_run_classification_need_note">Essentiel : loyer, courses, factures.</string>
 </resources>

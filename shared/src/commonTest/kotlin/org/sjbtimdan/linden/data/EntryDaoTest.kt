@@ -5,6 +5,7 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.TimeZone
+import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.EntryType
@@ -229,6 +230,24 @@ class EntryDaoTest : StringSpec({
         entryDao.create(ExpenseEntry(0, groceries, null, main, 100))
 
         entryDao.getAll().first().first().description shouldBe null
+    }
+
+    "classification overrides round-trip and default to null" {
+        val database = lindenDatabase()
+        val entryDao = EntryDao(database.entryQueries)
+        val accountDao = AccountDao(database.accountQueries)
+        val categoryDao = CategoryDao(database.categoryQueries)
+
+        val (main, groceries) = seed(accountDao, categoryDao)
+
+        entryDao.create(
+            ExpenseEntry(0, groceries, "Coffee", main, 450, classificationOverride = CategoryClassification.Need),
+        )
+        entryDao.create(ExpenseEntry(0, groceries, "Tea", main, 300))
+
+        val entries = entryDao.getAll().first()
+        entries.first { it.description == "Coffee" }.classificationOverride shouldBe CategoryClassification.Need
+        entries.first { it.description == "Tea" }.classificationOverride shouldBe null
     }
 
     "update modifies a transfer in place" {

@@ -361,4 +361,21 @@
     <string name="capture_templates_header">Learned rules</string>
     <string name="capture_templates_empty">Nothing learned yet. Log a captured payment and Linden remembers how you classified it.</string>
 
+    <!-- Needs / wants classification -->
+    <string name="classification_need">Need</string>
+    <string name="classification_want">Want</string>
+    <string name="entry_classification">Classification</string>
+    <string name="entry_classification_category_default">Set by the category</string>
+    <string name="entry_classification_overridden">Changed for this entry</string>
+    <string name="category_default_classification">Default classification</string>
+    <string name="spending_type_title">Spending split</string>
+    <string name="spending_type_empty">Add an expense to see your needs and wants split.</string>
+    <string name="spending_type_by_category">By category</string>
+    <string name="spending_type_overridden">%1$d changed</string>
+    <string name="settings_nav_spending_type">Spending split</string>
+    <string name="first_run_classification_title">Needs and wants</string>
+    <string name="first_run_classification_body">Every category defaults to a want. You can mark categories as needs in Settings, and flip individual expenses on the entry screen.</string>
+    <string name="first_run_classification_want_note">Nice to have — eating out, entertainment, hobbies.</string>
+    <string name="first_run_classification_need_note">Essential — rent, groceries, bills.</string>
+
 </resources>

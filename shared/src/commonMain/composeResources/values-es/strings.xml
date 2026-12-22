@@ -359,4 +359,19 @@
     <string name="capture_no_apps_found">Ninguna app coincide.</string>
     <string name="capture_templates_header">Reglas aprendidas</string>
     <string name="capture_templates_empty">Aún no has aprendido nada. Registra un pago capturado y Linden recordará cómo lo clasificaste.</string>
+    <string name="classification_need">Necesidad</string>
+    <string name="classification_want">Deseo</string>
+    <string name="entry_classification">Clasificación</string>
+    <string name="entry_classification_category_default">Definida por la categoría</string>
+    <string name="entry_classification_overridden">Cambiada para esta entrada</string>
+    <string name="category_default_classification">Clasificación predeterminada</string>
+    <string name="spending_type_title">Distribución de gastos</string>
+    <string name="spending_type_empty">Añade un gasto para ver tu distribución de necesidades y deseos.</string>
+    <string name="spending_type_by_category">Por categoría</string>
+    <string name="spending_type_overridden">%1$d cambiadas</string>
+    <string name="settings_nav_spending_type">Distribución de gastos</string>
+    <string name="first_run_classification_title">Necesidades y deseos</string>
+    <string name="first_run_classification_body">Cada categoría es un deseo por defecto. Puedes marcar categorías como necesidades en Ajustes y cambiar gastos concretos en la pantalla de entrada.</string>
+    <string name="first_run_classification_want_note">Agradable de tener: comer fuera, ocio, aficiones.</string>
+    <string name="first_run_classification_need_note">Esencial: alquiler, alimentos, facturas.</string>
 </resources>

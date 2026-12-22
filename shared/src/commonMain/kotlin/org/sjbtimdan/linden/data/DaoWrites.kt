@@ -1,5 +1,6 @@
 package org.sjbtimdan.linden.data
 
+import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryIcon
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
@@ -21,7 +22,12 @@ interface AccountWrites {
 /** Creates categories. Implemented by [CategoryDao] and by test decorators. */
 interface CategoryWrites {
     /** Inserts the category and returns its generated id. */
-    suspend fun create(name: String, type: CategoryType, icon: CategoryIcon?): Long
+    suspend fun create(
+        name: String,
+        type: CategoryType,
+        icon: CategoryIcon?,
+        classification: CategoryClassification = CategoryClassification.Want,
+    ): Long
 }
 
 /**

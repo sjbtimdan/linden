@@ -5,6 +5,7 @@ import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
 import org.sjbtimdan.linden.model.Category
+import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryType
 
 class CategoryDaoTest : StringSpec({
@@ -36,6 +37,18 @@ class CategoryDaoTest : StringSpec({
         shouldThrow<Exception> {
             dao.create("Groceries", CategoryType.Income)
         }
+    }
+
+    "the default classification persists on create and update" {
+        val database = lindenDatabase()
+        val dao = CategoryDao(database.categoryQueries)
+
+        dao.create("Groceries", CategoryType.Expense, null, CategoryClassification.Need)
+        val created = dao.getAll().first().single()
+        created.defaultClassification shouldBe CategoryClassification.Need
+
+        dao.update(created.copy(defaultClassification = CategoryClassification.Want))
+        dao.getAll().first().single().defaultClassification shouldBe CategoryClassification.Want
     }
 
     "updating a category to a duplicate name throws" {

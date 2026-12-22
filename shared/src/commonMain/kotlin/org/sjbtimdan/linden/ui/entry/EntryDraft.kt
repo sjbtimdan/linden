@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import kotlinx.datetime.TimeZone
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
+import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Entry
 import org.sjbtimdan.linden.model.EntryType
@@ -32,6 +33,11 @@ data class EntryDraft(
     val createdZone: TimeZone,
     /** The pending capture this draft was prefilled from, if any; saving consumes it. */
     val sourceCaptureId: Long? = null,
+    /**
+     * Explicit NEED/WANT override for an expense; null means the category's
+     * default applies. Only stored while it differs from the category default.
+     */
+    val classificationOverride: CategoryClassification? = null,
 ) {
     val amount: Long? get() = parseAmount(amountText)
     val toAmount: Long? get() = parseAmount(toAmountText)
@@ -74,6 +80,31 @@ data class EntryDraft(
         }
     }
 
+    /**
+     * The classification an expense in this draft would be recorded under: the
+     * explicit override, or the selected category's default. Null while no
+     * category is chosen.
+     */
+    fun effectiveClassification(categories: List<Category>): CategoryClassification? {
+        val category = categories.firstOrNull { it.id == categoryId } ?: return null
+        return classificationOverride ?: category.defaultClassification
+    }
+
+    /**
+     * The override after tapping the classification chip: flips between NEED
+     * and WANT, and clears the override when the flip lands back on the
+     * category's default (an override equal to the default is never stored).
+     */
+    fun toggledClassificationOverride(categories: List<Category>): CategoryClassification? {
+        val category = categories.firstOrNull { it.id == categoryId } ?: return null
+        val flipped = if (effectiveClassification(categories) == CategoryClassification.Need) {
+            CategoryClassification.Want
+        } else {
+            CategoryClassification.Need
+        }
+        return flipped.takeUnless { it == category.defaultClassification }
+    }
+
     fun toEntry(accounts: List<Account>, categories: List<Category>): Entry? {
         val amountValue = amount ?: return null
         val account = accounts.firstOrNull { it.id == accountId } ?: return null
@@ -90,6 +121,8 @@ data class EntryDraft(
                     amountValue,
                     createdAt = createdAt,
                     createdZone = createdZone,
+                    classificationOverride = classificationOverride
+                        ?.takeUnless { it == category.defaultClassification },
                 )
             }
 
@@ -149,6 +182,7 @@ data class EntryDraft(
         type = type,
         categoryId = categoryId?.takeIf { id -> categoriesForType(categories, type).any { it.id == id } },
         toAccountId = toAccountId.takeIf { type == EntryType.Transfer },
+        classificationOverride = classificationOverride.takeIf { type == EntryType.Expense },
     )
 
     /**
@@ -243,6 +277,7 @@ data class EntryDraft(
                 description = entry.description.orEmpty(),
                 createdAt = entry.createdAt,
                 createdZone = entry.createdZone,
+                classificationOverride = entry.classificationOverride,
             )
         }
     }

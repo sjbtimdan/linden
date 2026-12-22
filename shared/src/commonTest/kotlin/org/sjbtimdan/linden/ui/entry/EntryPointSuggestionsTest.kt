@@ -12,8 +12,11 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import io.kotest.core.spec.style.StringSpec
 import kotlinx.coroutines.flow.first
 import org.sjbtimdan.linden.data.seed
@@ -225,10 +228,10 @@ class EntryPointSuggestionsTest : StringSpec({
             }
 
             waitForText("Quick entry")
-            onNodeWithText("Quick entry").assertIsDisplayed()
+            onNodeWithText("Quick entry").performScrollTo().assertIsDisplayed()
             // The field shows the prefilled description; the chip adds its amount.
             onNode(hasSetTextAction() and hasText("Coffee")).assertIsDisplayed()
-            onNodeWithText("Coffee · 4.50").assertIsDisplayed()
+            onNodeWithText("Coffee · 4.50").performScrollTo().assertIsDisplayed()
         }
     }
 
@@ -247,11 +250,17 @@ class EntryPointSuggestionsTest : StringSpec({
             }
 
             waitForText("Quick entry")
-            onNodeWithText("Coffee · 4.50").performClick()
+            onNodeWithText("Quick entry").performScrollTo()
+            // Drag the form's content up so the chip row below the fold moves
+            // into the viewport and can receive the tap.
+            onNodeWithText("Quick entry").performTouchInput {
+                swipe(start = center, end = center.copy(y = center.y - 300f), durationMillis = 200)
+            }
             waitForIdle()
-
-            onNode(hasSetTextAction() and hasText("4.50")).assertIsDisplayed()
-            onNode(hasSetTextAction() and hasText("Coffee")).assertIsDisplayed()
+            onNodeWithText("Coffee · 4.50").performClick()
+            waitForText("4.50")
+            onNode(hasSetTextAction() and hasText("4.50")).performScrollTo().assertIsDisplayed()
+            onNode(hasSetTextAction() and hasText("Coffee")).performScrollTo().assertIsDisplayed()
             onNodeWithText("Add").assertIsEnabled()
         }
     }

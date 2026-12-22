@@ -62,6 +62,7 @@ fun EntryForm(
     categories: List<Category>,
     onAmountChange: (String) -> Unit,
     onCategoryChange: (Long?) -> Unit,
+    onClassificationChange: () -> Unit = {},
     onAccountChange: (Long?) -> Unit,
     onToAccountChange: (Long?) -> Unit,
     onToAmountChange: (String) -> Unit,
@@ -232,6 +233,19 @@ fun EntryForm(
             onToAmountWarningClear = { toAmountWarning = null },
         )
 
+        // Classification only applies to spending: expenses get the chip that
+        // defaults from their category, income and transfers have nothing to
+        // classify.
+        val selectedCategory = ui.selectedCategory
+        if (state.type == EntryType.Expense && selectedCategory != null && activeField == null) {
+            Spacer(modifier = Modifier.height(16.dp))
+            EntryClassificationChip(
+                classification = state.classificationOverride ?: selectedCategory.defaultClassification,
+                overridden = state.classificationOverride != null,
+                onToggle = onClassificationChange,
+            )
+        }
+
         if (!editing) {
             Spacer(modifier = Modifier.height(16.dp))
         }
@@ -286,7 +300,7 @@ fun EntryForm(
         isEditing = false,
         canDelete = false,
         onStateChange = { category -> updateDialogs { it.copy(category = category) } },
-        onSave = { name, type, icon -> onCreateCategory?.invoke(name, type, icon) ?: false },
+        onSave = { name, type, icon, _ -> onCreateCategory?.invoke(name, type, icon) ?: false },
     )
 
     AccountDialogHost(

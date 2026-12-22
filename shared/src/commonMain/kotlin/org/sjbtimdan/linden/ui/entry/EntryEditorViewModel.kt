@@ -83,7 +83,21 @@ abstract class EntryEditorViewModel(
     val draft: StateFlow<EntryDraft?> = draftState.asStateFlow()
 
     fun onAmountChange(text: String) = draftState.update { it?.copy(amountText = text) }
-    fun onCategoryChange(id: Long?) = draftState.update { it?.copy(categoryId = id) }
+
+    /**
+     * Selects the category and drops any classification override, so the chip
+     * re-defaults from the new category instead of carrying a stale explicit
+     * choice.
+     */
+    fun onCategoryChange(id: Long?) = draftState.update {
+        it?.copy(categoryId = id, classificationOverride = null)
+    }
+
+    /** Flips the expense's classification between NEED and WANT, re-defaulting once flipped back. */
+    fun onClassificationChange() = draftState.update { state ->
+        state?.copy(classificationOverride = state.toggledClassificationOverride(categories.value))
+    }
+
     fun onAccountChange(id: Long?) = draftState.update { it?.copy(accountId = id) }
     fun onToAccountChange(id: Long?) = draftState.update { it?.copy(toAccountId = id) }
     fun onToAmountChange(text: String) = draftState.update { it?.copy(toAmountText = text) }

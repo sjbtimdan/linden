@@ -66,6 +66,12 @@ internal fun EntryFormRegion(
             markEdited()
         }
     }
+    val onClassificationChange = remember(viewModel, markEdited) {
+        {
+            viewModel.onClassificationChange()
+            markEdited()
+        }
+    }
     val onAccountChange = remember(viewModel, markEdited) {
         { id: Long? ->
             viewModel.onAccountChangeWithAutoCategory(id)
@@ -136,6 +142,7 @@ internal fun EntryFormRegion(
         categories = categories,
         onAmountChange = onAmountChange,
         onCategoryChange = onCategoryChange,
+        onClassificationChange = onClassificationChange,
         onAccountChange = onAccountChange,
         onToAccountChange = onToAccountChange,
         onToAmountChange = onToAmountChange,

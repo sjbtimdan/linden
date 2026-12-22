@@ -9,6 +9,7 @@ import org.sjbtimdan.linden.data.EntryDao
 import org.sjbtimdan.linden.log.AppLogger
 import org.sjbtimdan.linden.log.NoOpAppLogger
 import org.sjbtimdan.linden.model.Category
+import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryIcon
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.uniqueName
@@ -32,9 +33,14 @@ class CategoryListViewModel(
     val categoriesWithEntries: StateFlow<Set<Long>> = entryDao.categoriesWithEntries().stateFlow(emptySet())
 
     /** Creates a category; returns false when the name is empty or already taken (case-insensitive). */
-    fun createCategory(name: String, type: CategoryType, icon: CategoryIcon? = null): Boolean {
+    fun createCategory(
+        name: String,
+        type: CategoryType,
+        icon: CategoryIcon? = null,
+        classification: CategoryClassification = CategoryClassification.Want,
+    ): Boolean {
         val trimmed = uniqueName(searchableCategories.all.value, name) ?: return false
-        launchWrite { categoryWrites.create(trimmed, type, icon) }
+        launchWrite { categoryWrites.create(trimmed, type, icon, classification) }
         return true
     }
 

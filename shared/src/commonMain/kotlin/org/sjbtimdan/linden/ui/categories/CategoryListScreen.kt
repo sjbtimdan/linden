@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.model.CategoryIcon
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.resources.Res
@@ -51,6 +52,7 @@ import org.sjbtimdan.linden.ui.ErrorSnackbar
 import org.sjbtimdan.linden.ui.LocalBottomBarContentPadding
 import org.sjbtimdan.linden.ui.ScreenHeader
 import org.sjbtimdan.linden.ui.SearchField
+import org.sjbtimdan.linden.ui.entry.displayName
 import org.sjbtimdan.linden.ui.rememberEntranceComplete
 import org.sjbtimdan.linden.ui.screenContainer
 import org.sjbtimdan.linden.ui.staggeredEntrance
@@ -159,6 +161,7 @@ fun CategoryListScreen(viewModel: CategoryListViewModel, onNavigateBack: () -> U
                                     name = category.name,
                                     type = category.type,
                                     icon = category.icon,
+                                    classification = category.defaultClassification,
                                 )
                             }
                             .padding(horizontal = 12.dp, vertical = 12.dp),
@@ -172,7 +175,7 @@ fun CategoryListScreen(viewModel: CategoryListViewModel, onNavigateBack: () -> U
                                 style = MaterialTheme.typography.bodyLarge,
                             )
                             Text(
-                                text = category.type.displayName(),
+                                text = categoryRowSubtitle(category),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -201,17 +204,23 @@ fun CategoryListScreen(viewModel: CategoryListViewModel, onNavigateBack: () -> U
         isEditing = dialogState?.category != null,
         canDelete = dialogState?.category?.let { it.id !in categoriesWithEntries } == true,
         onStateChange = { dialogState = it },
-        onSave = { name, type, icon ->
+        onSave = { name, type, icon, classification ->
             val existing = dialogState?.category
             if (existing != null) {
-                viewModel.updateCategory(existing.copy(name = name, type = type, icon = icon))
+                viewModel.updateCategory(
+                    existing.copy(name = name, type = type, icon = icon, defaultClassification = classification),
+                )
             } else {
-                viewModel.createCategory(name, type, icon)
+                viewModel.createCategory(name, type, icon, classification)
             }
         },
         onDelete = { viewModel.deleteCategory(it.id) },
     )
 }
+
+@Composable
+private fun categoryRowSubtitle(category: Category): String =
+    "${category.type.displayName()} · ${category.defaultClassification.displayName()}"
 
 @Composable
 private fun CategoryIconBox(icon: CategoryIcon?, categoryName: String, accent: androidx.compose.ui.graphics.Color) {

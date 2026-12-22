@@ -359,4 +359,19 @@
     <string name="capture_no_apps_found">Keine Apps gefunden.</string>
     <string name="capture_templates_header">Gelernte Regeln</string>
     <string name="capture_templates_empty">Noch nichts gelernt. Übernimm eine erfasste Zahlung, und Linden merkt sich deine Kategorisierung.</string>
+    <string name="classification_need">Bedarf</string>
+    <string name="classification_want">Wunsch</string>
+    <string name="entry_classification">Klassifizierung</string>
+    <string name="entry_classification_category_default">Von der Kategorie vorgegeben</string>
+    <string name="entry_classification_overridden">Für diesen Eintrag geändert</string>
+    <string name="category_default_classification">Standardklassifizierung</string>
+    <string name="spending_type_title">Aufteilung der Ausgaben</string>
+    <string name="spending_type_empty">Füge eine Ausgabe hinzu, um deine Bedarfs-/Wunschaufteilung zu sehen.</string>
+    <string name="spending_type_by_category">Nach Kategorie</string>
+    <string name="spending_type_overridden">%1$d geändert</string>
+    <string name="settings_nav_spending_type">Aufteilung der Ausgaben</string>
+    <string name="first_run_classification_title">Bedarfe und Wünsche</string>
+    <string name="first_run_classification_body">Jede Kategorie ist standardmäßig ein Wunsch. Du kannst Kategorien in den Einstellungen als Bedarf markieren und einzelne Ausgaben bei der Eingabe ändern.</string>
+    <string name="first_run_classification_want_note">Schön zu haben – Essen gehen, Unterhaltung, Hobbys.</string>
+    <string name="first_run_classification_need_note">Unverzichtbar – Miete, Lebensmittel, Rechnungen.</string>
 </resources>

@@ -7,6 +7,7 @@ import io.kotest.matchers.shouldBe
 import kotlinx.datetime.TimeZone
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
+import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.Entry
@@ -37,6 +38,7 @@ private fun draft(
     toAmountText: String = "",
     description: String = "",
     editing: Entry? = null,
+    classificationOverride: CategoryClassification? = null,
 ): EntryDraft = EntryDraft(
     editing = editing,
     type = type,
@@ -48,6 +50,7 @@ private fun draft(
     description = description,
     createdAt = createdAt,
     createdZone = createdZone,
+    classificationOverride = classificationOverride,
 )
 
 class EntryDraftTest : StringSpec({
@@ -501,5 +504,85 @@ class EntryDraftTest : StringSpec({
         categoriesForType(all, EntryType.Expense) shouldBe listOf(groceries, both)
         categoriesForType(all, EntryType.Income) shouldBe listOf(salary, both)
         categoriesForType(all, EntryType.Transfer).shouldBeEmpty()
+    }
+
+    "effectiveClassification falls back to the category default" {
+        val need = Category(5, "Rent", CategoryType.Expense, defaultClassification = CategoryClassification.Need)
+        val all = listOf(groceries, need)
+
+        draft().effectiveClassification(all) shouldBe CategoryClassification.Want
+        draft(categoryId = need.id).effectiveClassification(all) shouldBe CategoryClassification.Need
+        draft(
+            categoryId = need.id,
+            classificationOverride = CategoryClassification.Want,
+        ).effectiveClassification(all) shouldBe CategoryClassification.Want
+        draft(categoryId = null).effectiveClassification(all).shouldBeNull()
+    }
+
+    "toggling the classification flips need and want and clears on the category default" {
+        val need = Category(5, "Rent", CategoryType.Expense, defaultClassification = CategoryClassification.Need)
+        val all = listOf(groceries, need)
+
+        // Want default: flip to Need, then back onto the default clears it.
+        draft().toggledClassificationOverride(all) shouldBe CategoryClassification.Need
+        draft(
+            classificationOverride = CategoryClassification.Need,
+        ).toggledClassificationOverride(all).shouldBeNull()
+
+        // Need default: flip to Want, then back onto the default clears it.
+        draft(categoryId = need.id).toggledClassificationOverride(all) shouldBe CategoryClassification.Want
+        draft(
+            categoryId = need.id,
+            classificationOverride = CategoryClassification.Want,
+        ).toggledClassificationOverride(all).shouldBeNull()
+    }
+
+    "an overriding expense stores the override and a matching one does not" {
+        val overridden = draft(
+            amountText = "4.50",
+            classificationOverride = CategoryClassification.Need,
+        ).toEntry(accounts, categories) as ExpenseEntry
+        overridden.classificationOverride shouldBe CategoryClassification.Need
+
+        val matching = draft(
+            amountText = "4.50",
+            classificationOverride = CategoryClassification.Want,
+        ).toEntry(accounts, categories) as ExpenseEntry
+        matching.classificationOverride.shouldBeNull()
+    }
+
+    "income drafts never carry a classification override" {
+        val entry = draft(
+            type = EntryType.Income,
+            categoryId = salary.id,
+            classificationOverride = CategoryClassification.Need,
+        ).toEntry(accounts, categories) as IncomeEntry
+        entry.classificationOverride.shouldBeNull()
+    }
+
+    "editing an entry with an override round-trips" {
+        val entry = ExpenseEntry(
+            7,
+            groceries,
+            "Coffee",
+            main,
+            450,
+            createdAt = createdAt,
+            createdZone = createdZone,
+            classificationOverride = CategoryClassification.Need,
+        )
+        val state = EntryDraft.forEdit(entry)
+        state.classificationOverride shouldBe CategoryClassification.Need
+        state.toEntry(accounts, categories) shouldBe entry
+    }
+
+    "withType drops the override when switching away from expenses" {
+        draft(classificationOverride = CategoryClassification.Need)
+            .withType(EntryType.Income, categories)
+            .classificationOverride.shouldBeNull()
+
+        draft(classificationOverride = CategoryClassification.Need)
+            .withType(EntryType.Expense, categories)
+            .classificationOverride shouldBe CategoryClassification.Need
     }
 })

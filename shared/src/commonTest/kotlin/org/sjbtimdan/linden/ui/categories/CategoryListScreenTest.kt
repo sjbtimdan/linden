@@ -15,6 +15,7 @@ import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
+import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.ExpenseEntry
@@ -241,6 +242,31 @@ class CategoryListScreenTest : StringSpec({
             viewModel.categories.value.map { it.name } shouldBe listOf("Salary")
             onNodeWithText("Salary").assertIsDisplayed()
             onNodeWithText("Groceries").assertDoesNotExist()
+        }
+    }
+
+    "category rows show the default classification and the edit dialog changes it" {
+        withViewModel { viewModel ->
+            viewModel.createCategory("Groceries", CategoryType.Expense)
+
+            setContent {
+                CategoryListScreen(
+                    viewModel = viewModel,
+                    onNavigateBack = {},
+                )
+            }
+
+            onNodeWithText("Expense · Want").assertIsDisplayed()
+
+            onNodeWithText("Groceries").performClick()
+            onNodeWithText("Edit Category").assertIsDisplayed()
+            onNodeWithText("Default classification").assertIsDisplayed()
+            onNodeWithText("Need").performClick()
+            onNodeWithText("Save").performClick()
+            waitForIdle()
+
+            viewModel.categories.value.single().defaultClassification shouldBe CategoryClassification.Need
+            onNodeWithText("Expense · Need").assertIsDisplayed()
         }
     }
 })

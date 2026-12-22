@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.sjbtimdan.linden.model.Category
+import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryIcon
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.resources.Res
@@ -39,6 +40,7 @@ import org.sjbtimdan.linden.resources.categories_edit
 import org.sjbtimdan.linden.resources.categories_icon
 import org.sjbtimdan.linden.resources.categories_new
 import org.sjbtimdan.linden.resources.categories_type
+import org.sjbtimdan.linden.resources.category_default_classification
 import org.sjbtimdan.linden.resources.category_icon_account_balance
 import org.sjbtimdan.linden.resources.category_icon_car
 import org.sjbtimdan.linden.resources.category_icon_favorite_border
@@ -63,6 +65,7 @@ import org.sjbtimdan.linden.resources.entry_type_income
 import org.sjbtimdan.linden.ui.ClearIconButton
 import org.sjbtimdan.linden.ui.DialogCancelButton
 import org.sjbtimdan.linden.ui.DialogDeleteButton
+import org.sjbtimdan.linden.ui.entry.displayName
 import org.sjbtimdan.linden.ui.theme.DialogShape
 
 data class CategoryDialogState(
@@ -70,6 +73,7 @@ data class CategoryDialogState(
     val name: String,
     val type: CategoryType,
     val icon: CategoryIcon? = null,
+    val classification: CategoryClassification = CategoryClassification.Want,
     val nameError: String? = null,
 )
 
@@ -78,12 +82,14 @@ fun CategoryDialog(
     name: String,
     type: CategoryType,
     icon: CategoryIcon?,
+    classification: CategoryClassification,
     nameError: String?,
     isEditing: Boolean,
     canDelete: Boolean,
     onNameChange: (String) -> Unit,
     onTypeChange: (CategoryType) -> Unit,
     onIconChange: (CategoryIcon?) -> Unit,
+    onClassificationChange: (CategoryClassification) -> Unit,
     onDelete: () -> Unit,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
@@ -145,6 +151,28 @@ fun CategoryDialog(
                             ),
                         ) {
                             Text(ct.dialogLabel())
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = stringResource(Res.string.category_default_classification),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                SingleChoiceSegmentedButtonRow(
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    CategoryClassification.entries.forEachIndexed { index, value ->
+                        SegmentedButton(
+                            selected = classification == value,
+                            onClick = { onClassificationChange(value) },
+                            shape = SegmentedButtonDefaults.itemShape(
+                                index = index,
+                                count = CategoryClassification.entries.size,
+                            ),
+                        ) {
+                            Text(value.displayName())
                         }
                     }
                 }
