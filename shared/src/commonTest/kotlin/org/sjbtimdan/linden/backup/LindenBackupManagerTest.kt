@@ -9,7 +9,6 @@ import io.kotest.matchers.string.shouldContain
 import kotlinx.datetime.LocalDateTime
 import org.sjbtimdan.linden.data.THEME_KEY
 import org.sjbtimdan.linden.data.lindenDatabase
-import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.ThemeMode
@@ -39,7 +38,7 @@ class LindenBackupManagerTest : StringSpec({
             toAmount = null,
             createdAt = 1_700_000_000_000,
             createdZone = "Europe/Zurich",
-            classificationOverride = CategoryClassification.Need.name,
+            classificationOverride = CategorySplit.AlwaysNeed.name,
         )
         entryQueries.insert(
             type = "Transfer",
@@ -102,7 +101,7 @@ class LindenBackupManagerTest : StringSpec({
             it.amount shouldBe 450L
             it.created_at shouldBe 1_700_000_000_000L
             it.created_zone shouldBe "Europe/Zurich"
-            it.classification_override shouldBe CategoryClassification.Need.name
+            it.classification_override shouldBe CategorySplit.AlwaysNeed.name
         }
         entries[1].let {
             it.category_id shouldBe null

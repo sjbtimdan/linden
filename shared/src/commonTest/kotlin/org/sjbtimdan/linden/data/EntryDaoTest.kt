@@ -5,7 +5,7 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.TimeZone
-import org.sjbtimdan.linden.model.CategoryClassification
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.EntryType
@@ -241,12 +241,12 @@ class EntryDaoTest : StringSpec({
         val (main, groceries) = seed(accountDao, categoryDao)
 
         entryDao.create(
-            ExpenseEntry(0, groceries, "Coffee", main, 450, classificationOverride = CategoryClassification.Need),
+            ExpenseEntry(0, groceries, "Coffee", main, 450, classificationOverride = CategorySplit.MostlyNeed),
         )
         entryDao.create(ExpenseEntry(0, groceries, "Tea", main, 300))
 
         val entries = entryDao.getAll().first()
-        entries.first { it.description == "Coffee" }.classificationOverride shouldBe CategoryClassification.Need
+        entries.first { it.description == "Coffee" }.classificationOverride shouldBe CategorySplit.MostlyNeed
         entries.first { it.description == "Tea" }.classificationOverride shouldBe null
     }
 

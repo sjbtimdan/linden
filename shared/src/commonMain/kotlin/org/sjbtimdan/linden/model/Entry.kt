@@ -22,7 +22,7 @@ sealed interface Entry {
     val amount: Long
     val createdAt: Instant
     val createdZone: TimeZone
-    val classificationOverride: CategoryClassification?
+    val classificationOverride: CategorySplit?
 }
 
 data class ExpenseEntry(
@@ -33,7 +33,7 @@ data class ExpenseEntry(
     override val amount: Long,
     override val createdAt: Instant = Instant.fromEpochMilliseconds(0),
     override val createdZone: TimeZone = TimeZone.UTC,
-    override val classificationOverride: CategoryClassification? = null,
+    override val classificationOverride: CategorySplit? = null,
 ) : Entry {
     override val type: EntryType = EntryType.Expense
 }
@@ -46,7 +46,7 @@ data class IncomeEntry(
     override val amount: Long,
     override val createdAt: Instant = Instant.fromEpochMilliseconds(0),
     override val createdZone: TimeZone = TimeZone.UTC,
-    override val classificationOverride: CategoryClassification? = null,
+    override val classificationOverride: CategorySplit? = null,
 ) : Entry {
     override val type: EntryType = EntryType.Income
 }
@@ -59,7 +59,7 @@ data class TransferEntry(
     override val amount: Long,
     override val createdAt: Instant = Instant.fromEpochMilliseconds(0),
     override val createdZone: TimeZone = TimeZone.UTC,
-    override val classificationOverride: CategoryClassification? = null,
+    override val classificationOverride: CategorySplit? = null,
     val toAccount: Account,
     val toAmount: Long?,
 ) : Entry {

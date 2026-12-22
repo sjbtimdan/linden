@@ -10,12 +10,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.resources.Res
+import org.sjbtimdan.linden.resources.classification_need
+import org.sjbtimdan.linden.resources.classification_want
 import org.sjbtimdan.linden.resources.first_run_classification_body
 import org.sjbtimdan.linden.resources.first_run_classification_need_note
 import org.sjbtimdan.linden.resources.first_run_classification_want_note
-import org.sjbtimdan.linden.ui.entry.displayName
 
 /**
  * Explains needs/wants before the first entries are logged: every category
@@ -33,7 +33,7 @@ internal fun FirstRunClassificationStep() {
     Spacer(modifier = Modifier.height(20.dp))
     Column {
         Text(
-            text = CategoryClassification.Want.displayName(),
+            text = stringResource(Res.string.classification_want),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -43,7 +43,7 @@ internal fun FirstRunClassificationStep() {
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = CategoryClassification.Need.displayName(),
+            text = stringResource(Res.string.classification_need),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -355,9 +355,7 @@
     <string name="classification_need">需要</string>
     <string name="classification_want">想要</string>
     <string name="entry_classification">分類</string>
-    <string name="entry_classification_category_default">由類別決定</string>
     <string name="entry_classification_overridden">已為此項目更改</string>
-    <string name="category_default_classification">預設分類</string>
     <string name="spending_type_title">支出構成</string>
     <string name="spending_type_empty">新增一筆支出來查看您的需要與想要構成。</string>
     <string name="spending_type_by_category">按類別</string>
@@ -373,5 +371,5 @@
     <string name="category_split_fifty_fifty">50/50</string>
     <string name="category_split_mostly_need">多數需要</string>
     <string name="category_split_always_need">總是需要</string>
-    <string name="entry_classification_split">劃分</string>
+    <string name="entry_classification_following">跟隨：%1$s</string>
 </resources>

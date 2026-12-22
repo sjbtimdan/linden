@@ -7,7 +7,6 @@ import io.kotest.matchers.shouldBe
 import kotlinx.datetime.TimeZone
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
-import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
@@ -39,7 +38,7 @@ private fun draft(
     toAmountText: String = "",
     description: String = "",
     editing: Entry? = null,
-    classificationOverride: CategoryClassification? = null,
+    classificationOverride: CategorySplit? = null,
 ): EntryDraft = EntryDraft(
     editing = editing,
     type = type,
@@ -507,43 +506,30 @@ class EntryDraftTest : StringSpec({
         categoriesForType(all, EntryType.Transfer).shouldBeEmpty()
     }
 
-    "nextClassificationOverride cycles follow → Need → Want → follow" {
-        draft().nextClassificationOverride() shouldBe CategoryClassification.Need
-        draft(classificationOverride = CategoryClassification.Need)
-            .nextClassificationOverride() shouldBe CategoryClassification.Want
-        draft(classificationOverride = CategoryClassification.Want)
-            .nextClassificationOverride() shouldBe null
-    }
-
-    "an override matching the category's endpoint split is cleared on save" {
-        val need = Category(5, "Rent", CategoryType.Expense, split = CategorySplit.AlwaysNeed)
-        val cleared = draft(
-            amountText = "4.50",
-            categoryId = need.id,
-            classificationOverride = CategoryClassification.Need,
-        ).toEntry(accounts, listOf(groceries, need)) as ExpenseEntry
-        cleared.classificationOverride.shouldBeNull()
-
-        // A mixed split has no endpoint, so any override is kept.
+    "overrideFor clears the override when it matches the category's split" {
         val mixed = Category(6, "Mix", CategoryType.Expense, split = CategorySplit.FiftyFifty)
-        val kept = draft(
-            amountText = "4.50",
-            categoryId = mixed.id,
-            classificationOverride = CategoryClassification.Need,
-        ).toEntry(accounts, listOf(groceries, mixed)) as ExpenseEntry
-        kept.classificationOverride shouldBe CategoryClassification.Need
+
+        // Matching the category split → null (follow).
+        draft(categoryId = mixed.id).overrideFor(CategorySplit.FiftyFifty, listOf(groceries, mixed)).shouldBeNull()
+        // Differing → the tapped split.
+        draft(categoryId = mixed.id).overrideFor(CategorySplit.AlwaysNeed, listOf(groceries, mixed)) shouldBe
+            CategorySplit.AlwaysNeed
+        // No category → keep the tapped split.
+        draft(categoryId = null).overrideFor(CategorySplit.MostlyNeed, listOf(groceries, mixed)) shouldBe
+            CategorySplit.MostlyNeed
     }
 
     "an overriding expense stores the override and a matching one does not" {
         val overridden = draft(
             amountText = "4.50",
-            classificationOverride = CategoryClassification.Need,
+            classificationOverride = CategorySplit.AlwaysNeed,
         ).toEntry(accounts, categories) as ExpenseEntry
-        overridden.classificationOverride shouldBe CategoryClassification.Need
+        overridden.classificationOverride shouldBe CategorySplit.AlwaysNeed
 
+        // groceries defaults to AlwaysWant, so that override is cleared on save.
         val matching = draft(
             amountText = "4.50",
-            classificationOverride = CategoryClassification.Want,
+            classificationOverride = CategorySplit.AlwaysWant,
         ).toEntry(accounts, categories) as ExpenseEntry
         matching.classificationOverride.shouldBeNull()
     }
@@ -552,7 +538,7 @@ class EntryDraftTest : StringSpec({
         val entry = draft(
             type = EntryType.Income,
             categoryId = salary.id,
-            classificationOverride = CategoryClassification.Need,
+            classificationOverride = CategorySplit.AlwaysNeed,
         ).toEntry(accounts, categories) as IncomeEntry
         entry.classificationOverride.shouldBeNull()
     }
@@ -566,20 +552,20 @@ class EntryDraftTest : StringSpec({
             450,
             createdAt = createdAt,
             createdZone = createdZone,
-            classificationOverride = CategoryClassification.Need,
+            classificationOverride = CategorySplit.MostlyNeed,
         )
         val state = EntryDraft.forEdit(entry)
-        state.classificationOverride shouldBe CategoryClassification.Need
+        state.classificationOverride shouldBe CategorySplit.MostlyNeed
         state.toEntry(accounts, categories) shouldBe entry
     }
 
     "withType drops the override when switching away from expenses" {
-        draft(classificationOverride = CategoryClassification.Need)
+        draft(classificationOverride = CategorySplit.MostlyNeed)
             .withType(EntryType.Income, categories)
             .classificationOverride.shouldBeNull()
 
-        draft(classificationOverride = CategoryClassification.Need)
+        draft(classificationOverride = CategorySplit.MostlyNeed)
             .withType(EntryType.Expense, categories)
-            .classificationOverride shouldBe CategoryClassification.Need
+            .classificationOverride shouldBe CategorySplit.MostlyNeed
     }
 })

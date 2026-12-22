@@ -16,7 +16,6 @@ import org.sjbtimdan.linden.data.CategoryDao
 import org.sjbtimdan.linden.data.EntryDao
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
-import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
@@ -45,7 +44,7 @@ private suspend fun expense(
     account: Account,
     amount: Long,
     at: String,
-    override: CategoryClassification? = null,
+    override: CategorySplit? = null,
 ) {
     entryDao.create(
         ExpenseEntry(
@@ -75,7 +74,7 @@ class SpendingTypeScreenTest : StringSpec({
             val funCategory = category(categoryDao, "Fun")
             expense(entryDao, rent, main, 1_200, "2026-08-03T12:00:00Z")
             expense(entryDao, funCategory, main, 450, "2026-08-10T12:00:00Z")
-            expense(entryDao, funCategory, main, 300, "2026-08-11T12:00:00Z", CategoryClassification.Need)
+            expense(entryDao, funCategory, main, 300, "2026-08-11T12:00:00Z", CategorySplit.AlwaysNeed)
 
             setContent {
                 SpendingTypeScreen(viewModel = viewModel, onNavigateBack = {})

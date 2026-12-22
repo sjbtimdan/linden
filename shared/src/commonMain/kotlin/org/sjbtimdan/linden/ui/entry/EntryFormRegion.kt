@@ -9,6 +9,7 @@ import kotlinx.coroutines.delay
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.model.CategoryIcon
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.predictions.QuickEntry
@@ -67,8 +68,8 @@ internal fun EntryFormRegion(
         }
     }
     val onClassificationChange = remember(viewModel, markEdited) {
-        {
-            viewModel.onClassificationChange()
+        { split: CategorySplit ->
+            viewModel.onClassificationChange(split)
             markEdited()
         }
     }

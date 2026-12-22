@@ -359,9 +359,7 @@
     <string name="classification_need">Kebutuhan</string>
     <string name="classification_want">Keinginan</string>
     <string name="entry_classification">Klasifikasi</string>
-    <string name="entry_classification_category_default">Ditentukan oleh kategori</string>
     <string name="entry_classification_overridden">Diubah untuk entri ini</string>
-    <string name="category_default_classification">Klasifikasi bawaan</string>
     <string name="spending_type_title">Rincian pengeluaran</string>
     <string name="spending_type_empty">Tambahkan pengeluaran untuk melihat rincian kebutuhan dan keinginan Anda.</string>
     <string name="spending_type_by_category">Berdasarkan kategori</string>
@@ -377,5 +375,5 @@
     <string name="category_split_fifty_fifty">50/50</string>
     <string name="category_split_mostly_need">Sebagian besar Kebutuhan</string>
     <string name="category_split_always_need">Selalu Kebutuhan</string>
-    <string name="entry_classification_split">Bagi</string>
+    <string name="entry_classification_following">Mengikuti: %1$s</string>
 </resources>

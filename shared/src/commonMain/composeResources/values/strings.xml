@@ -365,9 +365,7 @@
     <string name="classification_need">Need</string>
     <string name="classification_want">Want</string>
     <string name="entry_classification">Classification</string>
-    <string name="entry_classification_category_default">Set by the category</string>
     <string name="entry_classification_overridden">Changed for this entry</string>
-    <string name="category_default_classification">Default classification</string>
     <string name="spending_type_title">Spending split</string>
     <string name="spending_type_empty">Add an expense to see your needs and wants split.</string>
     <string name="spending_type_by_category">By category</string>
@@ -384,5 +382,5 @@
     <string name="category_split_fifty_fifty">50/50</string>
     <string name="category_split_mostly_need">Mostly Need</string>
     <string name="category_split_always_need">Always Need</string>
-    <string name="entry_classification_split">Split</string>
+    <string name="entry_classification_following">Following: %1$s</string>
 </resources>

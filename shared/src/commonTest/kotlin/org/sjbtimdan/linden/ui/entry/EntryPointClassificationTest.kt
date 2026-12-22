@@ -9,7 +9,6 @@ import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
 import org.sjbtimdan.linden.data.seed
-import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.ExpenseEntry
@@ -20,7 +19,7 @@ import org.sjbtimdan.linden.ui.withEntryPoint
 @OptIn(ExperimentalTestApi::class)
 class EntryPointClassificationTest : StringSpec({
 
-    "an endpoint category shows its side and an override saves" {
+    "an endpoint category follows by default and an override saves" {
         withEntryPoint(clock = FakeClock()) { entryDao, accountDao, categoryDao, viewModel ->
             seed(accountDao, categoryDao) // Groceries defaults to Always Want
 
@@ -35,25 +34,21 @@ class EntryPointClassificationTest : StringSpec({
             onNodeWithText("Main").performClick()
             tapOutside()
 
-            onNodeWithTag("entryClassificationChip").assertIsDisplayed()
-            onNodeWithText("Want").assertIsDisplayed()
-            onNodeWithText("Always Want").assertIsDisplayed()
+            onNodeWithText("Following: Always Want").assertIsDisplayed()
 
-            onNodeWithTag("entryClassificationChip").performClick()
+            onNodeWithTag("entrySplit-AlwaysNeed").performClick()
             waitForIdle()
-
-            onNodeWithText("Need").assertIsDisplayed()
             onNodeWithText("Changed for this entry").assertIsDisplayed()
 
             onNodeWithText("Add").performClick()
             waitForIdle()
 
             val saved = entryDao.getAll().first().filterIsInstance<ExpenseEntry>().single()
-            saved.classificationOverride shouldBe CategoryClassification.Need
+            saved.classificationOverride shouldBe CategorySplit.AlwaysNeed
         }
     }
 
-    "the chip cycles follow → Need → Want → follow" {
+    "tapping the category's own split returns to following" {
         withEntryPoint(clock = FakeClock()) { entryDao, accountDao, categoryDao, viewModel ->
             seed(accountDao, categoryDao)
 
@@ -68,19 +63,13 @@ class EntryPointClassificationTest : StringSpec({
             onNodeWithText("Main").performClick()
             tapOutside()
 
-            onNodeWithTag("entryClassificationChip").performClick()
+            onNodeWithTag("entrySplit-MostlyNeed").performClick()
             waitForIdle()
             onNodeWithText("Changed for this entry").assertIsDisplayed()
-            onNodeWithText("Need").assertIsDisplayed()
 
-            onNodeWithTag("entryClassificationChip").performClick()
+            onNodeWithTag("entrySplit-AlwaysWant").performClick()
             waitForIdle()
-            onNodeWithText("Changed for this entry").assertIsDisplayed()
-            onNodeWithText("Want").assertIsDisplayed()
-
-            onNodeWithTag("entryClassificationChip").performClick()
-            waitForIdle()
-            onNodeWithText("Always Want").assertIsDisplayed()
+            onNodeWithText("Following: Always Want").assertIsDisplayed()
 
             onNodeWithText("Add").performClick()
             waitForIdle()
@@ -90,7 +79,7 @@ class EntryPointClassificationTest : StringSpec({
         }
     }
 
-    "a mixed category shows Split and changing category resets the override" {
+    "a mixed category shows its split as the default and picking a split overrides" {
         withEntryPoint(clock = FakeClock()) { _, accountDao, categoryDao, viewModel ->
             seed(accountDao, categoryDao)
             categoryDao.create("Rent", CategoryType.Expense, null, CategorySplit.MostlyNeed)
@@ -101,22 +90,16 @@ class EntryPointClassificationTest : StringSpec({
 
             enterAmount("12.50")
             onNodeWithText("Category").performClick()
-            onNodeWithText("Groceries").performClick()
+            onNodeWithText("Rent").performClick()
             onNodeWithText("Account").performClick()
             onNodeWithText("Main").performClick()
             tapOutside()
 
-            onNodeWithTag("entryClassificationChip").performClick()
+            onNodeWithText("Following: Mostly Need").assertIsDisplayed()
+
+            onNodeWithTag("entrySplit-FiftyFifty").performClick()
             waitForIdle()
             onNodeWithText("Changed for this entry").assertIsDisplayed()
-
-            // Picking a mixed category re-defaults the chip to "Split".
-            onNodeWithText("Groceries").performClick()
-            onNodeWithText("Rent").performClick()
-            tapOutside()
-
-            onNodeWithText("Split").assertIsDisplayed()
-            onNodeWithText("Mostly Need").assertIsDisplayed()
         }
     }
 })

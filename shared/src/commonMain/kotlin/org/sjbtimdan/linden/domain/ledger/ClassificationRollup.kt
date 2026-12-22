@@ -3,7 +3,6 @@ package org.sjbtimdan.linden.domain.ledger
 import androidx.compose.runtime.Immutable
 import org.sjbtimdan.linden.domain.money.sumInDefaultMinor
 import org.sjbtimdan.linden.model.Category
-import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.Entry
@@ -33,11 +32,8 @@ data class CategoryClassificationRow(
 )
 
 /** The (need, want) share of a single expense entry in its own currency. */
-private fun Entry.needWantMinor(): Pair<Long, Long> = when (classificationOverride) {
-    CategoryClassification.Need -> amount to 0L
-    CategoryClassification.Want -> 0L to amount
-    null -> (category?.split ?: CategorySplit.AlwaysWant).split(amount)
-}
+private fun Entry.needWantMinor(): Pair<Long, Long> =
+    (classificationOverride ?: category?.split ?: CategorySplit.AlwaysWant).split(amount)
 
 /**
  * Splits the expenses in [entries] into NEED and WANT totals in

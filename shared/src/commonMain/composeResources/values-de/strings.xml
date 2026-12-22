@@ -362,9 +362,7 @@
     <string name="classification_need">Bedarf</string>
     <string name="classification_want">Wunsch</string>
     <string name="entry_classification">Klassifizierung</string>
-    <string name="entry_classification_category_default">Von der Kategorie vorgegeben</string>
     <string name="entry_classification_overridden">Für diesen Eintrag geändert</string>
-    <string name="category_default_classification">Standardklassifizierung</string>
     <string name="spending_type_title">Aufteilung der Ausgaben</string>
     <string name="spending_type_empty">Füge eine Ausgabe hinzu, um deine Bedarfs-/Wunschaufteilung zu sehen.</string>
     <string name="spending_type_by_category">Nach Kategorie</string>
@@ -380,5 +378,5 @@
     <string name="category_split_fifty_fifty">50/50</string>
     <string name="category_split_mostly_need">Meist Bedarf</string>
     <string name="category_split_always_need">Immer Bedarf</string>
-    <string name="entry_classification_split">Aufteilen</string>
+    <string name="entry_classification_following">Folgt: %1$s</string>
 </resources>

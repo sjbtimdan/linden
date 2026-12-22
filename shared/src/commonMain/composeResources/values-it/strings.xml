@@ -356,9 +356,7 @@
     <string name="classification_need">Bisogno</string>
     <string name="classification_want">Desiderio</string>
     <string name="entry_classification">Classificazione</string>
-    <string name="entry_classification_category_default">Impostata dalla categoria</string>
     <string name="entry_classification_overridden">Modificata per questa voce</string>
-    <string name="category_default_classification">Classificazione predefinita</string>
     <string name="spending_type_title">Ripartizione delle spese</string>
     <string name="spending_type_empty">Aggiungi una spesa per vedere la ripartizione bisogni/desideri.</string>
     <string name="spending_type_by_category">Per categoria</string>
@@ -374,5 +372,5 @@
     <string name="category_split_fifty_fifty">50/50</string>
     <string name="category_split_mostly_need">Per lo più Bisogno</string>
     <string name="category_split_always_need">Sempre Bisogno</string>
-    <string name="entry_classification_split">Dividi</string>
+    <string name="entry_classification_following">Segue: %1$s</string>
 </resources>

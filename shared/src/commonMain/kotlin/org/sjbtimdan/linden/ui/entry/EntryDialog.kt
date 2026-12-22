@@ -20,6 +20,7 @@ import androidx.compose.ui.window.DialogProperties
 import org.jetbrains.compose.resources.stringResource
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.EntryType
 import org.sjbtimdan.linden.resources.Res
 import org.sjbtimdan.linden.resources.common_delete
@@ -56,7 +57,7 @@ fun EntryDialog(
     categories: List<Category>,
     onAmountChange: (String) -> Unit,
     onCategoryChange: (Long?) -> Unit,
-    onClassificationChange: () -> Unit = {},
+    onClassificationChange: (CategorySplit) -> Unit = {},
     onAccountChange: (Long?) -> Unit,
     onToAccountChange: (Long?) -> Unit,
     onToAmountChange: (String) -> Unit,

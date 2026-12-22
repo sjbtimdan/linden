@@ -6,7 +6,6 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
-import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
@@ -21,7 +20,7 @@ private val funCategory = Category(2, "Fun", CategoryType.Expense, split = Categ
 private val salary = Category(3, "Salary", CategoryType.Income)
 private val savings = Account(2, "Savings", Currency.CHF)
 
-private fun expense(category: Category, amount: Long, override: CategoryClassification? = null) =
+private fun expense(category: Category, amount: Long, override: CategorySplit? = null) =
     ExpenseEntry(0, category, null, main, amount, classificationOverride = override)
 
 private fun income(category: Category, amount: Long) = IncomeEntry(0, category, null, main, amount)
@@ -57,8 +56,8 @@ class ClassificationRollupTest : StringSpec({
     "an override sends the whole amount to that side" {
         val split = classificationSplit(
             listOf(
-                expense(funCategory, 300, CategoryClassification.Need),
-                expense(groceries, 400, CategoryClassification.Want),
+                expense(funCategory, 300, CategorySplit.AlwaysNeed),
+                expense(groceries, 400, CategorySplit.AlwaysWant),
             ),
             Currency.CHF,
             emptyList(),
@@ -123,7 +122,7 @@ class ClassificationRollupTest : StringSpec({
             listOf(
                 expense(groceries, 400), // MostlyNeed, no override
                 expense(funCategory, 300), // AlwaysWant, no override
-                expense(funCategory, 100, CategoryClassification.Need), // overridden
+                expense(funCategory, 100, CategorySplit.AlwaysNeed), // overridden
                 income(salary, 5_000),
             ),
             Currency.CHF,

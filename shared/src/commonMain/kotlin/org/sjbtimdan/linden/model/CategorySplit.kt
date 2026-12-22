@@ -14,18 +14,8 @@ enum class CategorySplit(val needPercent: Int) {
     AlwaysNeed(100),
     ;
 
-    /** True when neither side is 100% — the entry chip shows "Split" for such a default. */
+    /** True when neither side is 100% — a mixed default divides each un-overridden entry. */
     val isMixed: Boolean get() = needPercent != 0 && needPercent != 100
-
-    /**
-     * The single classification this split reduces to, or null when mixed:
-     * [AlwaysNeed] is [CategoryClassification.Need], [AlwaysWant] is [Want].
-     */
-    val classification: CategoryClassification? get() = when (this) {
-        AlwaysNeed -> CategoryClassification.Need
-        AlwaysWant -> CategoryClassification.Want
-        MostlyWant, FiftyFifty, MostlyNeed -> null
-    }
 
     /** Splits [amount] into (need, want) minor units, rounding Need half-up so the parts sum exactly to [amount]. */
     fun split(amount: Long): Pair<Long, Long> {

@@ -27,9 +27,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.sjbtimdan.linden.domain.ledger.CategoryClassificationRow
-import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.resources.Res
+import org.sjbtimdan.linden.resources.classification_need
+import org.sjbtimdan.linden.resources.classification_want
 import org.sjbtimdan.linden.resources.spending_type_by_category
 import org.sjbtimdan.linden.resources.spending_type_empty
 import org.sjbtimdan.linden.resources.spending_type_overridden
@@ -38,7 +39,6 @@ import org.sjbtimdan.linden.ui.LocalBottomBarContentPadding
 import org.sjbtimdan.linden.ui.ScreenHeader
 import org.sjbtimdan.linden.ui.categories.displayName
 import org.sjbtimdan.linden.ui.entry.HIDDEN_AMOUNT
-import org.sjbtimdan.linden.ui.entry.displayName
 import org.sjbtimdan.linden.ui.entry.formatAmountCompact
 import org.sjbtimdan.linden.ui.ledger.PeriodNavigator
 import org.sjbtimdan.linden.ui.screenContainer
@@ -102,7 +102,7 @@ fun SpendingTypeScreen(viewModel: SpendingTypeViewModel, onNavigateBack: () -> U
             item(key = "spending-split", contentType = "split") {
                 Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
                     SplitAmountRow(
-                        label = CategoryClassification.Need.displayName(),
+                        label = stringResource(Res.string.classification_need),
                         dotColor = colors.income,
                         amountColor = colors.income,
                         valueMinor = data.split.needMinor,
@@ -110,7 +110,7 @@ fun SpendingTypeScreen(viewModel: SpendingTypeViewModel, onNavigateBack: () -> U
                         hideTotal = hideTotal,
                     )
                     SplitAmountRow(
-                        label = CategoryClassification.Want.displayName(),
+                        label = stringResource(Res.string.classification_want),
                         dotColor = colors.transfer,
                         amountColor = colors.transfer,
                         valueMinor = data.split.wantMinor,

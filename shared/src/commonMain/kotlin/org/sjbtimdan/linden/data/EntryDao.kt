@@ -9,7 +9,6 @@ import kotlinx.datetime.TimeZone
 import org.sjbtimdan.linden.EntryQueries
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
-import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryIcon
 import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
@@ -149,7 +148,7 @@ class EntryDao(private val queries: EntryQueries) : EntryWrites {
                 ),
             )
         }
-        val classification = classificationOverride?.let { CategoryClassification.valueOf(it) }
+        val classification = classificationOverride?.let { CategorySplit.valueOf(it) }
         return when (EntryType.valueOf(type)) {
             EntryType.Income -> IncomeEntry(
                 id = id,
@@ -202,5 +201,5 @@ private data class SqlArgs(
     val categoryId: Long?,
     val toAccountId: Long?,
     val toAmount: Long?,
-    val classificationOverride: CategoryClassification?,
+    val classificationOverride: CategorySplit?,
 )

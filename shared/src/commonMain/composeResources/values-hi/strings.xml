@@ -362,9 +362,7 @@
     <string name="classification_need">आवश्यकता</string>
     <string name="classification_want">इच्छा</string>
     <string name="entry_classification">वर्गीकरण</string>
-    <string name="entry_classification_category_default">श्रेणी द्वारा निर्धारित</string>
     <string name="entry_classification_overridden">इस प्रविष्टि के लिए बदला गया</string>
-    <string name="category_default_classification">डिफ़ॉल्ट वर्गीकरण</string>
     <string name="spending_type_title">खर्च का विभाजन</string>
     <string name="spending_type_empty">अपनी आवश्यकता और इच्छा का विभाजन देखने के लिए एक खर्च जोड़ें।</string>
     <string name="spending_type_by_category">श्रेणी के अनुसार</string>
@@ -380,5 +378,5 @@
     <string name="category_split_fifty_fifty">50/50</string>
     <string name="category_split_mostly_need">अधिकतर आवश्यकता</string>
     <string name="category_split_always_need">हमेशा आवश्यकता</string>
-    <string name="entry_classification_split">विभाजित करें</string>
+    <string name="entry_classification_following">अनुसरण: %1$s</string>
 </resources>

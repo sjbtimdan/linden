@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import kotlinx.datetime.TimeZone
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
-import org.sjbtimdan.linden.model.CategoryClassification
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Entry
 import org.sjbtimdan.linden.model.EntryType
@@ -34,10 +34,11 @@ data class EntryDraft(
     /** The pending capture this draft was prefilled from, if any; saving consumes it. */
     val sourceCaptureId: Long? = null,
     /**
-     * Explicit NEED/WANT override for an expense; null means the category's
-     * default applies. Only stored while it differs from the category default.
+     * Explicit NEED/WANT split override for an expense; null means the
+     * category's split applies. Only stored while it differs from the
+     * category's split.
      */
-    val classificationOverride: CategoryClassification? = null,
+    val classificationOverride: CategorySplit? = null,
 ) {
     val amount: Long? get() = parseAmount(amountText)
     val toAmount: Long? get() = parseAmount(toAmountText)
@@ -81,13 +82,13 @@ data class EntryDraft(
     }
 
     /**
-     * The classification an expense in this draft will be recorded under: the
-     * explicit override, or null to follow the category's default split.
+     * The split override for this expense after tapping [tapped] in the picker:
+     * null (follow) while [tapped] equals the category's split, otherwise the
+     * tapped split itself.
      */
-    fun nextClassificationOverride(): CategoryClassification? = when (classificationOverride) {
-        null -> CategoryClassification.Need
-        CategoryClassification.Need -> CategoryClassification.Want
-        CategoryClassification.Want -> null
+    fun overrideFor(tapped: CategorySplit, categories: List<Category>): CategorySplit? {
+        val category = categories.firstOrNull { it.id == categoryId }
+        return tapped.takeUnless { category != null && tapped == category.split }
     }
 
     fun toEntry(accounts: List<Account>, categories: List<Category>): Entry? {
@@ -106,10 +107,10 @@ data class EntryDraft(
                     amountValue,
                     createdAt = createdAt,
                     createdZone = createdZone,
-                    // An override equal to the category's endpoint split is
-                    // redundant, so it is stored only while it differs.
+                    // An override equal to the category's split is redundant,
+                    // so it is stored only while it differs.
                     classificationOverride = classificationOverride
-                        ?.takeUnless { it == category.split.classification },
+                        ?.takeUnless { it == category.split },
                 )
             }
 

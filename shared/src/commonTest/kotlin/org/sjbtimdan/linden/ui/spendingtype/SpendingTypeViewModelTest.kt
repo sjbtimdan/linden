@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
-import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
@@ -38,7 +37,7 @@ private class Fixture(
         want = categoryDao.getAll().first().first { it.name == "Fun" }
     }
 
-    suspend fun expense(category: Category?, amount: Long, at: String, override: CategoryClassification? = null) {
+    suspend fun expense(category: Category?, amount: Long, at: String, override: CategorySplit? = null) {
         entryDao.create(
             ExpenseEntry(
                 id = 0,
@@ -77,7 +76,7 @@ class SpendingTypeViewModelTest : StringSpec({
             fixture.seed()
             fixture.expense(fixture.need, 1_200, "2026-08-03T12:00:00Z")
             fixture.expense(fixture.want, 450, "2026-08-10T12:00:00Z")
-            fixture.expense(fixture.want, 300, "2026-08-11T12:00:00Z", CategoryClassification.Need)
+            fixture.expense(fixture.want, 300, "2026-08-11T12:00:00Z", CategorySplit.AlwaysNeed)
 
             val data = viewModel.data.first { it.split.needMinor == 1_500L }
             data.split.needMinor shouldBe 1_500L

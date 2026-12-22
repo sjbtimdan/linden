@@ -362,9 +362,7 @@
     <string name="classification_need">Necesidad</string>
     <string name="classification_want">Deseo</string>
     <string name="entry_classification">Clasificación</string>
-    <string name="entry_classification_category_default">Definida por la categoría</string>
     <string name="entry_classification_overridden">Cambiada para esta entrada</string>
-    <string name="category_default_classification">Clasificación predeterminada</string>
     <string name="spending_type_title">Distribución de gastos</string>
     <string name="spending_type_empty">Añade un gasto para ver tu distribución de necesidades y deseos.</string>
     <string name="spending_type_by_category">Por categoría</string>
@@ -380,5 +378,5 @@
     <string name="category_split_fifty_fifty">50/50</string>
     <string name="category_split_mostly_need">Mayormente Necesidad</string>
     <string name="category_split_always_need">Siempre Necesidad</string>
-    <string name="entry_classification_split">Dividir</string>
+    <string name="entry_classification_following">Siguiendo: %1$s</string>
 </resources>

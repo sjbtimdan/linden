@@ -21,6 +21,7 @@ import org.sjbtimdan.linden.log.NoOpAppLogger
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.model.CategoryIcon
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.FxRate
@@ -93,9 +94,12 @@ abstract class EntryEditorViewModel(
         it?.copy(categoryId = id, classificationOverride = null)
     }
 
-    /** Cycles the expense's override: follow the category split → Need → Want → back to following. */
-    fun onClassificationChange() = draftState.update { state ->
-        state?.copy(classificationOverride = state.nextClassificationOverride())
+    /**
+     * Sets the expense's split override: [split] when it differs from the
+     * category's split, or null (follow) when it matches.
+     */
+    fun onClassificationChange(split: CategorySplit) = draftState.update { state ->
+        state?.copy(classificationOverride = state.overrideFor(split, categories.value))
     }
 
     fun onAccountChange(id: Long?) = draftState.update { it?.copy(accountId = id) }

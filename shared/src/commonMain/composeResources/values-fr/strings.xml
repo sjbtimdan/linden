@@ -362,9 +362,7 @@
     <string name="classification_need">Besoin</string>
     <string name="classification_want">Envie</string>
     <string name="entry_classification">Classification</string>
-    <string name="entry_classification_category_default">Défini par la catégorie</string>
     <string name="entry_classification_overridden">Modifié pour cette saisie</string>
-    <string name="category_default_classification">Classification par défaut</string>
     <string name="spending_type_title">Répartition des dépenses</string>
     <string name="spending_type_empty">Ajoutez une dépense pour voir la répartition besoins/envies.</string>
     <string name="spending_type_by_category">Par catégorie</string>
@@ -380,5 +378,5 @@
     <string name="category_split_fifty_fifty">50/50</string>
     <string name="category_split_mostly_need">Surtout Besoin</string>
     <string name="category_split_always_need">Toujours Besoin</string>
-    <string name="entry_classification_split">Répartir</string>
+    <string name="entry_classification_following">Suit : %1$s</string>
 </resources>
