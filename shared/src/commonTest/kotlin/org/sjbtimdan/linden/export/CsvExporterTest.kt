@@ -9,8 +9,8 @@ import org.sjbtimdan.linden.data.EntryDao
 import org.sjbtimdan.linden.data.lindenDatabase
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
-import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryIcon
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.ExpenseEntry
@@ -171,7 +171,7 @@ class CsvExporterTest : StringSpec({
         val database = lindenDatabase().apply {
             accountQueries.insert("Cash", "CHF", 0)
             val cashId = importQueries.lastInsertId().awaitAsOne()
-            categoryQueries.insert("Food", CategoryType.Expense.name, null, CategoryClassification.Want.name)
+            categoryQueries.insert("Food", CategoryType.Expense.name, null, CategorySplit.AlwaysWant.name)
             val categoryId = importQueries.lastInsertId().awaitAsOne()
             entryQueries.insert(
                 type = "Expense",

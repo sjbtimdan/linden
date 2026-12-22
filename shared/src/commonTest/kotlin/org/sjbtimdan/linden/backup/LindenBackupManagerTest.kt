@@ -10,6 +10,7 @@ import kotlinx.datetime.LocalDateTime
 import org.sjbtimdan.linden.data.THEME_KEY
 import org.sjbtimdan.linden.data.lindenDatabase
 import org.sjbtimdan.linden.model.CategoryClassification
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.ThemeMode
 import java.io.ByteArrayInputStream
@@ -26,7 +27,7 @@ class LindenBackupManagerTest : StringSpec({
         val cashId = importQueries.lastInsertId().awaitAsOne()
         accountQueries.insert("Savings", "EUR", 0)
         val savingsId = importQueries.lastInsertId().awaitAsOne()
-        categoryQueries.insert("Food", CategoryType.Expense.name, null, CategoryClassification.Need.name)
+        categoryQueries.insert("Food", CategoryType.Expense.name, null, CategorySplit.AlwaysNeed.name)
         val categoryId = importQueries.lastInsertId().awaitAsOne()
         entryQueries.insert(
             type = "Expense",
@@ -84,9 +85,9 @@ class LindenBackupManagerTest : StringSpec({
             .shouldBe(listOf(1L to "Cash" to "CHF" to 500L, 2L to "Savings" to "EUR" to 0L))
         restored.categoryQueries.selectAll().awaitAsList().map {
             it.id to it.name to it.type to
-                it.default_classification
+                it.split
         }
-            .shouldBe(listOf(1L to "Food" to CategoryType.Expense.name to CategoryClassification.Need.name))
+            .shouldBe(listOf(1L to "Food" to CategoryType.Expense.name to CategorySplit.AlwaysNeed.name))
 
         val entries = restored.entryQueries.selectAllRows().awaitAsList()
         entries.map { it.id to it.description to it.type } shouldBe
@@ -129,7 +130,7 @@ class LindenBackupManagerTest : StringSpec({
         val bytes = ByteArrayOutputStream().also { LindenBackupManager(seedDatabase()).backupTo(it) }.toByteArray()
         val target = lindenDatabase().apply {
             accountQueries.insert("Old", "USD", 0)
-            categoryQueries.insert("Old category", CategoryType.Income.name, null, CategoryClassification.Want.name)
+            categoryQueries.insert("Old category", CategoryType.Income.name, null, CategorySplit.AlwaysWant.name)
             settingsQueries.insertOrReplace(THEME_KEY, ThemeMode.LIGHT.name)
         }
 
@@ -179,8 +180,8 @@ class LindenBackupManagerTest : StringSpec({
         result.categories shouldBe 1
         result.entries shouldBe 1
         restored.accountQueries.selectAll().awaitAsList().map { it.name } shouldBe listOf("Cash")
-        restored.categoryQueries.selectAll().awaitAsList().map { it.name to it.default_classification } shouldBe
-            listOf("Food" to CategoryClassification.Want.name)
+        restored.categoryQueries.selectAll().awaitAsList().map { it.name to it.split } shouldBe
+            listOf("Food" to CategorySplit.AlwaysWant.name)
         restored.entryQueries.selectAllRows().awaitAsList()
             .map { it.description to it.classification_override } shouldBe listOf("Coffee" to null)
     }

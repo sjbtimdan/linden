@@ -5,7 +5,7 @@ import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
 import org.sjbtimdan.linden.model.Category
-import org.sjbtimdan.linden.model.CategoryClassification
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 
 class CategoryDaoTest : StringSpec({
@@ -39,16 +39,16 @@ class CategoryDaoTest : StringSpec({
         }
     }
 
-    "the default classification persists on create and update" {
+    "the default split persists on create and update" {
         val database = lindenDatabase()
         val dao = CategoryDao(database.categoryQueries)
 
-        dao.create("Groceries", CategoryType.Expense, null, CategoryClassification.Need)
+        dao.create("Groceries", CategoryType.Expense, null, CategorySplit.MostlyNeed)
         val created = dao.getAll().first().single()
-        created.defaultClassification shouldBe CategoryClassification.Need
+        created.split shouldBe CategorySplit.MostlyNeed
 
-        dao.update(created.copy(defaultClassification = CategoryClassification.Want))
-        dao.getAll().first().single().defaultClassification shouldBe CategoryClassification.Want
+        dao.update(created.copy(split = CategorySplit.FiftyFifty))
+        dao.getAll().first().single().split shouldBe CategorySplit.FiftyFifty
     }
 
     "updating a category to a duplicate name throws" {

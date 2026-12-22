@@ -9,8 +9,8 @@ import org.sjbtimdan.linden.data.EntryDao
 import org.sjbtimdan.linden.log.AppLogger
 import org.sjbtimdan.linden.log.NoOpAppLogger
 import org.sjbtimdan.linden.model.Category
-import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryIcon
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.uniqueName
 import org.sjbtimdan.linden.ui.SearchableListViewModel
@@ -37,10 +37,10 @@ class CategoryListViewModel(
         name: String,
         type: CategoryType,
         icon: CategoryIcon? = null,
-        classification: CategoryClassification = CategoryClassification.Want,
+        split: CategorySplit = CategorySplit.AlwaysWant,
     ): Boolean {
         val trimmed = uniqueName(searchableCategories.all.value, name) ?: return false
-        launchWrite { categoryWrites.create(trimmed, type, icon, classification) }
+        launchWrite { categoryWrites.create(trimmed, type, icon, split) }
         return true
     }
 

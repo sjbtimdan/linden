@@ -374,8 +374,15 @@
     <string name="spending_type_overridden">%1$d changed</string>
     <string name="settings_nav_spending_type">Spending split</string>
     <string name="first_run_classification_title">Needs and wants</string>
-    <string name="first_run_classification_body">Every category defaults to a want. You can mark categories as needs in Settings, and flip individual expenses on the entry screen.</string>
+    <string name="first_run_classification_body">Every category defaults to Always Want. Set a category's default split in Settings, or flip an individual expense between Need and Want on the entry screen.</string>
     <string name="first_run_classification_want_note">Nice to have — eating out, entertainment, hobbies.</string>
     <string name="first_run_classification_need_note">Essential — rent, groceries, bills.</string>
 
+    <string name="category_default_split">Default split</string>
+    <string name="category_split_always_want">Always Want</string>
+    <string name="category_split_mostly_want">Mostly Want</string>
+    <string name="category_split_fifty_fifty">50/50</string>
+    <string name="category_split_mostly_need">Mostly Need</string>
+    <string name="category_split_always_need">Always Need</string>
+    <string name="entry_classification_split">Split</string>
 </resources>

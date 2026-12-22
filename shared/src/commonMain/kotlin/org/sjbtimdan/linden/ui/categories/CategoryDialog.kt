@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,12 +28,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.sjbtimdan.linden.model.Category
-import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryIcon
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.resources.Res
 import org.sjbtimdan.linden.resources.categories_delete
@@ -40,7 +43,7 @@ import org.sjbtimdan.linden.resources.categories_edit
 import org.sjbtimdan.linden.resources.categories_icon
 import org.sjbtimdan.linden.resources.categories_new
 import org.sjbtimdan.linden.resources.categories_type
-import org.sjbtimdan.linden.resources.category_default_classification
+import org.sjbtimdan.linden.resources.category_default_split
 import org.sjbtimdan.linden.resources.category_icon_account_balance
 import org.sjbtimdan.linden.resources.category_icon_car
 import org.sjbtimdan.linden.resources.category_icon_favorite_border
@@ -56,6 +59,11 @@ import org.sjbtimdan.linden.resources.category_icon_school
 import org.sjbtimdan.linden.resources.category_icon_shopping_bag
 import org.sjbtimdan.linden.resources.category_icon_shopping_cart
 import org.sjbtimdan.linden.resources.category_icon_spa
+import org.sjbtimdan.linden.resources.category_split_always_need
+import org.sjbtimdan.linden.resources.category_split_always_want
+import org.sjbtimdan.linden.resources.category_split_fifty_fifty
+import org.sjbtimdan.linden.resources.category_split_mostly_need
+import org.sjbtimdan.linden.resources.category_split_mostly_want
 import org.sjbtimdan.linden.resources.category_type_both
 import org.sjbtimdan.linden.resources.category_type_both_row
 import org.sjbtimdan.linden.resources.common_name
@@ -65,7 +73,6 @@ import org.sjbtimdan.linden.resources.entry_type_income
 import org.sjbtimdan.linden.ui.ClearIconButton
 import org.sjbtimdan.linden.ui.DialogCancelButton
 import org.sjbtimdan.linden.ui.DialogDeleteButton
-import org.sjbtimdan.linden.ui.entry.displayName
 import org.sjbtimdan.linden.ui.theme.DialogShape
 
 data class CategoryDialogState(
@@ -73,7 +80,7 @@ data class CategoryDialogState(
     val name: String,
     val type: CategoryType,
     val icon: CategoryIcon? = null,
-    val classification: CategoryClassification = CategoryClassification.Want,
+    val split: CategorySplit = CategorySplit.AlwaysWant,
     val nameError: String? = null,
 )
 
@@ -82,14 +89,14 @@ fun CategoryDialog(
     name: String,
     type: CategoryType,
     icon: CategoryIcon?,
-    classification: CategoryClassification,
+    split: CategorySplit,
     nameError: String?,
     isEditing: Boolean,
     canDelete: Boolean,
     onNameChange: (String) -> Unit,
     onTypeChange: (CategoryType) -> Unit,
     onIconChange: (CategoryIcon?) -> Unit,
-    onClassificationChange: (CategoryClassification) -> Unit,
+    onSplitChange: (CategorySplit) -> Unit,
     onDelete: () -> Unit,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
@@ -156,24 +163,22 @@ fun CategoryDialog(
                 }
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = stringResource(Res.string.category_default_classification),
+                    text = stringResource(Res.string.category_default_split),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
-                SingleChoiceSegmentedButtonRow(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    CategoryClassification.entries.forEachIndexed { index, value ->
-                        SegmentedButton(
-                            selected = classification == value,
-                            onClick = { onClassificationChange(value) },
-                            shape = SegmentedButtonDefaults.itemShape(
-                                index = index,
-                                count = CategoryClassification.entries.size,
-                            ),
-                        ) {
-                            Text(value.displayName())
-                        }
+                    CategorySplit.entries.forEach { option ->
+                        FilterChip(
+                            selected = split == option,
+                            onClick = { onSplitChange(option) },
+                            label = { Text(option.displayName()) },
+                            modifier = Modifier.testTag("categorySplit-${option.name}"),
+                        )
                     }
                 }
                 if (isEditing) {
@@ -268,6 +273,17 @@ fun CategoryType.dialogLabel(): String = stringResource(
         CategoryType.Expense -> Res.string.entry_type_expense
         CategoryType.Income -> Res.string.entry_type_income
         CategoryType.Both -> Res.string.category_type_both
+    },
+)
+
+@Composable
+fun CategorySplit.displayName(): String = stringResource(
+    when (this) {
+        CategorySplit.AlwaysWant -> Res.string.category_split_always_want
+        CategorySplit.MostlyWant -> Res.string.category_split_mostly_want
+        CategorySplit.FiftyFifty -> Res.string.category_split_fifty_fifty
+        CategorySplit.MostlyNeed -> Res.string.category_split_mostly_need
+        CategorySplit.AlwaysNeed -> Res.string.category_split_always_need
     },
 )
 

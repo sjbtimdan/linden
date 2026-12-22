@@ -17,6 +17,7 @@ import org.sjbtimdan.linden.data.EntryDao
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.model.CategoryClassification
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.ExpenseEntry
@@ -32,9 +33,9 @@ private suspend fun account(accountDao: AccountDao, name: String = "Main"): Acco
 private suspend fun category(
     categoryDao: CategoryDao,
     name: String,
-    classification: CategoryClassification = CategoryClassification.Want,
+    split: CategorySplit = CategorySplit.AlwaysWant,
 ): Category {
-    categoryDao.create(name, CategoryType.Expense, null, classification)
+    categoryDao.create(name, CategoryType.Expense, null, split)
     return categoryDao.getAll().first().first { it.name == name }
 }
 
@@ -70,7 +71,7 @@ class SpendingTypeScreenTest : StringSpec({
                 viewModel,
             ->
             val main = account(accountDao)
-            val rent = category(categoryDao, "Rent", CategoryClassification.Need)
+            val rent = category(categoryDao, "Rent", CategorySplit.AlwaysNeed)
             val funCategory = category(categoryDao, "Fun")
             expense(entryDao, rent, main, 1_200, "2026-08-03T12:00:00Z")
             expense(entryDao, funCategory, main, 450, "2026-08-10T12:00:00Z")
@@ -102,7 +103,7 @@ class SpendingTypeScreenTest : StringSpec({
                 viewModel,
             ->
             val main = account(accountDao)
-            val rent = category(categoryDao, "Rent", CategoryClassification.Need)
+            val rent = category(categoryDao, "Rent", CategorySplit.AlwaysNeed)
             expense(entryDao, rent, main, 1_200, "2026-08-03T12:00:00Z")
             expense(entryDao, rent, main, 900, "2026-07-03T12:00:00Z")
 
@@ -135,7 +136,7 @@ class SpendingTypeScreenTest : StringSpec({
                 viewModel,
             ->
             val main = account(accountDao)
-            val rent = category(categoryDao, "Rent", CategoryClassification.Need)
+            val rent = category(categoryDao, "Rent", CategorySplit.AlwaysNeed)
             expense(entryDao, rent, main, 1_200, "2026-08-03T12:00:00Z")
             expense(entryDao, rent, main, 900, "2026-08-20T12:00:00Z")
 
@@ -154,7 +155,7 @@ class SpendingTypeScreenTest : StringSpec({
             hideEntryTotal = true,
         ) { accountDao, categoryDao, entryDao, viewModel ->
             val main = account(accountDao)
-            val rent = category(categoryDao, "Rent", CategoryClassification.Need)
+            val rent = category(categoryDao, "Rent", CategorySplit.AlwaysNeed)
             expense(entryDao, rent, main, 1_200, "2026-08-03T12:00:00Z")
 
             setContent {

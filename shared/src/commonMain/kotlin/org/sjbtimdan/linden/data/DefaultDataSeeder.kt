@@ -2,8 +2,8 @@ package org.sjbtimdan.linden.data
 
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import org.sjbtimdan.linden.db.LindenDatabase
-import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryIcon
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 
@@ -30,7 +30,7 @@ class DefaultDataSeeder(private val database: LindenDatabase) {
                     category.name,
                     category.type.name,
                     category.icon.name,
-                    CategoryClassification.Want.name,
+                    CategorySplit.AlwaysWant.name,
                 )
             }
             accountSeeds.forEach { seed ->

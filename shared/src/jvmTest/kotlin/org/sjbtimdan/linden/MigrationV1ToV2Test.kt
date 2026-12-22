@@ -14,8 +14,8 @@ import java.nio.file.Files
 
 /**
  * Verifies the v1 → v2 schema migration preserves existing rows and adds the
- * new classification columns. The first post-release DDL change must ship a
- * migration instead of wiping the user's database.
+ * new classification columns. The first DDL change must ship a migration
+ * instead of wiping the user's database.
  */
 class MigrationV1ToV2Test : StringSpec({
     "migrates a v1 database to v2 and preserves existing rows" {
@@ -91,7 +91,7 @@ class MigrationV1ToV2Test : StringSpec({
             val categories = db.categoryQueries.selectAll().executeAsList()
             categories shouldHaveSize 1
             categories.first().name shouldBe "Groceries"
-            categories.first().default_classification shouldBe "WANT"
+            categories.first().split shouldBe "AlwaysWant"
 
             val entries = db.entryQueries.selectAllRows().executeAsList()
             entries shouldHaveSize 1

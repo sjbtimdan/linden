@@ -1,8 +1,8 @@
 package org.sjbtimdan.linden.data
 
 import kotlinx.coroutines.CompletableDeferred
-import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryIcon
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.Entry
@@ -66,13 +66,8 @@ internal class FailingCategoryWrites(
     private val delegate: CategoryWrites,
     var failWrites: Boolean = false,
 ) : CategoryWrites by delegate {
-    override suspend fun create(
-        name: String,
-        type: CategoryType,
-        icon: CategoryIcon?,
-        classification: CategoryClassification,
-    ): Long {
+    override suspend fun create(name: String, type: CategoryType, icon: CategoryIcon?, split: CategorySplit): Long {
         if (failWrites) throw IllegalStateException("write failed")
-        return delegate.create(name, type, icon, classification)
+        return delegate.create(name, type, icon, split)
     }
 }

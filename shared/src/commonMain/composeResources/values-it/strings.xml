@@ -365,7 +365,14 @@
     <string name="spending_type_overridden">%1$d modificate</string>
     <string name="settings_nav_spending_type">Ripartizione delle spese</string>
     <string name="first_run_classification_title">Bisogni e desideri</string>
-    <string name="first_run_classification_body">Ogni categoria è per impostazione predefinita un desiderio. Puoi contrassegnare le categorie come bisogni nelle Impostazioni e cambiare le singole spese nella schermata di inserimento.</string>
+    <string name="first_run_classification_body">Ogni categoria è per impostazione predefinita «Sempre Desiderio». Imposta la ripartizione predefinita di una categoria nelle Impostazioni, oppure cambia una singola spesa tra Bisogno e Desiderio nella schermata di inserimento.</string>
     <string name="first_run_classification_want_note">Bello da avere – ristoranti, divertimento, hobby.</string>
     <string name="first_run_classification_need_note">Essenziale – affitto, spesa, bollette.</string>
+    <string name="category_default_split">Ripartizione predefinita</string>
+    <string name="category_split_always_want">Sempre Desiderio</string>
+    <string name="category_split_mostly_want">Per lo più Desiderio</string>
+    <string name="category_split_fifty_fifty">50/50</string>
+    <string name="category_split_mostly_need">Per lo più Bisogno</string>
+    <string name="category_split_always_need">Sempre Bisogno</string>
+    <string name="entry_classification_split">Dividi</string>
 </resources>

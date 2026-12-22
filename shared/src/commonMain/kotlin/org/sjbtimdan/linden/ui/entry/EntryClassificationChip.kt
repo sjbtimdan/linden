@@ -17,8 +17,6 @@ import org.sjbtimdan.linden.resources.Res
 import org.sjbtimdan.linden.resources.classification_need
 import org.sjbtimdan.linden.resources.classification_want
 import org.sjbtimdan.linden.resources.entry_classification
-import org.sjbtimdan.linden.resources.entry_classification_category_default
-import org.sjbtimdan.linden.resources.entry_classification_overridden
 
 /** Localized label of a classification, e.g. "Need" / "Want". */
 @Composable
@@ -30,14 +28,14 @@ fun CategoryClassification.displayName(): String = stringResource(
 )
 
 /**
- * The expense's NEED/WANT chip. Shows the classification that will be
- * recorded — the category default unless overridden — and flips it on a tap;
- * the note next to it makes an explicit override visible so a category-level
- * change is not mistaken for the default.
+ * The expense's NEED/WANT chip. [label] is what the entry will count as (Need,
+ * Want, or "Split" while it follows the category), [note] names the category's
+ * split or flags an override, and a tap cycles follow → Need → Want → follow.
  */
 @Composable
 internal fun EntryClassificationChip(
-    classification: CategoryClassification,
+    label: String,
+    note: String,
     overridden: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
@@ -51,18 +49,12 @@ internal fun EntryClassificationChip(
         FilterChip(
             selected = overridden,
             onClick = onToggle,
-            label = { Text(classification.displayName()) },
+            label = { Text(label) },
             modifier = Modifier.testTag("entryClassificationChip"),
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = stringResource(
-                if (overridden) {
-                    Res.string.entry_classification_overridden
-                } else {
-                    Res.string.entry_classification_category_default
-                },
-            ),
+            text = note,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("entryClassificationNote"),

@@ -364,7 +364,14 @@
     <string name="spending_type_overridden">%1$d 项已更改</string>
     <string name="settings_nav_spending_type">支出构成</string>
     <string name="first_run_classification_title">需求与想要</string>
-    <string name="first_run_classification_body">每个类别默认为「想要」。您可以在设置中将类别标记为「需求」，也可以在录入界面调整单笔支出。</string>
+    <string name="first_run_classification_body">每个类别默认为「总是想要」。您可以在设置中设定类别的默认划分，也可以在录入界面把单笔支出在需求与想要之间切换。</string>
     <string name="first_run_classification_want_note">锦上添花——外出就餐、娱乐、爱好。</string>
     <string name="first_run_classification_need_note">必不可少——房租、食品杂货、账单。</string>
+    <string name="category_default_split">默认划分</string>
+    <string name="category_split_always_want">总是想要</string>
+    <string name="category_split_mostly_want">多数想要</string>
+    <string name="category_split_fifty_fifty">50/50</string>
+    <string name="category_split_mostly_need">多数需求</string>
+    <string name="category_split_always_need">总是需求</string>
+    <string name="entry_classification_split">划分</string>
 </resources>

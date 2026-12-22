@@ -3,8 +3,8 @@ package org.sjbtimdan.linden.imports
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import org.sjbtimdan.linden.db.LindenDatabase
-import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryIcon
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.EntryType
@@ -222,7 +222,7 @@ internal suspend fun insertIvyCategory(
     type: CategoryType,
     icon: CategoryIcon?,
 ): Long {
-    database.categoryQueries.insert(name, type.name, icon?.name, CategoryClassification.Want.name)
+    database.categoryQueries.insert(name, type.name, icon?.name, CategorySplit.AlwaysWant.name)
     return database.importQueries.lastInsertId().awaitAsOne()
 }
 

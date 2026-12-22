@@ -52,7 +52,6 @@ import org.sjbtimdan.linden.ui.ErrorSnackbar
 import org.sjbtimdan.linden.ui.LocalBottomBarContentPadding
 import org.sjbtimdan.linden.ui.ScreenHeader
 import org.sjbtimdan.linden.ui.SearchField
-import org.sjbtimdan.linden.ui.entry.displayName
 import org.sjbtimdan.linden.ui.rememberEntranceComplete
 import org.sjbtimdan.linden.ui.screenContainer
 import org.sjbtimdan.linden.ui.staggeredEntrance
@@ -161,7 +160,7 @@ fun CategoryListScreen(viewModel: CategoryListViewModel, onNavigateBack: () -> U
                                     name = category.name,
                                     type = category.type,
                                     icon = category.icon,
-                                    classification = category.defaultClassification,
+                                    split = category.split,
                                 )
                             }
                             .padding(horizontal = 12.dp, vertical = 12.dp),
@@ -204,14 +203,14 @@ fun CategoryListScreen(viewModel: CategoryListViewModel, onNavigateBack: () -> U
         isEditing = dialogState?.category != null,
         canDelete = dialogState?.category?.let { it.id !in categoriesWithEntries } == true,
         onStateChange = { dialogState = it },
-        onSave = { name, type, icon, classification ->
+        onSave = { name, type, icon, split ->
             val existing = dialogState?.category
             if (existing != null) {
                 viewModel.updateCategory(
-                    existing.copy(name = name, type = type, icon = icon, defaultClassification = classification),
+                    existing.copy(name = name, type = type, icon = icon, split = split),
                 )
             } else {
-                viewModel.createCategory(name, type, icon, classification)
+                viewModel.createCategory(name, type, icon, split)
             }
         },
         onDelete = { viewModel.deleteCategory(it.id) },
@@ -220,7 +219,7 @@ fun CategoryListScreen(viewModel: CategoryListViewModel, onNavigateBack: () -> U
 
 @Composable
 private fun categoryRowSubtitle(category: Category): String =
-    "${category.type.displayName()} · ${category.defaultClassification.displayName()}"
+    "${category.type.displayName()} · ${category.split.displayName()}"
 
 @Composable
 private fun CategoryIconBox(icon: CategoryIcon?, categoryName: String, accent: androidx.compose.ui.graphics.Color) {

@@ -93,9 +93,9 @@ abstract class EntryEditorViewModel(
         it?.copy(categoryId = id, classificationOverride = null)
     }
 
-    /** Flips the expense's classification between NEED and WANT, re-defaulting once flipped back. */
+    /** Cycles the expense's override: follow the category split → Need → Want → back to following. */
     fun onClassificationChange() = draftState.update { state ->
-        state?.copy(classificationOverride = state.toggledClassificationOverride(categories.value))
+        state?.copy(classificationOverride = state.nextClassificationOverride())
     }
 
     fun onAccountChange(id: Long?) = draftState.update { it?.copy(accountId = id) }

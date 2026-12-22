@@ -34,7 +34,7 @@ SELECT EntryEntity.id,
        CategoryEntity.name AS categoryName,
        CategoryEntity.type AS categoryType,
        CategoryEntity.icon AS categoryIcon,
-       CategoryEntity.default_classification AS categoryDefaultClassification,
+       CategoryEntity.split AS categorySplit,
        ToAccountEntity.name AS toAccountName,
        ToAccountEntity.currency AS toAccountCurrency,
        AccountEntity.hidden AS accountHidden,
@@ -144,7 +144,7 @@ SELECT CategoryEntity.id,
        CategoryEntity.name,
        CategoryEntity.type,
        CategoryEntity.icon,
-       CategoryEntity.default_classification AS defaultClassification
+       CategoryEntity.split AS split
 FROM EntryEntity
 JOIN CategoryEntity ON CategoryEntity.id = EntryEntity.category_id
 WHERE EntryEntity.account_id = :accountId

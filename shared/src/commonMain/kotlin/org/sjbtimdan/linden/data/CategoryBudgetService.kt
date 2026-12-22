@@ -16,7 +16,7 @@ class CategoryBudgetService(private val database: LindenDatabase) {
                 updated.name,
                 updated.type.name,
                 updated.icon?.name,
-                updated.defaultClassification.name,
+                updated.split.name,
                 updated.id,
             )
             if (previousName != null && previousName != updated.name) {

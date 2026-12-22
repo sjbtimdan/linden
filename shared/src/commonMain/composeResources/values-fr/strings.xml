@@ -371,7 +371,14 @@
     <string name="spending_type_overridden">%1$d modifiées</string>
     <string name="settings_nav_spending_type">Répartition des dépenses</string>
     <string name="first_run_classification_title">Besoins et envies</string>
-    <string name="first_run_classification_body">Chaque catégorie est par défaut une envie. Vous pouvez marquer des catégories comme besoins dans les Réglages et changer chaque dépense lors de la saisie.</string>
+    <string name="first_run_classification_body">Chaque catégorie est par défaut « Toujours Envie ». Définissez la répartition par défaut d'une catégorie dans les Réglages, ou basculez une dépense donnée entre Besoin et Envie lors de la saisie.</string>
     <string name="first_run_classification_want_note">Agréable à avoir : restaurants, loisirs, hobbies.</string>
     <string name="first_run_classification_need_note">Essentiel : loyer, courses, factures.</string>
+    <string name="category_default_split">Répartition par défaut</string>
+    <string name="category_split_always_want">Toujours Envie</string>
+    <string name="category_split_mostly_want">Surtout Envie</string>
+    <string name="category_split_fifty_fifty">50/50</string>
+    <string name="category_split_mostly_need">Surtout Besoin</string>
+    <string name="category_split_always_need">Toujours Besoin</string>
+    <string name="entry_classification_split">Répartir</string>
 </resources>

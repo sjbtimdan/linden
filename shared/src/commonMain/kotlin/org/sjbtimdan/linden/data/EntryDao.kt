@@ -11,6 +11,7 @@ import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryIcon
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.Entry
@@ -86,9 +87,7 @@ class EntryDao(private val queries: EntryQueries) : EntryWrites {
                 name = row.name,
                 type = CategoryType.valueOf(row.type),
                 icon = row.icon?.let { CategoryIcon.valueOf(it) },
-                defaultClassification = CategoryClassification.valueOf(
-                    row.defaultClassification,
-                ),
+                split = CategorySplit.valueOf(row.split),
             )
         }
 
@@ -126,7 +125,7 @@ class EntryDao(private val queries: EntryQueries) : EntryWrites {
         categoryName: String?,
         categoryType: String?,
         categoryIcon: String?,
-        categoryDefaultClassification: String?,
+        categorySplit: String?,
         toAccountName: String?,
         toAccountCurrency: String?,
         // Hidden flags are part of the shared EntryView row shape and are only
@@ -145,10 +144,8 @@ class EntryDao(private val queries: EntryQueries) : EntryWrites {
                 name = requireNotNull(categoryName) { "Missing name for category $it" },
                 type = CategoryType.valueOf(requireNotNull(categoryType) { "Missing type for category $it" }),
                 icon = categoryIcon?.let { icon -> CategoryIcon.valueOf(icon) },
-                defaultClassification = CategoryClassification.valueOf(
-                    requireNotNull(categoryDefaultClassification) {
-                        "Missing default_classification for category $it"
-                    },
+                split = CategorySplit.valueOf(
+                    requireNotNull(categorySplit) { "Missing split for category $it" },
                 ),
             )
         }

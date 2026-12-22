@@ -368,7 +368,14 @@
     <string name="spending_type_overridden">%1$d diubah</string>
     <string name="settings_nav_spending_type">Rincian pengeluaran</string>
     <string name="first_run_classification_title">Kebutuhan dan keinginan</string>
-    <string name="first_run_classification_body">Setiap kategori secara bawaan adalah keinginan. Anda dapat menandai kategori sebagai kebutuhan di Pengaturan dan mengubah tiap pengeluaran di layar entri.</string>
+    <string name="first_run_classification_body">Setiap kategori secara bawaan adalah «Selalu Keinginan». Atur pembagian bawaan kategori di Pengaturan, atau ubah satu pengeluaran antara Kebutuhan dan Keinginan di layar entri.</string>
     <string name="first_run_classification_want_note">Menyenangkan untuk dimiliki – makan di luar, hiburan, hobi.</string>
     <string name="first_run_classification_need_note">Penting – sewa, belanja bahan makanan, tagihan.</string>
+    <string name="category_default_split">Pembagian bawaan</string>
+    <string name="category_split_always_want">Selalu Keinginan</string>
+    <string name="category_split_mostly_want">Sebagian besar Keinginan</string>
+    <string name="category_split_fifty_fifty">50/50</string>
+    <string name="category_split_mostly_need">Sebagian besar Kebutuhan</string>
+    <string name="category_split_always_need">Selalu Kebutuhan</string>
+    <string name="entry_classification_split">Bagi</string>
 </resources>

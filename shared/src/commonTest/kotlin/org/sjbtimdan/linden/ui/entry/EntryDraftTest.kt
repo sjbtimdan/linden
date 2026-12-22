@@ -8,6 +8,7 @@ import kotlinx.datetime.TimeZone
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.model.CategoryClassification
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.Entry
@@ -506,35 +507,31 @@ class EntryDraftTest : StringSpec({
         categoriesForType(all, EntryType.Transfer).shouldBeEmpty()
     }
 
-    "effectiveClassification falls back to the category default" {
-        val need = Category(5, "Rent", CategoryType.Expense, defaultClassification = CategoryClassification.Need)
-        val all = listOf(groceries, need)
-
-        draft().effectiveClassification(all) shouldBe CategoryClassification.Want
-        draft(categoryId = need.id).effectiveClassification(all) shouldBe CategoryClassification.Need
-        draft(
-            categoryId = need.id,
-            classificationOverride = CategoryClassification.Want,
-        ).effectiveClassification(all) shouldBe CategoryClassification.Want
-        draft(categoryId = null).effectiveClassification(all).shouldBeNull()
+    "nextClassificationOverride cycles follow → Need → Want → follow" {
+        draft().nextClassificationOverride() shouldBe CategoryClassification.Need
+        draft(classificationOverride = CategoryClassification.Need)
+            .nextClassificationOverride() shouldBe CategoryClassification.Want
+        draft(classificationOverride = CategoryClassification.Want)
+            .nextClassificationOverride() shouldBe null
     }
 
-    "toggling the classification flips need and want and clears on the category default" {
-        val need = Category(5, "Rent", CategoryType.Expense, defaultClassification = CategoryClassification.Need)
-        val all = listOf(groceries, need)
-
-        // Want default: flip to Need, then back onto the default clears it.
-        draft().toggledClassificationOverride(all) shouldBe CategoryClassification.Need
-        draft(
-            classificationOverride = CategoryClassification.Need,
-        ).toggledClassificationOverride(all).shouldBeNull()
-
-        // Need default: flip to Want, then back onto the default clears it.
-        draft(categoryId = need.id).toggledClassificationOverride(all) shouldBe CategoryClassification.Want
-        draft(
+    "an override matching the category's endpoint split is cleared on save" {
+        val need = Category(5, "Rent", CategoryType.Expense, split = CategorySplit.AlwaysNeed)
+        val cleared = draft(
+            amountText = "4.50",
             categoryId = need.id,
-            classificationOverride = CategoryClassification.Want,
-        ).toggledClassificationOverride(all).shouldBeNull()
+            classificationOverride = CategoryClassification.Need,
+        ).toEntry(accounts, listOf(groceries, need)) as ExpenseEntry
+        cleared.classificationOverride.shouldBeNull()
+
+        // A mixed split has no endpoint, so any override is kept.
+        val mixed = Category(6, "Mix", CategoryType.Expense, split = CategorySplit.FiftyFifty)
+        val kept = draft(
+            amountText = "4.50",
+            categoryId = mixed.id,
+            classificationOverride = CategoryClassification.Need,
+        ).toEntry(accounts, listOf(groceries, mixed)) as ExpenseEntry
+        kept.classificationOverride shouldBe CategoryClassification.Need
     }
 
     "an overriding expense stores the override and a matching one does not" {

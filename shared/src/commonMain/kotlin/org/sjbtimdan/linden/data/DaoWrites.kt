@@ -1,7 +1,7 @@
 package org.sjbtimdan.linden.data
 
-import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryIcon
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.Entry
@@ -26,7 +26,7 @@ interface CategoryWrites {
         name: String,
         type: CategoryType,
         icon: CategoryIcon?,
-        classification: CategoryClassification = CategoryClassification.Want,
+        split: CategorySplit = CategorySplit.AlwaysWant,
     ): Long
 }
 

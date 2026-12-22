@@ -10,6 +10,7 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
 import org.sjbtimdan.linden.data.seed
 import org.sjbtimdan.linden.model.CategoryClassification
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.ExpenseEntry
 import org.sjbtimdan.linden.time.FakeClock
@@ -19,9 +20,9 @@ import org.sjbtimdan.linden.ui.withEntryPoint
 @OptIn(ExperimentalTestApi::class)
 class EntryPointClassificationTest : StringSpec({
 
-    "the classification chip defaults from the category and an override saves" {
+    "an endpoint category shows its side and an override saves" {
         withEntryPoint(clock = FakeClock()) { entryDao, accountDao, categoryDao, viewModel ->
-            seed(accountDao, categoryDao) // Groceries defaults to Want
+            seed(accountDao, categoryDao) // Groceries defaults to Always Want
 
             setContent {
                 EntryPoint(viewModel = viewModel)
@@ -36,7 +37,7 @@ class EntryPointClassificationTest : StringSpec({
 
             onNodeWithTag("entryClassificationChip").assertIsDisplayed()
             onNodeWithText("Want").assertIsDisplayed()
-            onNodeWithText("Set by the category").assertIsDisplayed()
+            onNodeWithText("Always Want").assertIsDisplayed()
 
             onNodeWithTag("entryClassificationChip").performClick()
             waitForIdle()
@@ -52,7 +53,7 @@ class EntryPointClassificationTest : StringSpec({
         }
     }
 
-    "flipping the chip twice lands back on the category default" {
+    "the chip cycles follow → Need → Want → follow" {
         withEntryPoint(clock = FakeClock()) { entryDao, accountDao, categoryDao, viewModel ->
             seed(accountDao, categoryDao)
 
@@ -70,10 +71,16 @@ class EntryPointClassificationTest : StringSpec({
             onNodeWithTag("entryClassificationChip").performClick()
             waitForIdle()
             onNodeWithText("Changed for this entry").assertIsDisplayed()
+            onNodeWithText("Need").assertIsDisplayed()
 
             onNodeWithTag("entryClassificationChip").performClick()
             waitForIdle()
-            onNodeWithText("Set by the category").assertIsDisplayed()
+            onNodeWithText("Changed for this entry").assertIsDisplayed()
+            onNodeWithText("Want").assertIsDisplayed()
+
+            onNodeWithTag("entryClassificationChip").performClick()
+            waitForIdle()
+            onNodeWithText("Always Want").assertIsDisplayed()
 
             onNodeWithText("Add").performClick()
             waitForIdle()
@@ -83,10 +90,10 @@ class EntryPointClassificationTest : StringSpec({
         }
     }
 
-    "a need category starts on Need and changing category resets the override" {
+    "a mixed category shows Split and changing category resets the override" {
         withEntryPoint(clock = FakeClock()) { _, accountDao, categoryDao, viewModel ->
             seed(accountDao, categoryDao)
-            categoryDao.create("Rent", CategoryType.Expense, null, CategoryClassification.Need)
+            categoryDao.create("Rent", CategoryType.Expense, null, CategorySplit.MostlyNeed)
 
             setContent {
                 EntryPoint(viewModel = viewModel)
@@ -103,13 +110,13 @@ class EntryPointClassificationTest : StringSpec({
             waitForIdle()
             onNodeWithText("Changed for this entry").assertIsDisplayed()
 
-            // Picking another category re-defaults the chip.
+            // Picking a mixed category re-defaults the chip to "Split".
             onNodeWithText("Groceries").performClick()
             onNodeWithText("Rent").performClick()
             tapOutside()
 
-            onNodeWithText("Need").assertIsDisplayed()
-            onNodeWithText("Set by the category").assertIsDisplayed()
+            onNodeWithText("Split").assertIsDisplayed()
+            onNodeWithText("Mostly Need").assertIsDisplayed()
         }
     }
 })

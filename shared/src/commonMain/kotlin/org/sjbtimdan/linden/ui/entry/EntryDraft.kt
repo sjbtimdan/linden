@@ -81,28 +81,13 @@ data class EntryDraft(
     }
 
     /**
-     * The classification an expense in this draft would be recorded under: the
-     * explicit override, or the selected category's default. Null while no
-     * category is chosen.
+     * The classification an expense in this draft will be recorded under: the
+     * explicit override, or null to follow the category's default split.
      */
-    fun effectiveClassification(categories: List<Category>): CategoryClassification? {
-        val category = categories.firstOrNull { it.id == categoryId } ?: return null
-        return classificationOverride ?: category.defaultClassification
-    }
-
-    /**
-     * The override after tapping the classification chip: flips between NEED
-     * and WANT, and clears the override when the flip lands back on the
-     * category's default (an override equal to the default is never stored).
-     */
-    fun toggledClassificationOverride(categories: List<Category>): CategoryClassification? {
-        val category = categories.firstOrNull { it.id == categoryId } ?: return null
-        val flipped = if (effectiveClassification(categories) == CategoryClassification.Need) {
-            CategoryClassification.Want
-        } else {
-            CategoryClassification.Need
-        }
-        return flipped.takeUnless { it == category.defaultClassification }
+    fun nextClassificationOverride(): CategoryClassification? = when (classificationOverride) {
+        null -> CategoryClassification.Need
+        CategoryClassification.Need -> CategoryClassification.Want
+        CategoryClassification.Want -> null
     }
 
     fun toEntry(accounts: List<Account>, categories: List<Category>): Entry? {
@@ -121,8 +106,10 @@ data class EntryDraft(
                     amountValue,
                     createdAt = createdAt,
                     createdZone = createdZone,
+                    // An override equal to the category's endpoint split is
+                    // redundant, so it is stored only while it differs.
                     classificationOverride = classificationOverride
-                        ?.takeUnless { it == category.defaultClassification },
+                        ?.takeUnless { it == category.split.classification },
                 )
             }
 

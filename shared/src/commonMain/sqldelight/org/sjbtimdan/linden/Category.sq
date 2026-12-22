@@ -3,15 +3,15 @@ CREATE TABLE IF NOT EXISTS CategoryEntity (
     name TEXT NOT NULL UNIQUE,
     type TEXT NOT NULL,
     icon TEXT,
-    default_classification TEXT NOT NULL DEFAULT 'WANT'
+    split TEXT NOT NULL DEFAULT 'AlwaysWant'
 );
 
 insert:
-INSERT INTO CategoryEntity (name, type, icon, default_classification)
+INSERT INTO CategoryEntity (name, type, icon, split)
 VALUES (?, ?, ?, ?);
 
 insertWithId:
-INSERT INTO CategoryEntity (id, name, type, icon, default_classification)
+INSERT INTO CategoryEntity (id, name, type, icon, split)
 VALUES (?, ?, ?, ?, ?);
 
 lastInsertedId:
@@ -19,7 +19,7 @@ SELECT last_insert_rowid();
 
 update:
 UPDATE CategoryEntity
-SET name = ?, type = ?, icon = ?, default_classification = ?
+SET name = ?, type = ?, icon = ?, split = ?
 WHERE id = ?;
 
 selectAll:

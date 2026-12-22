@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
+import org.sjbtimdan.linden.model.CategoryClassification
 import org.sjbtimdan.linden.model.CategoryIcon
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
@@ -30,6 +31,8 @@ import org.sjbtimdan.linden.resources.entry_amount
 import org.sjbtimdan.linden.resources.entry_amount_positive
 import org.sjbtimdan.linden.resources.entry_amount_received
 import org.sjbtimdan.linden.resources.entry_amount_sent
+import org.sjbtimdan.linden.resources.entry_classification_overridden
+import org.sjbtimdan.linden.resources.entry_classification_split
 import org.sjbtimdan.linden.resources.entry_new_account
 import org.sjbtimdan.linden.resources.entry_new_account_with_name
 import org.sjbtimdan.linden.resources.entry_new_category
@@ -39,6 +42,7 @@ import org.sjbtimdan.linden.ui.accounts.AccountDialogHost
 import org.sjbtimdan.linden.ui.accounts.AccountDialogState
 import org.sjbtimdan.linden.ui.categories.CategoryDialogHost
 import org.sjbtimdan.linden.ui.categories.CategoryDialogState
+import org.sjbtimdan.linden.ui.categories.displayName
 import kotlin.time.Instant
 
 /** Which field is expanded right now; while one is, the rest of the form collapses. */
@@ -239,9 +243,21 @@ fun EntryForm(
         val selectedCategory = ui.selectedCategory
         if (state.type == EntryType.Expense && selectedCategory != null && activeField == null) {
             Spacer(modifier = Modifier.height(16.dp))
+            val override = state.classificationOverride
+            val label = when {
+                override != null -> override.displayName()
+                selectedCategory.split.isMixed -> stringResource(Res.string.entry_classification_split)
+                else -> (selectedCategory.split.classification ?: CategoryClassification.Want).displayName()
+            }
+            val note = if (override != null) {
+                stringResource(Res.string.entry_classification_overridden)
+            } else {
+                selectedCategory.split.displayName()
+            }
             EntryClassificationChip(
-                classification = state.classificationOverride ?: selectedCategory.defaultClassification,
-                overridden = state.classificationOverride != null,
+                label = label,
+                note = note,
+                overridden = override != null,
                 onToggle = onClassificationChange,
             )
         }

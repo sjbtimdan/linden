@@ -9,6 +9,7 @@ import kotlinx.datetime.LocalDate
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.model.CategoryClassification
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.ExpenseEntry
@@ -31,8 +32,8 @@ private class Fixture(
     suspend fun seed() {
         accountDao.create("Main", Currency.CHF)
         main = accountDao.getAll().first().first()
-        categoryDao.create("Rent", CategoryType.Expense, null, CategoryClassification.Need)
-        categoryDao.create("Fun", CategoryType.Expense, null, CategoryClassification.Want)
+        categoryDao.create("Rent", CategoryType.Expense, null, CategorySplit.AlwaysNeed)
+        categoryDao.create("Fun", CategoryType.Expense, null, CategorySplit.AlwaysWant)
         need = categoryDao.getAll().first().first { it.name == "Rent" }
         want = categoryDao.getAll().first().first { it.name == "Fun" }
     }

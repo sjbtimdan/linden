@@ -36,6 +36,7 @@ import org.sjbtimdan.linden.resources.spending_type_overridden
 import org.sjbtimdan.linden.resources.spending_type_title
 import org.sjbtimdan.linden.ui.LocalBottomBarContentPadding
 import org.sjbtimdan.linden.ui.ScreenHeader
+import org.sjbtimdan.linden.ui.categories.displayName
 import org.sjbtimdan.linden.ui.entry.HIDDEN_AMOUNT
 import org.sjbtimdan.linden.ui.entry.displayName
 import org.sjbtimdan.linden.ui.entry.formatAmountCompact
@@ -211,6 +212,13 @@ private fun CategoryClassificationRowItem(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(text = row.category.name, style = MaterialTheme.typography.bodyLarge)
+            if (row.category.split.isMixed) {
+                Text(
+                    text = row.category.split.displayName(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             if (!hideTotal && row.overrideCount > 0) {
                 Text(
                     text = stringResource(Res.string.spending_type_overridden, row.overrideCount),

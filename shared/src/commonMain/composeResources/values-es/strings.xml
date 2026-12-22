@@ -371,7 +371,14 @@
     <string name="spending_type_overridden">%1$d cambiadas</string>
     <string name="settings_nav_spending_type">Distribución de gastos</string>
     <string name="first_run_classification_title">Necesidades y deseos</string>
-    <string name="first_run_classification_body">Cada categoría es un deseo por defecto. Puedes marcar categorías como necesidades en Ajustes y cambiar gastos concretos en la pantalla de entrada.</string>
+    <string name="first_run_classification_body">Cada categoría es «Siempre Deseo» por defecto. Define la división predeterminada de una categoría en Ajustes, o cambia un gasto concreto entre Necesidad y Deseo en la pantalla de entrada.</string>
     <string name="first_run_classification_want_note">Agradable de tener: comer fuera, ocio, aficiones.</string>
     <string name="first_run_classification_need_note">Esencial: alquiler, alimentos, facturas.</string>
+    <string name="category_default_split">División por defecto</string>
+    <string name="category_split_always_want">Siempre Deseo</string>
+    <string name="category_split_mostly_want">Mayormente Deseo</string>
+    <string name="category_split_fifty_fifty">50/50</string>
+    <string name="category_split_mostly_need">Mayormente Necesidad</string>
+    <string name="category_split_always_need">Siempre Necesidad</string>
+    <string name="entry_classification_split">Dividir</string>
 </resources>

@@ -15,7 +15,7 @@ import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
-import org.sjbtimdan.linden.model.CategoryClassification
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.ExpenseEntry
@@ -245,7 +245,7 @@ class CategoryListScreenTest : StringSpec({
         }
     }
 
-    "category rows show the default classification and the edit dialog changes it" {
+    "category rows show the default split and the edit dialog changes it" {
         withViewModel { viewModel ->
             viewModel.createCategory("Groceries", CategoryType.Expense)
 
@@ -256,17 +256,17 @@ class CategoryListScreenTest : StringSpec({
                 )
             }
 
-            onNodeWithText("Expense · Want").assertIsDisplayed()
+            onNodeWithText("Expense · Always Want").assertIsDisplayed()
 
             onNodeWithText("Groceries").performClick()
             onNodeWithText("Edit Category").assertIsDisplayed()
-            onNodeWithText("Default classification").assertIsDisplayed()
-            onNodeWithText("Need").performClick()
+            onNodeWithText("Default split").assertIsDisplayed()
+            onNodeWithText("Mostly Need").performClick()
             onNodeWithText("Save").performClick()
             waitForIdle()
 
-            viewModel.categories.value.single().defaultClassification shouldBe CategoryClassification.Need
-            onNodeWithText("Expense · Need").assertIsDisplayed()
+            viewModel.categories.value.single().split shouldBe CategorySplit.MostlyNeed
+            onNodeWithText("Expense · Mostly Need").assertIsDisplayed()
         }
     }
 })

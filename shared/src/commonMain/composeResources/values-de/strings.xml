@@ -371,7 +371,14 @@
     <string name="spending_type_overridden">%1$d geändert</string>
     <string name="settings_nav_spending_type">Aufteilung der Ausgaben</string>
     <string name="first_run_classification_title">Bedarfe und Wünsche</string>
-    <string name="first_run_classification_body">Jede Kategorie ist standardmäßig ein Wunsch. Du kannst Kategorien in den Einstellungen als Bedarf markieren und einzelne Ausgaben bei der Eingabe ändern.</string>
+    <string name="first_run_classification_body">Jede Kategorie ist standardmäßig „Immer Wunsch“. Lege in den Einstellungen eine Standard-Aufteilung fest oder stelle eine einzelne Ausgabe direkt bei der Eingabe auf Bedarf oder Wunsch um.</string>
     <string name="first_run_classification_want_note">Schön zu haben – Essen gehen, Unterhaltung, Hobbys.</string>
     <string name="first_run_classification_need_note">Unverzichtbar – Miete, Lebensmittel, Rechnungen.</string>
+    <string name="category_default_split">Standard-Aufteilung</string>
+    <string name="category_split_always_want">Immer Wunsch</string>
+    <string name="category_split_mostly_want">Meist Wunsch</string>
+    <string name="category_split_fifty_fifty">50/50</string>
+    <string name="category_split_mostly_need">Meist Bedarf</string>
+    <string name="category_split_always_need">Immer Bedarf</string>
+    <string name="entry_classification_split">Aufteilen</string>
 </resources>

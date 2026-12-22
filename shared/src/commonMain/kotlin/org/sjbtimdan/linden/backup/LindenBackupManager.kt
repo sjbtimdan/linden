@@ -6,7 +6,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import org.sjbtimdan.linden.db.LindenDatabase
 import org.sjbtimdan.linden.io.readFirstJsonEntry
-import org.sjbtimdan.linden.model.CategoryClassification
+import org.sjbtimdan.linden.model.CategorySplit
 import java.io.BufferedOutputStream
 import java.io.ByteArrayInputStream
 import java.io.IOException
@@ -58,7 +58,7 @@ data class BackupCategory(
     val name: String,
     val type: String,
     val icon: String? = null,
-    val defaultClassification: String? = null,
+    val split: String? = null,
 )
 
 @Serializable
@@ -146,7 +146,7 @@ class LindenBackupManager(private val database: LindenDatabase) {
                     category.name,
                     category.type,
                     category.icon,
-                    category.defaultClassification ?: CategoryClassification.Want.name,
+                    category.split ?: CategorySplit.AlwaysWant.name,
                 )
             }
             backup.entries.forEach { entry ->
@@ -238,7 +238,7 @@ class LindenBackupManager(private val database: LindenDatabase) {
                     category.name,
                     category.type,
                     category.icon,
-                    category.default_classification,
+                    category.split,
                 )
             },
             entries = database.entryQueries.selectAllRows().awaitAsList().map { entry ->
