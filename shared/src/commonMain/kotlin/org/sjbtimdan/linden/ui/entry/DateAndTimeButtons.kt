@@ -1,8 +1,9 @@
 package org.sjbtimdan.linden.ui.entry
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -20,7 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDateTime
@@ -37,13 +37,13 @@ import org.sjbtimdan.linden.ui.DialogCancelButton
 import kotlin.time.Instant
 
 /** Date and time buttons with their picker dialogs, plus an optional trailing slot. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun DateAndTimeButtons(
     createdAt: Instant,
     createdZone: TimeZone,
     onChange: (Instant) -> Unit,
-    trailing: (@Composable RowScope.() -> Unit)? = null,
+    trailing: (@Composable FlowRowScope.() -> Unit)? = null,
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
@@ -53,7 +53,10 @@ fun DateAndTimeButtons(
         style = MaterialTheme.typography.titleSmall,
         modifier = Modifier.padding(bottom = 8.dp),
     )
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         OutlinedButton(onClick = { showDatePicker = true }) {
             Text(formatDate(createdAt, createdZone))
         }

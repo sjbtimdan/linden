@@ -172,7 +172,7 @@ class SpendingTypeScreenTest : StringSpec({
                 SpendingTypeScreen(viewModel = viewModel, onNavigateBack = {})
             }
 
-            onNodeWithText("Add an expense to see your needs and wants split.").assertIsDisplayed()
+            onNodeWithText("Add an expense to see your essentials and wants split.").assertIsDisplayed()
             onNodeWithText("By category").assertDoesNotExist()
         }
     }

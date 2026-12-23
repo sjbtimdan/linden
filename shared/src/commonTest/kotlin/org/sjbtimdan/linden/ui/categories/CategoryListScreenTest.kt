@@ -256,17 +256,50 @@ class CategoryListScreenTest : StringSpec({
                 )
             }
 
-            onNodeWithText("Expense · Always Want").assertIsDisplayed()
+            onNodeWithText("Expense · Wants").assertIsDisplayed()
 
             onNodeWithText("Groceries").performClick()
             onNodeWithText("Edit Category").assertIsDisplayed()
             onNodeWithText("Default split").assertIsDisplayed()
-            onNodeWithText("Mostly Need").performClick()
+            onNodeWithText("Mostly Essential").performClick()
             onNodeWithText("Save").performClick()
             waitForIdle()
 
             viewModel.categories.value.single().split shouldBe CategorySplit.MostlyNeed
-            onNodeWithText("Expense · Mostly Need").assertIsDisplayed()
+            onNodeWithText("Expense · Mostly Essential").assertIsDisplayed()
+        }
+    }
+
+    "income categories do not show a needs/wants split" {
+        withViewModel { viewModel ->
+            viewModel.createCategory("Salary", CategoryType.Income)
+
+            setContent {
+                CategoryListScreen(
+                    viewModel = viewModel,
+                    onNavigateBack = {},
+                )
+            }
+
+            onNodeWithText("Income").assertIsDisplayed()
+            onNodeWithText("Income · Wants").assertDoesNotExist()
+        }
+    }
+
+    "the edit dialog hides the split picker for income categories" {
+        withViewModel { viewModel ->
+            viewModel.createCategory("Salary", CategoryType.Income)
+
+            setContent {
+                CategoryListScreen(
+                    viewModel = viewModel,
+                    onNavigateBack = {},
+                )
+            }
+
+            onNodeWithText("Salary").performClick()
+            onNodeWithText("Edit Category").assertIsDisplayed()
+            onNodeWithText("Default split").assertDoesNotExist()
         }
     }
 })

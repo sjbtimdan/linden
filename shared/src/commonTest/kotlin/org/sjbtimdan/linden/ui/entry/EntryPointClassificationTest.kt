@@ -35,13 +35,13 @@ class EntryPointClassificationTest : StringSpec({
             tapOutside()
 
             onNodeWithTag("entrySplitChip").assertIsDisplayed()
-            onNodeWithText("Always Want").assertIsDisplayed()
+            onNodeWithText("Wants").assertIsDisplayed()
 
             onNodeWithTag("entrySplitChip").performClick()
-            onNodeWithText("Always Need").performClick()
+            onNodeWithText("Essential").performClick()
             waitForIdle()
 
-            onNodeWithText("Always Need").assertIsDisplayed()
+            onNodeWithText("Essential").assertIsDisplayed()
 
             onNodeWithText("Add").performClick()
             waitForIdle()
@@ -67,14 +67,14 @@ class EntryPointClassificationTest : StringSpec({
             tapOutside()
 
             onNodeWithTag("entrySplitChip").performClick()
-            onNodeWithText("Mostly Need").performClick()
+            onNodeWithText("Mostly Essential").performClick()
             waitForIdle()
-            onNodeWithText("Mostly Need").assertIsDisplayed()
+            onNodeWithText("Mostly Essential").assertIsDisplayed()
 
             onNodeWithTag("entrySplitChip").performClick()
             onNodeWithText("Use category's split").performClick()
             waitForIdle()
-            onNodeWithText("Always Want").assertIsDisplayed()
+            onNodeWithText("Wants").assertIsDisplayed()
 
             onNodeWithText("Add").performClick()
             waitForIdle()
@@ -100,13 +100,13 @@ class EntryPointClassificationTest : StringSpec({
             onNodeWithText("Main").performClick()
             tapOutside()
 
-            onNodeWithText("Mostly Need").assertIsDisplayed()
+            onNodeWithText("Mostly Essential").assertIsDisplayed()
 
             onNodeWithTag("entrySplitChip").performClick()
-            onNodeWithText("50/50").performClick()
+            onNodeWithText("Even Split").performClick()
             waitForIdle()
 
-            onNodeWithText("50/50").assertIsDisplayed()
+            onNodeWithText("Even Split").assertIsDisplayed()
         }
     }
 })

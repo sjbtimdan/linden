@@ -332,10 +332,10 @@ class FirstRunScreenTest : StringSpec({
 
             advance(4)
 
-            onNodeWithText("Needs and wants").assertIsDisplayed()
+            onNodeWithText("Essentials and Wants").assertIsDisplayed()
             onNodeWithTag("firstRunClassificationBody").assertIsDisplayed()
-            onNodeWithText("Want").assertIsDisplayed()
-            onNodeWithText("Need").assertIsDisplayed()
+            onNodeWithText("Wants").assertIsDisplayed()
+            onNodeWithText("Essential").assertIsDisplayed()
         }
     }
 
@@ -466,7 +466,7 @@ class FirstRunScreenTest : StringSpec({
             systemBack!!.invoke()
             waitForIdle()
 
-            onNodeWithText("Needs and wants").assertIsDisplayed()
+            onNodeWithText("Essentials and Wants").assertIsDisplayed()
         }
     }
 })

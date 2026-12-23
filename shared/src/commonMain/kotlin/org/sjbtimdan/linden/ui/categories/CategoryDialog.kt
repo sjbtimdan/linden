@@ -161,24 +161,28 @@ fun CategoryDialog(
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = stringResource(Res.string.category_default_split),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    CategorySplit.entries.forEach { option ->
-                        FilterChip(
-                            selected = split == option,
-                            onClick = { onSplitChange(option) },
-                            label = { Text(option.displayName()) },
-                            modifier = Modifier.testTag("categorySplit-${option.name}"),
-                        )
+                // Needs/wants only applies to spending: income-only categories
+                // have nothing to classify, so the split picker stays hidden.
+                if (type != CategoryType.Income) {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = stringResource(Res.string.category_default_split),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        CategorySplit.entries.forEach { option ->
+                            FilterChip(
+                                selected = split == option,
+                                onClick = { onSplitChange(option) },
+                                label = { Text(option.displayName()) },
+                                modifier = Modifier.testTag("categorySplit-${option.name}"),
+                            )
+                        }
                     }
                 }
                 if (isEditing) {

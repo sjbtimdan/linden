@@ -218,8 +218,11 @@ fun CategoryListScreen(viewModel: CategoryListViewModel, onNavigateBack: () -> U
 }
 
 @Composable
-private fun categoryRowSubtitle(category: Category): String =
+private fun categoryRowSubtitle(category: Category): String = if (category.type == CategoryType.Income) {
+    category.type.displayName()
+} else {
     "${category.type.displayName()} · ${category.split.displayName()}"
+}
 
 @Composable
 private fun CategoryIconBox(icon: CategoryIcon?, categoryName: String, accent: androidx.compose.ui.graphics.Color) {
