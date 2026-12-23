@@ -27,6 +27,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -38,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.resources.Res
+import org.sjbtimdan.linden.resources.classification_need
+import org.sjbtimdan.linden.resources.classification_want
 import org.sjbtimdan.linden.resources.insights_average
 import org.sjbtimdan.linden.resources.insights_expenses
 import org.sjbtimdan.linden.resources.insights_income
@@ -249,6 +252,21 @@ fun InsightsScreen(viewModel: InsightsViewModel, onNavigateBack: () -> Unit) {
                 }
             }
 
+            item(key = "insights-split-legend", contentType = "legend") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    SplitLegendSwatch(colors.expense, stringResource(Res.string.classification_need))
+                    SplitLegendSwatch(
+                        colors.expense.copy(alpha = 0.3f),
+                        stringResource(Res.string.classification_want),
+                    )
+                }
+            }
+
             // The category rows would leak amounts (and budgets) under the
             // hide-totals mask, so they only render when totals are visible.
             if (!hideTotal && breakdownForMonth != null && !breakdownForMonth.isEmpty) {
@@ -353,6 +371,25 @@ private fun NetRow(label: String, incomeMinor: Long?, expenseMinor: Long?, curre
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.End,
+        )
+    }
+}
+
+/** One legend swatch for the essential/wants split inside the expense bars. */
+@Composable
+private fun SplitLegendSwatch(color: Color, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(10.dp)
+                .clip(CircleShape)
+                .background(color),
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

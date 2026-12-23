@@ -3,6 +3,7 @@ package org.sjbtimdan.linden.ui.insights
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
+import org.sjbtimdan.linden.domain.ledger.entrySplit
 import org.sjbtimdan.linden.domain.money.sumInDefaultMinor
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.Entry
@@ -16,8 +17,9 @@ import kotlin.math.roundToLong
  * One month of the trend window. [expenseMinor] and [incomeMinor] are the
  * month's totals in default-currency minor units; either is null when that
  * type used a currency with no stored FX rate against the default currency
- * (the total would be incomplete). [isCurrent] marks the month that contains
- * "today", regardless of which window is being viewed.
+ * (the total would be incomplete). [essentialMinor] is the needs portion of
+ * [expenseMinor]. [isCurrent] marks the month that contains "today", regardless
+ * of which window is being viewed.
  */
 data class MonthTotal(
     val year: Int,
@@ -25,6 +27,7 @@ data class MonthTotal(
     val expenseMinor: Long?,
     val incomeMinor: Long?,
     val isCurrent: Boolean,
+    val essentialMinor: Long? = null,
 )
 
 /** Index of a month since year zero: January of [year] is `year * 12`. */
@@ -52,16 +55,24 @@ fun monthlyTotals(
     val anchorIndex = monthIndexOf(windowEnd)
     val firstIndex = anchorIndex - WINDOW_MONTHS + 1
 
-    // Per month, per type, per source currency: the summed amounts.
+    // Per month, per type, per source currency: the summed amounts. Expenses
+    // also track their needs portion so the bar can split essential from wants.
     val sums = Array(WINDOW_MONTHS) { monthSums() }
     for (entry in entries) {
         val monthKey = entry.dayIn(zone)
         val offset = monthIndexOf(monthKey) - firstIndex
         if (offset !in sums.indices) continue
-        val type = entry.type
-        if (type == EntryType.Transfer) continue
-        val series = if (type == EntryType.Income) sums[offset].income else sums[offset].expense
-        series.merge(entry.account.currency, entry.amount, Long::plus)
+        when (entry.type) {
+            EntryType.Income -> sums[offset].income.merge(entry.account.currency, entry.amount, Long::plus)
+
+            EntryType.Expense -> {
+                sums[offset].expense.merge(entry.account.currency, entry.amount, Long::plus)
+                val need = entrySplit(entry).split(entry.amount).first
+                sums[offset].essential.merge(entry.account.currency, need, Long::plus)
+            }
+
+            EntryType.Transfer -> Unit
+        }
     }
 
     val currentIndex = monthIndexOf(currentMonth)
@@ -73,16 +84,18 @@ fun monthlyTotals(
             monthNumber = index % 12 + 1,
             expenseMinor = sumInDefaultMinor(month.expense, defaultCurrency, rates),
             incomeMinor = sumInDefaultMinor(month.income, defaultCurrency, rates),
+            essentialMinor = sumInDefaultMinor(month.essential, defaultCurrency, rates),
             isCurrent = index == currentIndex,
         )
     }
 }
 
-private fun monthSums() = MonthSums(mutableMapOf(), mutableMapOf())
+private fun monthSums() = MonthSums(mutableMapOf(), mutableMapOf(), mutableMapOf())
 
 private class MonthSums(
     val expense: MutableMap<Currency, Long>,
     val income: MutableMap<Currency, Long>,
+    val essential: MutableMap<Currency, Long>,
 )
 
 /**
@@ -107,6 +120,7 @@ internal fun monthlyTrendBars(months: List<MonthTotal>, language: DateLanguage):
         MonthlyTrendBar(
             label = monthBarLabel(month.year, month.monthNumber, language),
             values = listOf(month.incomeMinor ?: 0L, month.expenseMinor ?: 0L),
+            essentialMinor = month.essentialMinor ?: 0L,
             isCurrent = month.isCurrent,
         )
     }

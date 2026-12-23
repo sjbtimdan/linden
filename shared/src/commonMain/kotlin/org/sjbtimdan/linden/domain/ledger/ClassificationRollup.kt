@@ -31,9 +31,12 @@ data class CategoryClassificationRow(
     val entryCount: Int,
 )
 
+/** The split that applies to an entry: its override, or the category's default. */
+fun entrySplit(entry: Entry): CategorySplit =
+    entry.classificationOverride ?: entry.category?.split ?: CategorySplit.AlwaysWant
+
 /** The (need, want) share of a single expense entry in its own currency. */
-private fun Entry.needWantMinor(): Pair<Long, Long> =
-    (classificationOverride ?: category?.split ?: CategorySplit.AlwaysWant).split(amount)
+private fun Entry.needWantMinor(): Pair<Long, Long> = entrySplit(this).split(amount)
 
 /**
  * Splits the expenses in [entries] into NEED and WANT totals in

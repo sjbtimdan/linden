@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -42,6 +43,8 @@ data class MonthlyTrendBar(
     val label: String,
     val values: List<Long>,
     val isCurrent: Boolean = false,
+    /** Needs portion of the last (expense) series, shown as a solid segment. */
+    val essentialMinor: Long = 0,
 )
 
 /**
@@ -96,26 +99,53 @@ fun MonthlyTrendChart(
                     ) {
                         bar.values.forEachIndexed { seriesIndex, value ->
                             val fraction = barHeightFraction(value, maxMinor)
-                            if (fraction > 0f) {
-                                val color = seriesColors[seriesIndex].let {
-                                    when {
-                                        selected -> it
-                                        bar.isCurrent -> it.copy(alpha = CURRENT_BAR_ALPHA)
-                                        else -> it.copy(alpha = PLAIN_BAR_ALPHA)
-                                    }
+                            if (fraction <= 0f) {
+                                // Reserve the slot so zero series keep the bars aligned.
+                                Box(modifier = Modifier.weight(1f))
+                                return@forEachIndexed
+                            }
+                            val barAlpha = when {
+                                selected -> 1f
+                                bar.isCurrent -> CURRENT_BAR_ALPHA
+                                else -> PLAIN_BAR_ALPHA
+                            }
+                            val baseColor = seriesColors[seriesIndex]
+                            val essential = bar.essentialMinor
+                            if (seriesIndex == bar.values.lastIndex && essential > 0 && essential < value) {
+                                // Expense bar split into essential (solid) at the bottom
+                                // and wants (lighter) on top.
+                                val essentialFraction = essential.toFloat() / value.toFloat()
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight(fraction)
+                                        .clip(RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp)),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .fillMaxHeight(1f - essentialFraction)
+                                            .align(Alignment.TopCenter)
+                                            .background(baseColor.copy(alpha = barAlpha * WANTS_ALPHA_FACTOR)),
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .fillMaxHeight(essentialFraction)
+                                            .align(Alignment.BottomCenter)
+                                            .background(baseColor.copy(alpha = barAlpha)),
+                                    )
                                 }
+                            } else {
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
                                         .fillMaxHeight(fraction)
                                         .background(
-                                            color = color,
+                                            color = baseColor.copy(alpha = barAlpha),
                                             shape = RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp),
                                         ),
                                 )
-                            } else {
-                                // Reserve the slot so zero series keep the bars aligned.
-                                Box(modifier = Modifier.weight(1f))
                             }
                         }
                     }
@@ -171,4 +201,5 @@ private val labelTopGap = 4.dp
 private val subBarGap = 2.dp
 private const val CURRENT_BAR_ALPHA = 0.45f
 private const val PLAIN_BAR_ALPHA = 0.22f
+private const val WANTS_ALPHA_FACTOR = 0.4f
 internal const val MIN_VISIBLE_BAR_FRACTION = 0.04f

@@ -8,6 +8,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.ExpenseEntry
@@ -194,6 +195,26 @@ class MonthlyTotalsTest : StringSpec({
         totals.first { it.year == 2026 && it.monthNumber == 7 }.expenseMinor shouldBe 200
         totals.last().incomeMinor shouldBe 5_000
         totals.last().expenseMinor.shouldBeNull()
+    }
+
+    "tracks the essential portion of expenses from the category split" {
+        val rent = Category(3, "Rent", CategoryType.Expense, split = CategorySplit.AlwaysNeed)
+        val totals = totals(
+            listOf(
+                expense(1_000, "2026-08-10T12:00:00Z", category = rent),
+                expense(300, "2026-08-11T12:00:00Z"), // groceries defaults to Always Want
+            ),
+        )
+
+        totals.last().expenseMinor shouldBe 1_300
+        totals.last().essentialMinor shouldBe 1_000
+    }
+
+    "applies a partial split when computing the essential portion" {
+        val mostlyNeed = Category(3, "Rent", CategoryType.Expense, split = CategorySplit.MostlyNeed)
+        val totals = totals(listOf(expense(400, "2026-08-10T12:00:00Z", category = mostlyNeed)))
+
+        totals.last().essentialMinor shouldBe 300
     }
 
     "deltaToPrevious compares expense totals" {
