@@ -20,6 +20,7 @@ import org.sjbtimdan.linden.data.CategoryDao
 import org.sjbtimdan.linden.data.EntryDao
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.ExpenseEntry
@@ -132,11 +133,30 @@ class InsightsScreenTest : StringSpec({
             onNodeWithText("Income").assertIsDisplayed()
             onNodeWithText("Expenses").assertIsDisplayed()
             onNodeWithText("Net").assertIsDisplayed()
-            onAllNodesWithText("••••••").assertCountEquals(3)
+            // Income, Expenses, the Essential sub-row and Net are all masked.
+            onAllNodesWithText("••••••").assertCountEquals(4)
             onNodeWithText("4.50 CHF").assertDoesNotExist()
             onNodeWithText("50.00 CHF").assertDoesNotExist()
             onNodeWithText("vs ", substring = true).assertDoesNotExist()
             onNodeWithText("average", substring = true).assertDoesNotExist()
+        }
+    }
+
+    "shows the essential portion of expenses under the Expenses row" {
+        withInsightsViewModel(
+            clock = FakeClock(today = LocalDate(2026, 8, 15)),
+        ) { accountDao, categoryDao, entryDao, viewModel ->
+            val main = seedAccount(accountDao)
+            val rent = seedCategory(categoryDao, "Rent")
+            categoryDao.update(rent.copy(split = CategorySplit.MostlyNeed))
+            expense(entryDao, rent, main, 1_000, "2026-08-10T12:00:00Z")
+
+            setContent {
+                InsightsScreen(viewModel = viewModel, onNavigateBack = {})
+            }
+
+            // 75% of 1,000 is essential, so the Essential sub-row shows 7.50.
+            onNodeWithText("7.50 CHF").assertIsDisplayed()
         }
     }
 

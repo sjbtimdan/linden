@@ -118,6 +118,14 @@ fun LedgerScreen(
         amountFilter != null,
     ).any { it }
 
+    // The essential figure reads as a period-level surplus/deficit on essentials,
+    // so it hides under search, category, account and amount filters — but the
+    // type filter (expenses vs income) is already reflected in the computed value.
+    val essentialRelevant = searchQuery.isBlank() &&
+        categoryFilter == null &&
+        accountFilter == null &&
+        amountFilter == null
+
     // The one-line Pace strip belongs to the default current-month entries view:
     // a filtered or future-inclusive list no longer describes the whole month.
     val paceRelevant = viewMode == LedgerViewMode.Entries &&
@@ -231,7 +239,7 @@ fun LedgerScreen(
                     hidden = hideTotal,
                 )
                 val essentials = totalWithoutWants
-                if (viewMode == LedgerViewMode.Categories && !hideTotal && !hasActiveFilters && essentials != null) {
+                if (viewMode == LedgerViewMode.Categories && !hideTotal && essentialRelevant && essentials != null) {
                     Text(
                         text = "$excludingWantsLabel ${formatTotal(essentials, defaultCurrency)}",
                         style = MaterialTheme.typography.labelSmall,

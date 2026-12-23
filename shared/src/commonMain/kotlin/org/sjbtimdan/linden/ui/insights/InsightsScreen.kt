@@ -211,6 +211,15 @@ fun InsightsScreen(viewModel: InsightsViewModel, onNavigateBack: () -> Unit) {
                         currency = defaultCurrency,
                         hideTotal = hideTotal,
                     )
+                    val essentialMinor = selectedMonth.essentialMinor
+                    if (essentialMinor != null && (selectedMonth.expenseMinor ?: 0L) > 0L) {
+                        EssentialRow(
+                            label = stringResource(Res.string.classification_need),
+                            valueMinor = essentialMinor,
+                            currency = defaultCurrency,
+                            hideTotal = hideTotal,
+                        )
+                    }
                     NetRow(
                         label = stringResource(Res.string.insights_net),
                         incomeMinor = selectedMonth.incomeMinor,
@@ -336,6 +345,37 @@ private fun AmountRow(
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             color = amountColor,
+            textAlign = TextAlign.End,
+        )
+    }
+}
+
+/**
+ * The essential portion of the month's expenses, indented under the Expenses
+ * row so it reads as a sub-part rather than a separate series.
+ */
+@Composable
+private fun EssentialRow(label: String, valueMinor: Long?, currency: Currency, hideTotal: Boolean) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 18.dp, top = 2.dp, bottom = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = when {
+                hideTotal -> HIDDEN_AMOUNT
+                valueMinor == null -> "–"
+                else -> formatAmountCompact(valueMinor, currency)
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.End,
         )
     }
