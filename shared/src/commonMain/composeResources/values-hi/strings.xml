@@ -372,4 +372,5 @@
     <string name="category_split_mostly_need">अधिकतर आवश्यक</string>
     <string name="category_split_always_need">आवश्यक</string>
     <string name="entry_split_use_category">श्रेणी का विभाजन उपयोग करें</string>
+    <string name="ledger_without_wants">इच्छाओं को छोड़कर</string>
 </resources>

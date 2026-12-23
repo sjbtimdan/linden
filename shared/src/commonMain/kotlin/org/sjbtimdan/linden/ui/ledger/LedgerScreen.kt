@@ -41,14 +41,12 @@ import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.EntryType
 import org.sjbtimdan.linden.resources.Res
-import org.sjbtimdan.linden.resources.classification_need
+import org.sjbtimdan.linden.resources.ledger_without_wants
 import org.sjbtimdan.linden.ui.BackHandler
 import org.sjbtimdan.linden.ui.ErrorSnackbar
 import org.sjbtimdan.linden.ui.LocalBottomBarContentPadding
-import org.sjbtimdan.linden.ui.entry.formatAmount
 import org.sjbtimdan.linden.ui.insights.PaceConfidence
 import org.sjbtimdan.linden.ui.screenContainerWithIme
-import org.sjbtimdan.linden.ui.theme.lindenColors
 
 @Composable
 fun LedgerScreen(
@@ -76,11 +74,10 @@ fun LedgerScreen(
     val categoryFilter = chrome.categoryFilter
     val accountFilter = chrome.accountFilter
     val hasAnyEntries = chrome.hasAnyEntries
-    // The essential (wants-excluded) spend, shown in the header only on the
-    // categories view and only while the period has a wants component.
-    val essentialTotal by viewModel.categoryEssentialTotal.collectAsState()
-    val colors = lindenColors()
-    val essentialLabel = stringResource(Res.string.classification_need)
+    // The surplus/deficit with wants excluded, shown in the header only on the
+    // categories view, unfiltered, and only while the period has a wants component.
+    val totalWithoutWants by viewModel.categoryTotalWithoutWants.collectAsState()
+    val excludingWantsLabel = stringResource(Res.string.ledger_without_wants)
     // The root only needs to know whether the dialog is open, for back handling;
     // its host collects the draft so typing does not recompose the whole ledger.
     val hasDialogFlow = remember(viewModel) {
@@ -233,12 +230,12 @@ fun LedgerScreen(
                     currency = defaultCurrency,
                     hidden = hideTotal,
                 )
-                val essential = essentialTotal
-                if (viewMode == LedgerViewMode.Categories && !hideTotal && essential != null) {
+                val essentials = totalWithoutWants
+                if (viewMode == LedgerViewMode.Categories && !hideTotal && !hasActiveFilters && essentials != null) {
                     Text(
-                        text = "$essentialLabel ${formatAmount(essential, defaultCurrency.decimalDigits)}",
+                        text = "$excludingWantsLabel ${formatTotal(essentials, defaultCurrency)}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = colors.income,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

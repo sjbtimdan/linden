@@ -369,4 +369,5 @@
     <string name="category_split_mostly_need">Sebagian besar kebutuhan</string>
     <string name="category_split_always_need">Kebutuhan</string>
     <string name="entry_split_use_category">Gunakan pembagian kategori</string>
+    <string name="ledger_without_wants">Tanpa keinginan</string>
 </resources>
