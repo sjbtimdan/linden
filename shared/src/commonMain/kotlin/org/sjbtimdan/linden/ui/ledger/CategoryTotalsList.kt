@@ -36,7 +36,6 @@ import org.sjbtimdan.linden.resources.classification_need
 import org.sjbtimdan.linden.resources.ledger_budget_progress
 import org.sjbtimdan.linden.resources.ledger_entry_count
 import org.sjbtimdan.linden.resources.ledger_uncategorized
-import org.sjbtimdan.linden.resources.ledger_without_wants
 import org.sjbtimdan.linden.ui.LocalBottomBarContentPadding
 import org.sjbtimdan.linden.ui.entry.HIDDEN_AMOUNT
 import org.sjbtimdan.linden.ui.entry.formatAmount
@@ -44,6 +43,7 @@ import org.sjbtimdan.linden.ui.rememberEntranceComplete
 import org.sjbtimdan.linden.ui.staggeredEntrance
 import org.sjbtimdan.linden.ui.theme.accentColor
 import org.sjbtimdan.linden.ui.theme.lindenCard
+import org.sjbtimdan.linden.ui.theme.lindenColors
 
 /**
  * Category totals at the end of the selected period, or the empty state.
@@ -55,7 +55,6 @@ import org.sjbtimdan.linden.ui.theme.lindenCard
 @Composable
 fun CategoryTotalsList(
     categories: List<CategoryWithTotal>,
-    totalWithoutWants: Long? = null,
     currency: Currency,
     modifier: Modifier,
     hideAmounts: Boolean = false,
@@ -64,7 +63,7 @@ fun CategoryTotalsList(
     onCategoryClick: (CategoryWithTotal) -> Unit,
 ) {
     val essentialLabel = stringResource(Res.string.classification_need)
-    val withoutWantsLabel = stringResource(Res.string.ledger_without_wants)
+    val colors = lindenColors()
 
     if (categories.isEmpty()) {
         EmptyState(
@@ -136,10 +135,16 @@ fun CategoryTotalsList(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                text = if (hideAmounts) HIDDEN_AMOUNT else formatTotal(item.total, currency),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
                             // Needs/wants applies to spending only: an expense category
-                            // shows the essential (minimal) amount, but only when a
-                            // wants component exists — an all-essential total is already
-                            // the minimum, so repeating it would be redundant.
+                            // shows the essential (minimal) amount under its total, but
+                            // only when a wants component exists — an all-essential total
+                            // is already the minimum, so repeating it would be redundant.
                             val need = item.needMinor
                             val want = item.wantMinor
                             if (!hideAmounts && item.category?.type == CategoryType.Expense && need != null &&
@@ -148,14 +153,10 @@ fun CategoryTotalsList(
                                 Text(
                                     text = "$essentialLabel ${formatAmount(need, currency.decimalDigits)}",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = colors.income,
                                 )
                             }
                         }
-                        Text(
-                            text = if (hideAmounts) HIDDEN_AMOUNT else formatTotal(item.total, currency),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
                     }
                     if (!hideAmounts) {
                         item.budget?.let { budget ->
@@ -167,31 +168,6 @@ fun CategoryTotalsList(
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }
-                    }
-                }
-            }
-
-            // The period's spend/surplus with every want cut, shown only while a
-            // wants component exists (otherwise it equals the header total).
-            if (!hideAmounts && totalWithoutWants != null) {
-                item(key = "withoutWants", contentType = "footer") {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = withoutWantsLabel,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            text = formatTotal(totalWithoutWants, currency),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
                     }
                 }
             }

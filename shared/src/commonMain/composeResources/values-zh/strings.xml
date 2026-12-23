@@ -365,5 +365,4 @@
     <string name="category_split_mostly_need">多数必需</string>
     <string name="category_split_always_need">必需</string>
     <string name="entry_split_use_category">使用类别的划分</string>
-    <string name="ledger_without_wants">不含想要</string>
 </resources>

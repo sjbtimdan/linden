@@ -366,5 +366,4 @@
     <string name="category_split_mostly_need">Per lo più essenziale</string>
     <string name="category_split_always_need">Essenziale</string>
     <string name="entry_split_use_category">Usa la ripartizione della categoria</string>
-    <string name="ledger_without_wants">Senza i desideri</string>
 </resources>

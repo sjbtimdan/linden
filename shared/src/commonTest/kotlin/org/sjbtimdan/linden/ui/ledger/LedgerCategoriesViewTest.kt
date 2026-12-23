@@ -33,7 +33,6 @@ class LedgerCategoriesViewTest : StringSpec({
                     LedgerCategoriesView(
                         categories = emptyList(),
                         totals = emptyList(),
-                        totalWithoutWants = null,
                         defaultCurrency = Currency.CHF,
                         hideAmounts = false,
                         searchQuery = "",
@@ -54,7 +53,6 @@ class LedgerCategoriesViewTest : StringSpec({
                     LedgerCategoriesView(
                         categories = listOf(groceries.category!!),
                         totals = emptyList(),
-                        totalWithoutWants = null,
                         defaultCurrency = Currency.CHF,
                         hideAmounts = false,
                         searchQuery = "",
@@ -73,7 +71,6 @@ class LedgerCategoriesViewTest : StringSpec({
                     LedgerCategoriesView(
                         categories = listOf(groceries.category!!),
                         totals = emptyList(),
-                        totalWithoutWants = null,
                         defaultCurrency = Currency.CHF,
                         hideAmounts = false,
                         searchQuery = "",
@@ -92,7 +89,6 @@ class LedgerCategoriesViewTest : StringSpec({
                     LedgerCategoriesView(
                         categories = listOf(groceries.category!!, salary.category!!),
                         totals = listOf(groceries, salary),
-                        totalWithoutWants = null,
                         defaultCurrency = Currency.CHF,
                         hideAmounts = false,
                         searchQuery = "zzz",
@@ -116,7 +112,6 @@ class LedgerCategoriesViewTest : StringSpec({
                     LedgerCategoriesView(
                         categories = listOf(groceries.category!!, salary.category!!),
                         totals = listOf(groceries, salary),
-                        totalWithoutWants = null,
                         defaultCurrency = Currency.CHF,
                         hideAmounts = false,
                         searchQuery = "Gro",

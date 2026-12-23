@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -33,15 +35,20 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import org.jetbrains.compose.resources.stringResource
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.EntryType
+import org.sjbtimdan.linden.resources.Res
+import org.sjbtimdan.linden.resources.classification_need
 import org.sjbtimdan.linden.ui.BackHandler
 import org.sjbtimdan.linden.ui.ErrorSnackbar
 import org.sjbtimdan.linden.ui.LocalBottomBarContentPadding
+import org.sjbtimdan.linden.ui.entry.formatAmount
 import org.sjbtimdan.linden.ui.insights.PaceConfidence
 import org.sjbtimdan.linden.ui.screenContainerWithIme
+import org.sjbtimdan.linden.ui.theme.lindenColors
 
 @Composable
 fun LedgerScreen(
@@ -69,6 +76,11 @@ fun LedgerScreen(
     val categoryFilter = chrome.categoryFilter
     val accountFilter = chrome.accountFilter
     val hasAnyEntries = chrome.hasAnyEntries
+    // The essential (wants-excluded) spend, shown in the header only on the
+    // categories view and only while the period has a wants component.
+    val essentialTotal by viewModel.categoryEssentialTotal.collectAsState()
+    val colors = lindenColors()
+    val essentialLabel = stringResource(Res.string.classification_need)
     // The root only needs to know whether the dialog is open, for back handling;
     // its host collects the draft so typing does not recompose the whole ledger.
     val hasDialogFlow = remember(viewModel) {
@@ -215,11 +227,21 @@ fun LedgerScreen(
                     onToday = viewModel::goToToday,
                 )
             }
-            TotalLabel(
-                total = chrome.viewTotalMinor,
-                currency = defaultCurrency,
-                hidden = hideTotal,
-            )
+            Column(horizontalAlignment = Alignment.End) {
+                TotalLabel(
+                    total = chrome.viewTotalMinor,
+                    currency = defaultCurrency,
+                    hidden = hideTotal,
+                )
+                val essential = essentialTotal
+                if (viewMode == LedgerViewMode.Categories && !hideTotal && essential != null) {
+                    Text(
+                        text = "$essentialLabel ${formatAmount(essential, defaultCurrency.decimalDigits)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.income,
+                    )
+                }
+            }
         }
 
         // While future entries are shown, the notice next to the period bar
@@ -383,12 +405,10 @@ private fun LedgerCategoriesRegion(
     modifier: Modifier,
 ) {
     val totals by viewModel.categoryTotals.collectAsState()
-    val totalWithoutWants by viewModel.categoryTotalWithoutWants.collectAsState()
 
     LedgerCategoriesView(
         categories = categories,
         totals = totals,
-        totalWithoutWants = totalWithoutWants,
         defaultCurrency = defaultCurrency,
         hideAmounts = hideAmounts,
         searchQuery = searchQuery,

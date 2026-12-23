@@ -117,26 +117,6 @@ class CategoryTotalsListTest : StringSpec({
         }
     }
 
-    "shows a footer total with wants excluded" {
-        onTestMain {
-            runComposeUiTest {
-                setContent {
-                    CategoryTotalsList(
-                        categories = listOf(splitGroceries),
-                        totalWithoutWants = -400,
-                        currency = Currency.CHF,
-                        modifier = Modifier.fillMaxWidth(),
-                        emptyMessage = "Nothing here",
-                        onCategoryClick = {},
-                    )
-                }
-
-                onNodeWithText("Excluding wants").assertIsDisplayed()
-                onNodeWithText("− 4.00 CHF").assertIsDisplayed()
-            }
-        }
-    }
-
     "does not show a split for income categories or when amounts are hidden" {
         onTestMain {
             runComposeUiTest {

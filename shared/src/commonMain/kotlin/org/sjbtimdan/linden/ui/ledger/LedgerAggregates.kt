@@ -299,18 +299,19 @@ internal class LedgerAggregates(
         .stateFlow(scope, null, policy.started)
 
     /**
-     * Net total of all categories with wants excluded (income minus essential
-     * spending), i.e. the surplus or deficit if every discretionary expense were
-     * cut. Null when a rate is missing or when nothing in the period is a want.
+     * Total essential (need) spending across all categories in the default
+     * currency. Null when a rate is missing or when nothing in the period is a
+     * want — an all-essential total equals the net total and would be redundant.
      */
-    val categoryTotalWithoutWants: StateFlow<Long?> = combine(
+    val categoryEssentialTotal: StateFlow<Long?> = combine(
         categoryEntries,
         defaultCurrency,
         rates,
     ) { entries, currency, rates ->
-        val net = periodTotalMinor(entries, currency, rates) ?: return@combine null
-        val want = classificationSplit(entries, currency, rates).wantMinor ?: return@combine null
-        if (want == 0L) null else net + want
+        val split = classificationSplit(entries, currency, rates)
+        val need = split.needMinor ?: return@combine null
+        val want = split.wantMinor ?: return@combine null
+        if (want == 0L) null else need
     }.flowOn(policy.computationDispatcher)
         .stateFlow(scope, null, policy.started)
 }
