@@ -361,11 +361,6 @@
     <string name="capture_templates_empty">Noch nichts gelernt. Übernimm eine erfasste Zahlung, und Linden merkt sich deine Kategorisierung.</string>
     <string name="classification_need">Grundbedarf</string>
     <string name="classification_want">Wünsche</string>
-    <string name="spending_type_title">Aufteilung der Ausgaben</string>
-    <string name="spending_type_empty">Füge eine Ausgabe hinzu, um deine Grundbedarf-/Wunschaufteilung zu sehen.</string>
-    <string name="spending_type_by_category">Nach Kategorie</string>
-    <string name="spending_type_overridden">%1$d geändert</string>
-    <string name="settings_nav_spending_type">Aufteilung der Ausgaben</string>
     <string name="first_run_classification_title">Grundbedarf und Wünsche</string>
     <string name="first_run_classification_body">Jede Kategorie ist standardmäßig „Wünsche“. Lege in den Einstellungen eine Standard-Aufteilung fest oder ändere eine einzelne Ausgabe direkt bei der Eingabe.</string>
     <string name="first_run_classification_want_note">Schön zu haben – Essen gehen, Unterhaltung, Hobbys.</string>

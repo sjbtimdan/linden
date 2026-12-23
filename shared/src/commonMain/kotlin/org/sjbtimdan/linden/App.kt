@@ -53,7 +53,6 @@ import org.sjbtimdan.linden.ui.insights.InsightsScreen
 import org.sjbtimdan.linden.ui.ledger.LedgerScreen
 import org.sjbtimdan.linden.ui.rates.RatesScreen
 import org.sjbtimdan.linden.ui.settings.SettingsScreen
-import org.sjbtimdan.linden.ui.spendingtype.SpendingTypeScreen
 import org.sjbtimdan.linden.ui.theme.LindenTheme
 
 sealed class Screen(val key: String) {
@@ -65,7 +64,6 @@ sealed class Screen(val key: String) {
     data object Rates : Screen("Rates")
     data object Budgets : Screen("Budgets")
     data object Insights : Screen("Insights")
-    data object SpendingType : Screen("SpendingType")
     data object CaptureSettings : Screen("CaptureSettings")
 
     companion object {
@@ -78,7 +76,6 @@ sealed class Screen(val key: String) {
             Rates.key -> Rates
             Budgets.key -> Budgets
             Insights.key -> Insights
-            SpendingType.key -> SpendingType
             CaptureSettings.key -> CaptureSettings
             else -> Entry
         }
@@ -241,7 +238,6 @@ fun App(
                                             onNavigateToCategories = { openSubScreen(Screen.CategoryList) },
                                             onNavigateToAccounts = { openSubScreen(Screen.AccountList) },
                                             onNavigateToRates = { openSubScreen(Screen.Rates) },
-                                            onNavigateToSpendingType = { openSubScreen(Screen.SpendingType) },
                                             onNavigateToCapture = { openSubScreen(Screen.CaptureSettings) },
                                         )
                                     }
@@ -269,11 +265,6 @@ fun App(
 
                                 Screen.Insights -> InsightsScreen(
                                     viewModel = dependencies.insightsViewModel,
-                                    onNavigateBack = navigateBack,
-                                )
-
-                                Screen.SpendingType -> SpendingTypeScreen(
-                                    viewModel = dependencies.spendingTypeViewModel,
                                     onNavigateBack = navigateBack,
                                 )
 

@@ -11,4 +11,7 @@ data class CategoryWithTotal(
     val count: Int,
     /** Monthly budget limit in the default currency's minor units; null when none is set or the period is not a month. */
     val budget: Long? = null,
+    /** Expense-only needs/wants split in default minor units; null when the category had no expenses. */
+    val needMinor: Long? = null,
+    val wantMinor: Long? = null,
 )

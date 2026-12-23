@@ -358,11 +358,6 @@
     <string name="capture_templates_empty">Belum ada yang dipelajari. Catat pembayaran yang ditangkap dan Linden akan mengingat klasifikasi Anda.</string>
     <string name="classification_need">Kebutuhan</string>
     <string name="classification_want">Keinginan</string>
-    <string name="spending_type_title">Rincian pengeluaran</string>
-    <string name="spending_type_empty">Tambahkan pengeluaran untuk melihat rincian kebutuhan dan keinginan Anda.</string>
-    <string name="spending_type_by_category">Berdasarkan kategori</string>
-    <string name="spending_type_overridden">%1$d diubah</string>
-    <string name="settings_nav_spending_type">Rincian pengeluaran</string>
     <string name="first_run_classification_title">Kebutuhan dan keinginan</string>
     <string name="first_run_classification_body">Setiap kategori secara bawaan adalah «Keinginan». Atur pembagian bawaan kategori di Pengaturan, atau ubah pembagian satu pengeluaran di layar entri.</string>
     <string name="first_run_classification_want_note">Menyenangkan untuk dimiliki – makan di luar, hiburan, hobi.</string>

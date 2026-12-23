@@ -361,11 +361,6 @@
     <string name="capture_templates_empty">Aún no has aprendido nada. Registra un pago capturado y Linden recordará cómo lo clasificaste.</string>
     <string name="classification_need">Esencial</string>
     <string name="classification_want">Deseos</string>
-    <string name="spending_type_title">Distribución de gastos</string>
-    <string name="spending_type_empty">Añade un gasto para ver tu distribución de esenciales y deseos.</string>
-    <string name="spending_type_by_category">Por categoría</string>
-    <string name="spending_type_overridden">%1$d cambiadas</string>
-    <string name="settings_nav_spending_type">Distribución de gastos</string>
     <string name="first_run_classification_title">Esenciales y deseos</string>
     <string name="first_run_classification_body">Cada categoría es «Deseos» por defecto. Define la división predeterminada de una categoría en Ajustes, o cambia la división de un gasto concreto en la pantalla de entrada.</string>
     <string name="first_run_classification_want_note">Agradable de tener: comer fuera, ocio, aficiones.</string>

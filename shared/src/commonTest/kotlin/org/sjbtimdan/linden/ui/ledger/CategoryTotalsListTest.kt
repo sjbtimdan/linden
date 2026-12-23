@@ -19,6 +19,14 @@ private val groceries = CategoryWithTotal(
     budget = 1_000,
 )
 
+private val splitGroceries = CategoryWithTotal(
+    category = Category(1, "Groceries", CategoryType.Expense),
+    total = -450,
+    count = 2,
+    needMinor = 400,
+    wantMinor = 50,
+)
+
 @OptIn(ExperimentalTestApi::class)
 class CategoryTotalsListTest : StringSpec({
     "shows the category total and its budget progress while amounts are visible" {
@@ -61,6 +69,46 @@ class CategoryTotalsListTest : StringSpec({
                 onNodeWithText("− 4.50 CHF").assertDoesNotExist()
                 onNodeWithText("4.50 of 10.00").assertDoesNotExist()
                 onNodeWithText("••••••").assertIsDisplayed()
+            }
+        }
+    }
+
+    "shows the needs/wants split for expense categories" {
+        onTestMain {
+            runComposeUiTest {
+                setContent {
+                    CategoryTotalsList(
+                        categories = listOf(splitGroceries),
+                        currency = Currency.CHF,
+                        modifier = Modifier.fillMaxWidth(),
+                        emptyMessage = "Nothing here",
+                        onCategoryClick = {},
+                    )
+                }
+
+                onNodeWithText("Essential 4.00 · Wants 0.50").assertIsDisplayed()
+            }
+        }
+    }
+
+    "does not show a split for income categories or when amounts are hidden" {
+        onTestMain {
+            runComposeUiTest {
+                val salary = CategoryWithTotal(Category(2, "Salary", CategoryType.Income), 1_000, 1)
+                setContent {
+                    CategoryTotalsList(
+                        categories = listOf(salary, splitGroceries),
+                        currency = Currency.CHF,
+                        modifier = Modifier.fillMaxWidth(),
+                        hideAmounts = true,
+                        emptyMessage = "Nothing here",
+                        onCategoryClick = {},
+                    )
+                }
+
+                // Income has nothing to split, and hide totals masks the split too.
+                onNodeWithText("Salary").assertIsDisplayed()
+                onNodeWithText("Essential", substring = true).assertDoesNotExist()
             }
         }
     }

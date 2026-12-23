@@ -16,6 +16,7 @@ import org.sjbtimdan.linden.domain.accounts.accountBalancesAtEnd
 import org.sjbtimdan.linden.domain.accounts.accountConversionsMinor
 import org.sjbtimdan.linden.domain.accounts.accountTotalMinor
 import org.sjbtimdan.linden.domain.ledger.accountNetInDefaultMinor
+import org.sjbtimdan.linden.domain.ledger.categoryClassificationRows
 import org.sjbtimdan.linden.domain.ledger.entriesNetInDefaultMinor
 import org.sjbtimdan.linden.domain.ledger.periodTotalMinor
 import org.sjbtimdan.linden.model.Account
@@ -258,12 +259,23 @@ internal class LedgerAggregates(
         budgetDao.budgetsFlow(),
         filters.periodSelection,
     ) { entries, currency, rates, budgets, selection ->
+        // Needs/wants only applies to spending, so the split is keyed by category
+        // and left empty for categories that saw no expenses in the period.
+        val splitByCategory = categoryClassificationRows(entries, currency, rates)
+            .associate { it.category.id to (it.needMinor to it.wantMinor) }
         val totals = entries
             .filter { it.type != EntryType.Transfer }
             .groupBy { it.category }
             .mapNotNull { (category, catEntries) ->
                 val total = entriesNetInDefaultMinor(catEntries, currency, rates) ?: return@mapNotNull null
-                CategoryWithTotal(category, total, catEntries.size)
+                val split = category?.let { splitByCategory[it.id] }
+                CategoryWithTotal(
+                    category,
+                    total,
+                    catEntries.size,
+                    needMinor = split?.first,
+                    wantMinor = split?.second,
+                )
             }
             .sortedByDescending { abs(it.total) }
         // Budgets are monthly limits, so they only make sense against a month of spending.

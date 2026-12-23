@@ -29,8 +29,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.resources.Res
+import org.sjbtimdan.linden.resources.classification_need
+import org.sjbtimdan.linden.resources.classification_want
 import org.sjbtimdan.linden.resources.ledger_budget_progress
 import org.sjbtimdan.linden.resources.ledger_entry_count
 import org.sjbtimdan.linden.resources.ledger_uncategorized
@@ -59,6 +62,9 @@ fun CategoryTotalsList(
     emptyAction: EmptyStateAction? = null,
     onCategoryClick: (CategoryWithTotal) -> Unit,
 ) {
+    val essentialLabel = stringResource(Res.string.classification_need)
+    val wantsLabel = stringResource(Res.string.classification_want)
+
     if (categories.isEmpty()) {
         EmptyState(
             message = emptyMessage,
@@ -129,6 +135,20 @@ fun CategoryTotalsList(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            // Needs/wants applies to spending only: an expense category
+                            // shows how its total divides, income and transfers do not.
+                            val need = item.needMinor
+                            val want = item.wantMinor
+                            if (!hideAmounts && item.category?.type == CategoryType.Expense && need != null &&
+                                want != null
+                            ) {
+                                Text(
+                                    text = "$essentialLabel ${formatAmount(need, currency.decimalDigits)} · " +
+                                        "$wantsLabel ${formatAmount(want, currency.decimalDigits)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                         Text(
                             text = if (hideAmounts) HIDDEN_AMOUNT else formatTotal(item.total, currency),

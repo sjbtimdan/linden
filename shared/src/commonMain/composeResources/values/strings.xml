@@ -364,11 +364,6 @@
     <!-- Needs / wants classification -->
     <string name="classification_need">Essential</string>
     <string name="classification_want">Wants</string>
-    <string name="spending_type_title">Spending split</string>
-    <string name="spending_type_empty">Add an expense to see your essentials and wants split.</string>
-    <string name="spending_type_by_category">By category</string>
-    <string name="spending_type_overridden">%1$d changed</string>
-    <string name="settings_nav_spending_type">Spending split</string>
     <string name="first_run_classification_title">Essentials and Wants</string>
     <string name="first_run_classification_body">Every category defaults to Wants. Set a category's default split in Settings, or change an individual expense's split on the entry screen.</string>
     <string name="first_run_classification_want_note">Nice to have — eating out, entertainment, hobbies.</string>

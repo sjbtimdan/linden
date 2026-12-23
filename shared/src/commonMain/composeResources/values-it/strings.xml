@@ -355,11 +355,6 @@
     <string name="capture_templates_empty">Ancora nulla appreso. Registra un pagamento acquisito e Linden ricorderà come l'hai classificato.</string>
     <string name="classification_need">Essenziale</string>
     <string name="classification_want">Desideri</string>
-    <string name="spending_type_title">Ripartizione delle spese</string>
-    <string name="spending_type_empty">Aggiungi una spesa per vedere la ripartizione essenziali/desideri.</string>
-    <string name="spending_type_by_category">Per categoria</string>
-    <string name="spending_type_overridden">%1$d modificate</string>
-    <string name="settings_nav_spending_type">Ripartizione delle spese</string>
     <string name="first_run_classification_title">Essenziali e desideri</string>
     <string name="first_run_classification_body">Ogni categoria è per impostazione predefinita «Desideri». Imposta la ripartizione predefinita di una categoria nelle Impostazioni, oppure cambia la ripartizione di una singola spesa nella schermata di inserimento.</string>
     <string name="first_run_classification_want_note">Bello da avere – ristoranti, divertimento, hobby.</string>

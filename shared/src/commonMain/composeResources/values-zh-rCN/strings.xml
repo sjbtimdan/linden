@@ -354,11 +354,6 @@
     <string name="capture_templates_empty">暂无学习记录。记录一笔捕获的付款，Linden 会记住你的分类方式。</string>
     <string name="classification_need">必需</string>
     <string name="classification_want">想要</string>
-    <string name="spending_type_title">支出构成</string>
-    <string name="spending_type_empty">添加一笔支出来查看您的必需与想要构成。</string>
-    <string name="spending_type_by_category">按类别</string>
-    <string name="spending_type_overridden">%1$d 项已更改</string>
-    <string name="settings_nav_spending_type">支出构成</string>
     <string name="first_run_classification_title">必需与想要</string>
     <string name="first_run_classification_body">每个类别默认为「想要」。您可以在设置中设定类别的默认划分，也可以在录入界面调整单笔支出的划分。</string>
     <string name="first_run_classification_want_note">锦上添花——外出就餐、娱乐、爱好。</string>
