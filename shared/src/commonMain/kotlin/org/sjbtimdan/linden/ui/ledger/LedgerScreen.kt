@@ -42,9 +42,10 @@ import org.sjbtimdan.linden.model.EntryType
 import org.sjbtimdan.linden.ui.BackHandler
 import org.sjbtimdan.linden.ui.ErrorSnackbar
 import org.sjbtimdan.linden.ui.LocalBottomBarContentPadding
+import org.sjbtimdan.linden.ui.entry.formatAmountCompact
 import org.sjbtimdan.linden.ui.insights.PaceConfidence
 import org.sjbtimdan.linden.ui.screenContainerWithIme
-import org.sjbtimdan.linden.ui.theme.lindenColors
+import kotlin.math.abs
 
 @Composable
 fun LedgerScreen(
@@ -75,7 +76,6 @@ fun LedgerScreen(
     // The surplus/deficit with wants excluded, shown in the header only on the
     // categories view while the period has any wants.
     val totalWithoutWants by viewModel.categoryTotalWithoutWants.collectAsState()
-    val colors = lindenColors()
     // The root only needs to know whether the dialog is open, for back handling;
     // its host collects the draft so typing does not recompose the whole ledger.
     val hasDialogFlow = remember(viewModel) {
@@ -238,10 +238,11 @@ fun LedgerScreen(
                 )
                 val essentials = totalWithoutWants
                 if (viewMode == LedgerViewMode.Categories && !hideTotal && essentialRelevant && essentials != null) {
+                    val sign = if (essentials < 0) "− " else ""
                     Text(
-                        text = formatTotal(essentials, defaultCurrency),
+                        text = "$sign${formatAmountCompact(abs(essentials), defaultCurrency)}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = colors.income,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
