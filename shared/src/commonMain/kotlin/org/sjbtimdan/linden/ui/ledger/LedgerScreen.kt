@@ -383,10 +383,12 @@ private fun LedgerCategoriesRegion(
     modifier: Modifier,
 ) {
     val totals by viewModel.categoryTotals.collectAsState()
+    val totalWithoutWants by viewModel.categoryTotalWithoutWants.collectAsState()
 
     LedgerCategoriesView(
         categories = categories,
         totals = totals,
+        totalWithoutWants = totalWithoutWants,
         defaultCurrency = defaultCurrency,
         hideAmounts = hideAmounts,
         searchQuery = searchQuery,

@@ -372,4 +372,5 @@
     <string name="category_split_mostly_need">Surtout essentiel</string>
     <string name="category_split_always_need">Essentiel</string>
     <string name="entry_split_use_category">Utiliser la répartition de la catégorie</string>
+    <string name="ledger_without_wants">Sans les envies</string>
 </resources>

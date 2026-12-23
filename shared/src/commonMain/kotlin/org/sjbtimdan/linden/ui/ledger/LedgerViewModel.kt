@@ -139,6 +139,9 @@ class LedgerViewModel(
     /** Net total of all categories in the default currency; null when a rate is missing. */
     val categoryTotal: StateFlow<Long?> get() = aggregates.categoryTotal
 
+    /** Net total of all categories with wants excluded; null when the period has no wants. */
+    val categoryTotalWithoutWants: StateFlow<Long?> get() = aggregates.categoryTotalWithoutWants
+
     /**
      * The period bar total for the active view. Switching views switches the
      * subscribed aggregate, so the hidden views never compute account or

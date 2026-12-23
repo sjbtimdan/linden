@@ -17,6 +17,7 @@ import org.sjbtimdan.linden.domain.accounts.accountConversionsMinor
 import org.sjbtimdan.linden.domain.accounts.accountTotalMinor
 import org.sjbtimdan.linden.domain.ledger.accountNetInDefaultMinor
 import org.sjbtimdan.linden.domain.ledger.categoryClassificationRows
+import org.sjbtimdan.linden.domain.ledger.classificationSplit
 import org.sjbtimdan.linden.domain.ledger.entriesNetInDefaultMinor
 import org.sjbtimdan.linden.domain.ledger.periodTotalMinor
 import org.sjbtimdan.linden.model.Account
@@ -294,6 +295,22 @@ internal class LedgerAggregates(
         rates,
     ) { entries, currency, rates ->
         periodTotalMinor(entries, currency, rates)
+    }.flowOn(policy.computationDispatcher)
+        .stateFlow(scope, null, policy.started)
+
+    /**
+     * Net total of all categories with wants excluded (income minus essential
+     * spending), i.e. the surplus or deficit if every discretionary expense were
+     * cut. Null when a rate is missing or when nothing in the period is a want.
+     */
+    val categoryTotalWithoutWants: StateFlow<Long?> = combine(
+        categoryEntries,
+        defaultCurrency,
+        rates,
+    ) { entries, currency, rates ->
+        val net = periodTotalMinor(entries, currency, rates) ?: return@combine null
+        val want = classificationSplit(entries, currency, rates).wantMinor ?: return@combine null
+        if (want == 0L) null else net + want
     }.flowOn(policy.computationDispatcher)
         .stateFlow(scope, null, policy.started)
 }

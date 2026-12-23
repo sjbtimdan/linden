@@ -17,6 +17,7 @@ import org.sjbtimdan.linden.resources.ledger_categories_no_spending
 internal fun LedgerCategoriesView(
     categories: List<Category>,
     totals: List<CategoryWithTotal>,
+    totalWithoutWants: Long?,
     defaultCurrency: Currency,
     hideAmounts: Boolean,
     searchQuery: String,
@@ -37,6 +38,7 @@ internal fun LedgerCategoriesView(
         }
     CategoryTotalsList(
         categories = shownCategories,
+        totalWithoutWants = totalWithoutWants,
         currency = defaultCurrency,
         hideAmounts = hideAmounts,
         emptyMessage = when {

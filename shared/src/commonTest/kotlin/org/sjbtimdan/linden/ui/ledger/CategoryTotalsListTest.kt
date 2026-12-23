@@ -73,7 +73,7 @@ class CategoryTotalsListTest : StringSpec({
         }
     }
 
-    "shows the needs/wants split for expense categories" {
+    "shows the essential (minimal) amount when a wants component exists" {
         onTestMain {
             runComposeUiTest {
                 setContent {
@@ -86,7 +86,53 @@ class CategoryTotalsListTest : StringSpec({
                     )
                 }
 
-                onNodeWithText("Essential 4.00 · Wants 0.50").assertIsDisplayed()
+                onNodeWithText("Essential 4.00").assertIsDisplayed()
+            }
+        }
+    }
+
+    "shows nothing for an all-essential category" {
+        onTestMain {
+            runComposeUiTest {
+                val allNeed = CategoryWithTotal(
+                    category = Category(1, "Rent", CategoryType.Expense),
+                    total = -400,
+                    count = 1,
+                    needMinor = 400,
+                    wantMinor = 0,
+                )
+                setContent {
+                    CategoryTotalsList(
+                        categories = listOf(allNeed),
+                        currency = Currency.CHF,
+                        modifier = Modifier.fillMaxWidth(),
+                        emptyMessage = "Nothing here",
+                        onCategoryClick = {},
+                    )
+                }
+
+                onNodeWithText("Rent").assertIsDisplayed()
+                onNodeWithText("Essential", substring = true).assertDoesNotExist()
+            }
+        }
+    }
+
+    "shows a footer total with wants excluded" {
+        onTestMain {
+            runComposeUiTest {
+                setContent {
+                    CategoryTotalsList(
+                        categories = listOf(splitGroceries),
+                        totalWithoutWants = -400,
+                        currency = Currency.CHF,
+                        modifier = Modifier.fillMaxWidth(),
+                        emptyMessage = "Nothing here",
+                        onCategoryClick = {},
+                    )
+                }
+
+                onNodeWithText("Excluding wants").assertIsDisplayed()
+                onNodeWithText("− 4.00 CHF").assertIsDisplayed()
             }
         }
     }
