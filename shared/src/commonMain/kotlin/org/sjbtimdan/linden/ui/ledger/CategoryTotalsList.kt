@@ -39,11 +39,11 @@ import org.sjbtimdan.linden.resources.ledger_uncategorized
 import org.sjbtimdan.linden.ui.LocalBottomBarContentPadding
 import org.sjbtimdan.linden.ui.entry.HIDDEN_AMOUNT
 import org.sjbtimdan.linden.ui.entry.formatAmount
+import org.sjbtimdan.linden.ui.entry.formatAmountCompact
 import org.sjbtimdan.linden.ui.rememberEntranceComplete
 import org.sjbtimdan.linden.ui.staggeredEntrance
 import org.sjbtimdan.linden.ui.theme.accentColor
 import org.sjbtimdan.linden.ui.theme.lindenCard
-import org.sjbtimdan.linden.ui.theme.lindenColors
 
 /**
  * Category totals at the end of the selected period, or the empty state.
@@ -63,7 +63,6 @@ fun CategoryTotalsList(
     onCategoryClick: (CategoryWithTotal) -> Unit,
 ) {
     val essentialLabel = stringResource(Res.string.classification_need)
-    val colors = lindenColors()
 
     if (categories.isEmpty()) {
         EmptyState(
@@ -151,9 +150,9 @@ fun CategoryTotalsList(
                                 want != null && want > 0
                             ) {
                                 Text(
-                                    text = "$essentialLabel ${formatAmount(need, currency.decimalDigits)}",
+                                    text = "$essentialLabel: ${formatAmountCompact(need, currency)}",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = colors.income,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }

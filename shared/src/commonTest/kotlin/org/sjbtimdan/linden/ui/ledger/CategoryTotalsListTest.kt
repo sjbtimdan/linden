@@ -86,7 +86,7 @@ class CategoryTotalsListTest : StringSpec({
                     )
                 }
 
-                onNodeWithText("Essential 4.00").assertIsDisplayed()
+                onNodeWithText("Essential: 4.00 CHF").assertIsDisplayed()
             }
         }
     }
