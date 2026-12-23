@@ -139,8 +139,8 @@ class LedgerViewModel(
     /** Net total of all categories in the default currency; null when a rate is missing. */
     val categoryTotal: StateFlow<Long?> get() = aggregates.categoryTotal
 
-    /** Net total of all categories with wants excluded; null when the period has no wants. */
-    val categoryTotalWithoutWants: StateFlow<Long?> get() = aggregates.categoryTotalWithoutWants
+    /** Total essential spending across all categories; null when the period has no essentials. */
+    val categoryEssentialTotal: StateFlow<Long?> get() = aggregates.categoryEssentialTotal
 
     /**
      * The period bar total for the active view. Switching views switches the

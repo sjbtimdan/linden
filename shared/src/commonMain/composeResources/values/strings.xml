@@ -376,5 +376,4 @@
     <string name="category_split_mostly_need">Mostly Essential</string>
     <string name="category_split_always_need">Essential</string>
     <string name="entry_split_use_category">Use category's split</string>
-    <string name="ledger_without_wants">Excluding wants</string>
 </resources>

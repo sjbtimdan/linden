@@ -372,5 +372,4 @@
     <string name="category_split_mostly_need">Meist Grundbedarf</string>
     <string name="category_split_always_need">Grundbedarf</string>
     <string name="entry_split_use_category">Aufteilung der Kategorie übernehmen</string>
-    <string name="ledger_without_wants">Ohne Wünsche</string>
 </resources>

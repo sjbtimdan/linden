@@ -41,10 +41,11 @@ import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.EntryType
 import org.sjbtimdan.linden.resources.Res
-import org.sjbtimdan.linden.resources.ledger_without_wants
+import org.sjbtimdan.linden.resources.classification_need
 import org.sjbtimdan.linden.ui.BackHandler
 import org.sjbtimdan.linden.ui.ErrorSnackbar
 import org.sjbtimdan.linden.ui.LocalBottomBarContentPadding
+import org.sjbtimdan.linden.ui.entry.formatAmountCompact
 import org.sjbtimdan.linden.ui.insights.PaceConfidence
 import org.sjbtimdan.linden.ui.screenContainerWithIme
 
@@ -74,10 +75,10 @@ fun LedgerScreen(
     val categoryFilter = chrome.categoryFilter
     val accountFilter = chrome.accountFilter
     val hasAnyEntries = chrome.hasAnyEntries
-    // The surplus/deficit with wants excluded, shown in the header only on the
-    // categories view, unfiltered, and only while the period has a wants component.
-    val totalWithoutWants by viewModel.categoryTotalWithoutWants.collectAsState()
-    val excludingWantsLabel = stringResource(Res.string.ledger_without_wants)
+    // The essential (needs) spend, shown in the header only on the categories
+    // view while the period has any essential spending.
+    val essentialTotal by viewModel.categoryEssentialTotal.collectAsState()
+    val essentialLabel = stringResource(Res.string.classification_need)
     // The root only needs to know whether the dialog is open, for back handling;
     // its host collects the draft so typing does not recompose the whole ledger.
     val hasDialogFlow = remember(viewModel) {
@@ -118,9 +119,9 @@ fun LedgerScreen(
         amountFilter != null,
     ).any { it }
 
-    // The essential figure reads as a period-level surplus/deficit on essentials,
-    // so it hides under search, category, account and amount filters — but the
-    // type filter (expenses vs income) is already reflected in the computed value.
+    // The essential figure is a period-level total, so it hides under search,
+    // category, account and amount filters — the type filter (expenses vs
+    // income) is already reflected in the computed value.
     val essentialRelevant = searchQuery.isBlank() &&
         categoryFilter == null &&
         accountFilter == null &&
@@ -238,10 +239,10 @@ fun LedgerScreen(
                     currency = defaultCurrency,
                     hidden = hideTotal,
                 )
-                val essentials = totalWithoutWants
+                val essentials = essentialTotal
                 if (viewMode == LedgerViewMode.Categories && !hideTotal && essentialRelevant && essentials != null) {
                     Text(
-                        text = "$excludingWantsLabel ${formatTotal(essentials, defaultCurrency)}",
+                        text = "$essentialLabel: ${formatAmountCompact(essentials, defaultCurrency)}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
