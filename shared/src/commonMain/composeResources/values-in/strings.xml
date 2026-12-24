@@ -362,6 +362,7 @@
     <string name="essential_breakdown_info">Tentang kebutuhan dan keinginan</string>
     <string name="essential_breakdown_note">Setiap pengeluaran dibagi berdasarkan pembagian bawaan kategorinya dan penyesuaian khusus untuk entri tersebut. Total bertanda adalah surplus atau defisit Anda jika Anda menghilangkan semua keinginan.</string>
     <string name="essential_breakdown_surplus">Jika Anda hanya mengeluarkan uang untuk kebutuhan</string>
+    <string name="essential_breakdown_total_expenses">Total pengeluaran</string>
     <string name="first_run_classification_title">Kebutuhan dan keinginan</string>
     <string name="first_run_classification_body">Setiap kategori secara bawaan adalah «Keinginan». Atur pembagian bawaan kategori di Pengaturan, atau ubah pembagian satu pengeluaran di layar entri.</string>
     <string name="first_run_classification_want_note">Menyenangkan untuk dimiliki – makan di luar, hiburan, hobi.</string>

@@ -32,7 +32,7 @@ import org.sjbtimdan.linden.resources.common_ok
 import org.sjbtimdan.linden.resources.essential_breakdown_note
 import org.sjbtimdan.linden.resources.essential_breakdown_surplus
 import org.sjbtimdan.linden.resources.essential_breakdown_title
-import org.sjbtimdan.linden.resources.insights_expenses
+import org.sjbtimdan.linden.resources.essential_breakdown_total_expenses
 import org.sjbtimdan.linden.resources.insights_income
 import org.sjbtimdan.linden.resources.insights_net
 import org.sjbtimdan.linden.ui.entry.formatAmountCompact
@@ -60,11 +60,11 @@ fun EssentialBreakdownDialog(breakdown: StateFlow<EssentialBreakdown>, currency:
                 )
                 BreakdownAmountRow(
                     label = stringResource(Res.string.classification_want),
-                    value = unsignedAmount(state.wantMinor, currency),
+                    value = state.wantMinor?.let { formatSpending(it, currency) } ?: "–",
                 )
                 BreakdownAmountRow(
-                    label = stringResource(Res.string.insights_expenses),
-                    value = unsignedAmount(state.expenseMinor, currency),
+                    label = stringResource(Res.string.essential_breakdown_total_expenses),
+                    value = state.expenseMinor?.let { formatSpending(it, currency) } ?: "–",
                 )
                 BreakdownAmountRow(
                     label = stringResource(Res.string.insights_income),

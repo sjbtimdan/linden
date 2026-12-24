@@ -1921,8 +1921,10 @@ class LedgerScreenTest : StringSpec({
 
             onNodeWithText("Essentials and Wants").assertIsDisplayed()
             onNodeWithText("− 7.50 CHF").assertIsDisplayed()
-            onNodeWithText("2.50 CHF").assertIsDisplayed()
-            onNodeWithText("10.00 CHF").assertIsDisplayed()
+            onNodeWithText("− 2.50 CHF").assertIsDisplayed()
+            onNodeWithText("Total Expenses").assertIsDisplayed()
+            // Groceries' category total and the dialog's Total Expenses both show − 10.00.
+            onAllNodesWithText("− 10.00 CHF").assertCountEquals(2)
             onNodeWithText("30.00 CHF").assertIsDisplayed()
             // The header net total and the dialog's Net row both show + 20.00.
             onAllNodesWithText("+ 20.00 CHF").assertCountEquals(2)

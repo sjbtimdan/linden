@@ -365,6 +365,7 @@
     <string name="essential_breakdown_info">आवश्यकताओं और इच्छाओं के बारे में</string>
     <string name="essential_breakdown_note">हर खर्च को उसकी श्रेणी के डिफ़ॉल्ट विभाजन और इस प्रविष्टि के किसी भी अलग विभाजन के अनुसार बाँटा जाता है। यदि आप सभी इच्छाएँ हटा दें, तो चिह्न सहित कुल राशि आपका अधिशेष या घाटा दर्शाती है।</string>
     <string name="essential_breakdown_surplus">यदि आप केवल आवश्यकताओं पर खर्च करें</string>
+    <string name="essential_breakdown_total_expenses">कुल खर्च</string>
     <string name="first_run_classification_title">आवश्यकताएँ और इच्छाएँ</string>
     <string name="first_run_classification_body">हर श्रेणी डिफ़ॉल्ट रूप से «इच्छाएँ» होती है। सेटिंग्स में किसी श्रेणी का डिफ़ॉल्ट विभाजन तय करें, या प्रविष्टि स्क्रीन पर किसी एक खर्च का विभाजन बदलें।</string>
     <string name="first_run_classification_want_note">अच्छा होना – बाहर खाना, मनोरंजन, शौक।</string>

@@ -358,6 +358,7 @@
     <string name="essential_breakdown_info">關於必需與想要</string>
     <string name="essential_breakdown_note">每筆支出按其類別的預設劃分及該筆支出的個別調整拆分。如取消所有想要，連同正負號的總計就是你的盈餘或赤字。</string>
     <string name="essential_breakdown_surplus">如果只花在必需上</string>
+    <string name="essential_breakdown_total_expenses">總支出</string>
     <string name="first_run_classification_title">必需與想要</string>
     <string name="first_run_classification_body">每個類別預設為「想要」。您可以在設定中設定類別的預設劃分，也可以在輸入畫面調整單筆支出的劃分。</string>
     <string name="first_run_classification_want_note">錦上添花——外出用膳、娛樂、嗜好。</string>
