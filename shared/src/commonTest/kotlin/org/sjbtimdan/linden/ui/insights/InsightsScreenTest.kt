@@ -155,8 +155,8 @@ class InsightsScreenTest : StringSpec({
                 InsightsScreen(viewModel = viewModel, onNavigateBack = {})
             }
 
-            // 75% of 1,000 is essential, so the Essential sub-row shows − 7.50.
-            onNodeWithText("− 7.50 CHF").assertIsDisplayed()
+            // 75% of 1,000 is essential, so the Essential sub-row shows 7.50.
+            onNodeWithText("7.50 CHF").assertIsDisplayed()
         }
     }
 

@@ -145,7 +145,7 @@ fun CategoryTotalsList(
                             // is already the minimum, so repeating it would be redundant.
                             val need = item.needMinor
                             val want = item.wantMinor
-                            if (!hideAmounts && item.category?.type == CategoryType.Expense && need != null &&
+                            if (!hideAmounts && item.category?.type != CategoryType.Income && need != null &&
                                 want != null && want > 0
                             ) {
                                 Text(

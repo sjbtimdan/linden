@@ -91,6 +91,31 @@ class CategoryTotalsListTest : StringSpec({
         }
     }
 
+    "shows the essential amount for a both-type category with expenses" {
+        onTestMain {
+            runComposeUiTest {
+                val both = CategoryWithTotal(
+                    category = Category(3, "Household", CategoryType.Both),
+                    total = -450,
+                    count = 2,
+                    needMinor = 400,
+                    wantMinor = 50,
+                )
+                setContent {
+                    CategoryTotalsList(
+                        categories = listOf(both),
+                        currency = Currency.CHF,
+                        modifier = Modifier.fillMaxWidth(),
+                        emptyMessage = "Nothing here",
+                        onCategoryClick = {},
+                    )
+                }
+
+                onNodeWithText("Essential: − 4.00 CHF").assertIsDisplayed()
+            }
+        }
+    }
+
     "shows nothing for an all-essential category" {
         onTestMain {
             runComposeUiTest {

@@ -56,7 +56,6 @@ import org.sjbtimdan.linden.ui.entry.HIDDEN_AMOUNT
 import org.sjbtimdan.linden.ui.entry.dateLanguage
 import org.sjbtimdan.linden.ui.entry.formatAmountCompact
 import org.sjbtimdan.linden.ui.entry.platformLocaleTag
-import org.sjbtimdan.linden.ui.ledger.formatSpending
 import org.sjbtimdan.linden.ui.ledger.formatTotal
 import org.sjbtimdan.linden.ui.screenContainer
 import org.sjbtimdan.linden.ui.theme.lindenColors
@@ -373,7 +372,7 @@ private fun EssentialRow(label: String, valueMinor: Long?, currency: Currency, h
             text = when {
                 hideTotal -> HIDDEN_AMOUNT
                 valueMinor == null -> "–"
-                else -> formatSpending(valueMinor, currency)
+                else -> formatAmountCompact(valueMinor, currency)
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
