@@ -23,4 +23,14 @@ class TotalFormatTest : StringSpec({
         formatted.startsWith("− ") shouldBe false
         formatted.endsWith(" CHF") shouldBe true
     }
+
+    "formatSpending shows a spending amount as a negative total" {
+        val formatted = formatSpending(1_230, Currency.CHF)
+        formatted.startsWith("− ") shouldBe true
+        formatted.endsWith(" CHF") shouldBe true
+    }
+
+    "formatSpending has no sign for zero" {
+        formatSpending(0, Currency.CHF) shouldBe "0.00 CHF"
+    }
 })

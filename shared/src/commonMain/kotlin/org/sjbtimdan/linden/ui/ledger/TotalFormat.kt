@@ -13,3 +13,6 @@ fun formatTotal(minor: Long, currency: Currency): String {
     }
     return "$sign${formatAmountCompact(abs(minor), currency.decimalDigits)} ${currency.symbol}"
 }
+
+/** Formats a spending amount as a negative signed total, e.g. "− 12.30 CHF". */
+fun formatSpending(minor: Long, currency: Currency): String = formatTotal(-abs(minor), currency)

@@ -40,7 +40,7 @@ class EssentialBreakdownDialogTest : StringSpec({
                 }
 
                 onNodeWithText("Essentials and Wants").assertIsDisplayed()
-                onNodeWithText("+ 30.00 CHF").assertIsDisplayed()
+                onNodeWithText("− 30.00 CHF").assertIsDisplayed()
                 onNodeWithText("40.00 CHF").assertIsDisplayed()
                 onNodeWithText("70.00 CHF").assertIsDisplayed()
                 onNodeWithText("110.00 CHF").assertIsDisplayed()

@@ -56,7 +56,7 @@ fun EssentialBreakdownDialog(breakdown: StateFlow<EssentialBreakdown>, currency:
                 Spacer(modifier = Modifier.height(12.dp))
                 BreakdownAmountRow(
                     label = stringResource(Res.string.classification_need),
-                    value = state.essentialMinor?.let { formatTotal(it, currency) } ?: "–",
+                    value = state.essentialMinor?.let { formatSpending(it, currency) } ?: "–",
                 )
                 BreakdownAmountRow(
                     label = stringResource(Res.string.classification_want),

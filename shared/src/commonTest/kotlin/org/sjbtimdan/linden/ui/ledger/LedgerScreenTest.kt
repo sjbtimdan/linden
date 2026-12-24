@@ -1920,7 +1920,7 @@ class LedgerScreenTest : StringSpec({
             onNodeWithTag("essentialBreakdownInfo").performClick()
 
             onNodeWithText("Essentials and Wants").assertIsDisplayed()
-            onNodeWithText("+ 7.50 CHF").assertIsDisplayed()
+            onNodeWithText("− 7.50 CHF").assertIsDisplayed()
             onNodeWithText("2.50 CHF").assertIsDisplayed()
             onNodeWithText("10.00 CHF").assertIsDisplayed()
             onNodeWithText("30.00 CHF").assertIsDisplayed()

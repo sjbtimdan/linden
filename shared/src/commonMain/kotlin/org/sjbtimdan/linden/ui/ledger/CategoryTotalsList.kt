@@ -149,7 +149,7 @@ fun CategoryTotalsList(
                                 want != null && want > 0
                             ) {
                                 Text(
-                                    text = "$essentialLabel: ${formatTotal(need, currency)}",
+                                    text = "$essentialLabel: ${formatSpending(need, currency)}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
