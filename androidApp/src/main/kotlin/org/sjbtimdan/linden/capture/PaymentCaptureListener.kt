@@ -8,7 +8,6 @@ import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
-import app.cash.sqldelight.db.SqlDriver
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,9 +17,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.sjbtimdan.linden.data.DatabaseDriverFactory
-import org.sjbtimdan.linden.data.SettingsDao
-import org.sjbtimdan.linden.data.createLindenDatabase
 import org.sjbtimdan.linden.log.AppFailure
 import org.sjbtimdan.linden.log.appLogger
 import kotlin.time.Duration.Companion.milliseconds
@@ -146,9 +142,9 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
             result.seeded?.let { diagnostics.recordEvent(applicationContext, "catch-up: seeded $it notifications") }
             if (result.imported > 0) {
                 diagnostics.recordEvent(
-                applicationContext,
-                "catch-up: recovered ${result.imported}",
-            )
+                    applicationContext,
+                    "catch-up: recovered ${result.imported}",
+                )
             }
         }
     }
@@ -183,7 +179,7 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
         for (attempt in 0 until PROCESS_ATTEMPTS) {
             if (attempt > 0) delay(RETRY_DELAY)
             try {
-                val repository = sharedRepository(applicationContext)
+                val repository = repositoryPool.get(applicationContext)
                 if (repository == null) {
                     lastError = IllegalStateException("Cannot open the database")
                 } else {
@@ -194,7 +190,7 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
                 throw e
             } catch (e: Exception) {
                 lastError = e
-                discardSharedRepository()
+                repositoryPool.discard()
             }
         }
         Log.w(TAG, "Failed to process $label", lastError)
@@ -255,18 +251,12 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
         private var appContext: Context? = null
 
         @Volatile
-        private var repository: CaptureRepository? = null
-
-        @Volatile
-        private var driver: SqlDriver? = null
-
-        @Volatile
         private var periodicRecoveryStarted = false
 
-        private val lock = Any()
         private val recoveryLock = Mutex()
         private val recoveryScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         private val diagnostics = CaptureDiagnostics()
+        private val repositoryPool = CaptureRepositoryPool()
 
         private val recovery: CaptureRecovery by lazy {
             CaptureRecovery(
@@ -391,55 +381,6 @@ class PaymentCaptureListener : NotificationListenerService(), CaptureRecoveryLis
         private fun isListenerAccessGranted(context: Context): Boolean {
             val enabled = Settings.Secure.getString(context.contentResolver, ENABLED_LISTENERS_SETTING)
             return listenerListContainsPackage(enabled, context.packageName)
-        }
-
-        /**
-         * One database connection for the process, shared by every bind of the
-         * listener and never closed while healthy — the app's own connection
-         * lives just as long. Null when the database cannot be opened; then
-         * nothing is captured rather than crashing the listener.
-         */
-        private suspend fun sharedRepository(context: Context): CaptureRepository? {
-            repository?.let { return it }
-            val created = try {
-                val newDriver = DatabaseDriverFactory(context).createDriver()
-                try {
-                    val database = createLindenDatabase(newDriver)
-                    CaptureRepository(SettingsDao(database.settingsQueries)) to newDriver
-                } catch (e: Exception) {
-                    closeQuietly(newDriver)
-                    throw e
-                }
-            } catch (e: Exception) {
-                appLogger.report(AppFailure.CaptureDbOpenFailed, e)
-                return null
-            }
-            synchronized(lock) {
-                repository?.let {
-                    created.second.close()
-                    return it
-                }
-                driver = created.second
-                repository = created.first
-            }
-            return created.first
-        }
-
-        /** Drops the cached connection so the next attempt opens a fresh one. */
-        private fun discardSharedRepository() {
-            synchronized(lock) {
-                repository = null
-                driver?.let(::closeQuietly)
-                driver = null
-            }
-        }
-
-        private fun closeQuietly(closable: SqlDriver) {
-            try {
-                closable.close()
-            } catch (_: Exception) {
-                // A connection that cannot close is already unusable.
-            }
         }
     }
 }
