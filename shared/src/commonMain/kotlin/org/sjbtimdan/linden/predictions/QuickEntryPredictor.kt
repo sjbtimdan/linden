@@ -79,41 +79,78 @@ fun predictQuickEntries(
     suppressed: Set<String> = emptySet(),
 ): List<QuickEntry> {
     val typed = entries.filter { it.type == input.type && !it.description.isNullOrBlank() }
-    val descriptionFrequency = typed
-        .groupingBy { it.description!!.lowercase() }
-        .eachCount()
-    val variantFrequency = typed
-        .groupingBy(::variantKey)
-        .eachCount()
-    val byDescription = typed.groupBy { it.description!!.lowercase() }
-    val cadenceByDescription = byDescription.mapValues { (description, group) ->
-        if (description in suppressed) null else recurringCadence(group, description)
-    }
-    val lastByDescription = byDescription.mapValues { (_, group) -> group.maxOf { it.createdAt } }
+    val support = PredictionSupport.from(typed, suppressed)
+    val scored = scoreEntries(typed, input, support, now, timeZone, target)
+    val selected = selectVariants(scored, support.variantFrequency)
+    return capVariantsPerDescription(selected, topN)
+}
 
+/** Frequency and grouping maps derived once from the typed entries. */
+private class PredictionSupport(
+    val descriptionFrequency: Map<String, Int>,
+    val variantFrequency: Map<String, Int>,
+    val byDescription: Map<String, List<Entry>>,
+    val cadenceByDescription: Map<String, RecurrenceCadence?>,
+    val lastByDescription: Map<String, Instant>,
+) {
+    companion object {
+        fun from(typed: List<Entry>, suppressed: Set<String>): PredictionSupport {
+            val descriptionFrequency = typed.groupingBy { it.description!!.lowercase() }.eachCount()
+            val variantFrequency = typed.groupingBy(::variantKey).eachCount()
+            val byDescription = typed.groupBy { it.description!!.lowercase() }
+            val cadenceByDescription = byDescription.mapValues { (description, group) ->
+                if (description in suppressed) null else recurringCadence(group, description)
+            }
+            val lastByDescription = byDescription.mapValues { (_, group) -> group.maxOf { it.createdAt } }
+            return PredictionSupport(
+                descriptionFrequency,
+                variantFrequency,
+                byDescription,
+                cadenceByDescription,
+                lastByDescription,
+            )
+        }
+    }
+}
+
+/**
+ * Scores each repeatable variant: how strongly it matches the fields already
+ * entered and how closely its timing matches [target], weighted by recency and
+ * a logarithmic frequency bonus. Entries entered today are excluded, a monthly
+ * description already covered near [target] is dropped, and a recurring variant
+ * whose next occurrence lands on [target] is flagged [ScoredEntry.due] so it
+ * floats to the very top.
+ */
+private fun scoreEntries(
+    typed: List<Entry>,
+    input: FieldPredictionInput,
+    support: PredictionSupport,
+    now: Instant,
+    timeZone: TimeZone,
+    target: Instant,
+): List<ScoredEntry> {
     val today = now.toLocalDateTime(timeZone).date
     val enteredToday = typed
         .filter { it.createdAt.toLocalDateTime(timeZone).date == today }
         .map(::variantKey)
         .toSet()
-
-    val scored = typed
+    return typed
         .filter { variantKey(it) !in enteredToday }
-        .filter { (descriptionFrequency[it.description!!.lowercase()] ?: 0) >= 2 }
+        .filter { (support.descriptionFrequency[it.description!!.lowercase()] ?: 0) >= 2 }
         .groupBy(::variantKey)
         .flatMap { (key, group) ->
             val description = group.first().description!!.lowercase()
-            val cadence = cadenceByDescription[description]
+            val cadence = support.cadenceByDescription[description]
             val loggedNearTarget = cadence == RecurrenceCadence.Monthly &&
-                byDescription[description].orEmpty().any { withinTargetWindow(it.createdAt, target) }
+                support.byDescription[description].orEmpty().any { withinTargetWindow(it.createdAt, target) }
             if (loggedNearTarget) {
                 emptyList()
             } else {
-                val last = lastByDescription[description] ?: group.maxOf { it.createdAt }
+                val last = support.lastByDescription[description] ?: group.maxOf { it.createdAt }
                 val due = cadence != null && isDue(last, cadence, target, timeZone)
                 group.map { entry ->
                     val weight = recencyWeight(entry.createdAt, now) *
-                        ln(1.0 + (variantFrequency[key] ?: 0))
+                        ln(1.0 + (support.variantFrequency[key] ?: 0))
                     ScoredEntry(
                         entry = entry,
                         timeScore = timeAffinityScore(entry.createdAt, target, timeZone) * weight,
@@ -124,9 +161,6 @@ fun predictQuickEntries(
                 }
             }
         }
-        // Recurring entries whose next occurrence lands on the target date float
-        // to the very top; then entries whose fields match what the user has
-        // already entered; within each group time affinity still rules.
         .sortedWith(
             compareByDescending<ScoredEntry> { it.due }
                 .thenByDescending { it.fieldScore > 0.0 }
@@ -134,33 +168,36 @@ fun predictQuickEntries(
                 .thenByDescending { it.fieldScore }
                 .thenBy { it.entry.id },
         )
+}
 
-    // Keep one chip for a description with only one candidate. When a
-    // description has several candidates, only variants that recur (the same
-    // amount and account seen twice) survive: a lumped "Groceries" series with
-    // a new total every time collapses back to one chip, while two recurring
-    // coffee prices stay separate. The top-ranked variant always survives, so
-    // a brand-new variant is still available. Deduplicating variants first
-    // keeps a variant's history from consuming the per-description cap twice.
+/**
+ * Keeps the variants that should fill a chip: a description with one candidate
+ * keeps it, while a description with several keeps only its recurring variants
+ * plus the top-ranked one — a lumped series collapses to one chip, but two
+ * recurring prices stay separate. Deduplicating first keeps a variant's history
+ * from consuming the per-description cap twice.
+ */
+private fun selectVariants(scored: List<ScoredEntry>, variantFrequency: Map<String, Int>): List<ScoredEntry> {
     val distinctVariants = scored.distinctBy { variantKey(it.entry) }
     val variants = groupScoredVariants(distinctVariants)
     val recurringVariants = variantFrequency.filterValues { it >= 2 }.keys
-    val kept = distinctVariants.filter { scoredEntry ->
+    return distinctVariants.filter { scoredEntry ->
         val description = scoredEntry.entry.description.orEmpty().lowercase()
         val variant = variantKey(scoredEntry.entry)
         variants.multiple[description] != true ||
             variant == variants.first[description] ||
             variant in recurringVariants
     }
-    return kept
-        .withIndex()
-        .groupBy { (_, scoredEntry) -> descriptionFamily(scoredEntry.entry.description) }
-        .values
-        .flatMap { family -> family.take(QUICK_ENTRY_MAX_VARIANTS_PER_DESCRIPTION) }
-        .sortedBy { it.index }
-        .take(topN)
-        .map { QuickEntry(it.value.entry, it.value.cadence) }
 }
+
+/** Caps each description family at [QUICK_ENTRY_MAX_VARIANTS_PER_DESCRIPTION] chips, then takes the top [topN]. */
+private fun capVariantsPerDescription(kept: List<ScoredEntry>, topN: Int): List<QuickEntry> = kept.withIndex()
+    .groupBy { (_, scoredEntry) -> descriptionFamily(scoredEntry.entry.description) }
+    .values
+    .flatMap { family -> family.take(QUICK_ENTRY_MAX_VARIANTS_PER_DESCRIPTION) }
+    .sortedBy { it.index }
+    .take(topN)
+    .map { QuickEntry(it.value.entry, it.value.cadence) }
 
 private data class ScoredVariants(
     val first: Map<String, String>,
