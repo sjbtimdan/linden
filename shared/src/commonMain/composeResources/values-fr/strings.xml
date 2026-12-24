@@ -361,6 +361,10 @@
     <string name="capture_templates_empty">Rien d'appris pour l'instant. Enregistrez un paiement capturé et Linden retiendra votre classement.</string>
     <string name="classification_need">Essentiel</string>
     <string name="classification_want">Envies</string>
+    <string name="essential_breakdown_title">Essentiels et envies</string>
+    <string name="essential_breakdown_info">À propos des essentiels et des envies</string>
+    <string name="essential_breakdown_note">Chaque dépense est répartie selon la répartition par défaut de sa catégorie et toute modification propre à cette dépense. Le total signé correspond à votre excédent ou à votre déficit si vous supprimiez toutes les envies.</string>
+    <string name="essential_breakdown_surplus">Si vous ne dépensiez que pour l'essentiel</string>
     <string name="first_run_classification_title">Essentiels et envies</string>
     <string name="first_run_classification_body">Chaque catégorie est par défaut « Envies ». Définissez la répartition par défaut d'une catégorie dans les Réglages, ou modifiez la répartition d'une dépense donnée lors de la saisie.</string>
     <string name="first_run_classification_want_note">Agréable à avoir : restaurants, loisirs, hobbies.</string>

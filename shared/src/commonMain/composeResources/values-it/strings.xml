@@ -355,6 +355,10 @@
     <string name="capture_templates_empty">Ancora nulla appreso. Registra un pagamento acquisito e Linden ricorderà come l'hai classificato.</string>
     <string name="classification_need">Essenziale</string>
     <string name="classification_want">Desideri</string>
+    <string name="essential_breakdown_title">Essenziali e desideri</string>
+    <string name="essential_breakdown_info">Informazioni su essenziali e desideri</string>
+    <string name="essential_breakdown_note">Ogni spesa è ripartita secondo la ripartizione predefinita della sua categoria ed eventuali modifiche per la singola spesa. Il totale con segno è il tuo avanzo o disavanzo se elimini tutti i desideri.</string>
+    <string name="essential_breakdown_surplus">Se spendessi solo per gli essenziali</string>
     <string name="first_run_classification_title">Essenziali e desideri</string>
     <string name="first_run_classification_body">Ogni categoria è per impostazione predefinita «Desideri». Imposta la ripartizione predefinita di una categoria nelle Impostazioni, oppure cambia la ripartizione di una singola spesa nella schermata di inserimento.</string>
     <string name="first_run_classification_want_note">Bello da avere – ristoranti, divertimento, hobby.</string>

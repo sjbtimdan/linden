@@ -145,4 +145,40 @@ class ClassificationRollupTest : StringSpec({
     "categories without expenses never appear" {
         categoryClassificationRows(listOf(income(salary, 5_000)), Currency.CHF, emptyList()).shouldBeEmpty()
     }
+
+    "the breakdown reconciles essentials, wants, income and the essentials-only surplus" {
+        val breakdown = essentialBreakdown(
+            listOf(
+                expense(groceries, 400), // MostlyNeed: 300 need, 100 want
+                expense(funCategory, 300), // AlwaysWant: 0 need, 300 want
+                income(salary, 5_000),
+                TransferEntry(0, null, null, main, 1_000, toAccount = savings, toAmount = null),
+            ),
+            Currency.CHF,
+            emptyList(),
+        )
+
+        breakdown.essentialMinor shouldBe 300L
+        breakdown.wantMinor shouldBe 400L
+        breakdown.expenseMinor shouldBe 700L
+        breakdown.incomeMinor shouldBe 5_000L
+        breakdown.netMinor shouldBe 4_300L
+        breakdown.essentialsOnlySurplusMinor shouldBe 4_700L
+    }
+
+    "a missing rate leaves the affected breakdown totals null" {
+        val eur = Account(3, "EUR account", Currency.EUR)
+        val breakdown = essentialBreakdown(
+            listOf(ExpenseEntry(0, funCategory, null, eur, 100)),
+            Currency.CHF,
+            emptyList(),
+        )
+
+        breakdown.essentialMinor shouldBe 0L
+        breakdown.wantMinor shouldBe null
+        breakdown.expenseMinor shouldBe null
+        breakdown.incomeMinor shouldBe 0L
+        breakdown.netMinor shouldBe null
+        breakdown.essentialsOnlySurplusMinor shouldBe 0L
+    }
 })

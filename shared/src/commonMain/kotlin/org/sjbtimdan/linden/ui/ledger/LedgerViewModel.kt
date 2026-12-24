@@ -20,6 +20,7 @@ import org.sjbtimdan.linden.data.SettingsDao
 import org.sjbtimdan.linden.domain.accounts.AccountWithBalance
 import org.sjbtimdan.linden.domain.accounts.adjustmentEntry
 import org.sjbtimdan.linden.domain.accounts.balanceAdjustment
+import org.sjbtimdan.linden.domain.ledger.EssentialBreakdown
 import org.sjbtimdan.linden.log.AppLogger
 import org.sjbtimdan.linden.log.NoOpAppLogger
 import org.sjbtimdan.linden.model.Account
@@ -141,6 +142,16 @@ class LedgerViewModel(
 
     /** Net total of all categories with wants excluded; null when the period has no wants. */
     val categoryTotalWithoutWants: StateFlow<Long?> get() = aggregates.categoryTotalWithoutWants
+
+    /** Essential/wants breakdown for the categories header's info dialog. */
+    val essentialBreakdown: StateFlow<EssentialBreakdown> get() = aggregates.essentialBreakdown
+
+    private val _showEssentialBreakdown = MutableStateFlow(false)
+    val showEssentialBreakdown: StateFlow<Boolean> get() = _showEssentialBreakdown.asStateFlow()
+
+    fun setEssentialBreakdownShown(shown: Boolean) {
+        _showEssentialBreakdown.value = shown
+    }
 
     /**
      * The period bar total for the active view. Switching views switches the

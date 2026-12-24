@@ -148,7 +148,12 @@ fun App(
     // LedgerScreen: a rotation recomposes the tree with the same screen and
     // must keep an in-progress draft.
     LaunchedEffect(currentScreen) {
-        if (currentScreen != Screen.Ledger) dependencies.ledgerViewModelIfCreated()?.dismissDialog()
+        dependencies.ledgerViewModelIfCreated()?.let { ledger ->
+            if (currentScreen != Screen.Ledger) {
+                ledger.dismissDialog()
+                ledger.setEssentialBreakdownShown(false)
+            }
+        }
     }
 
     // Capture recovery runs whatever screen is showing: a listener the system

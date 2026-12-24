@@ -39,7 +39,6 @@ import org.sjbtimdan.linden.resources.ledger_uncategorized
 import org.sjbtimdan.linden.ui.LocalBottomBarContentPadding
 import org.sjbtimdan.linden.ui.entry.HIDDEN_AMOUNT
 import org.sjbtimdan.linden.ui.entry.formatAmount
-import org.sjbtimdan.linden.ui.entry.formatAmountCompact
 import org.sjbtimdan.linden.ui.rememberEntranceComplete
 import org.sjbtimdan.linden.ui.staggeredEntrance
 import org.sjbtimdan.linden.ui.theme.accentColor
@@ -150,7 +149,7 @@ fun CategoryTotalsList(
                                 want != null && want > 0
                             ) {
                                 Text(
-                                    text = "$essentialLabel: ${formatAmountCompact(need, currency)}",
+                                    text = "$essentialLabel: ${formatTotal(need, currency)}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

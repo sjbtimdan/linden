@@ -20,6 +20,17 @@ data class ClassificationSplit(
     val totalMinor: Long? get() = needMinor?.let { need -> wantMinor?.let { want -> need + want } }
 }
 
+/** Essential/wants spending and the net if no wants were bought, in default-currency minor units. */
+@Immutable
+data class EssentialBreakdown(
+    val essentialMinor: Long?,
+    val wantMinor: Long?,
+    val expenseMinor: Long?,
+    val incomeMinor: Long?,
+    val netMinor: Long?,
+    val essentialsOnlySurplusMinor: Long?,
+)
+
 /** One expense category's NEED and WANT spending in the period. */
 @Immutable
 data class CategoryClassificationRow(
@@ -58,6 +69,26 @@ fun classificationSplit(entries: List<Entry>, defaultCurrency: Currency, rates: 
     return ClassificationSplit(
         needMinor = sumInDefaultMinor(need, defaultCurrency, rates),
         wantMinor = sumInDefaultMinor(want, defaultCurrency, rates),
+    )
+}
+
+/**
+ * Full essential/wants picture for [entries] in [defaultCurrency] minor units:
+ * the two spending parts, their sum, income, the actual net, and the surplus
+ * (or deficit) that would remain if every want were cut. Any field is null
+ * while a currency lacks a stored rate.
+ */
+fun essentialBreakdown(entries: List<Entry>, defaultCurrency: Currency, rates: List<FxRate>): EssentialBreakdown {
+    val split = classificationSplit(entries, defaultCurrency, rates)
+    val income = periodTotalMinor(entries.filter { it.type == EntryType.Income }, defaultCurrency, rates)
+    val expense = split.needMinor?.let { need -> split.wantMinor?.let { want -> need + want } }
+    return EssentialBreakdown(
+        essentialMinor = split.needMinor,
+        wantMinor = split.wantMinor,
+        expenseMinor = expense,
+        incomeMinor = income,
+        netMinor = income?.let { i -> expense?.let { e -> i - e } },
+        essentialsOnlySurplusMinor = income?.let { i -> split.needMinor?.let { need -> i - need } },
     )
 }
 

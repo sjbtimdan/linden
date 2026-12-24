@@ -30,6 +30,7 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import org.sjbtimdan.linden.data.seed
+import org.sjbtimdan.linden.model.CategorySplit
 import org.sjbtimdan.linden.model.CategoryType
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.ExpenseEntry
@@ -1896,6 +1897,40 @@ class LedgerScreenTest : StringSpec({
 
             onNodeWithText("No entries match this filter.").assertIsDisplayed()
             onNodeWithText("No entries yet.").assertDoesNotExist()
+        }
+    }
+
+    "the signed header figure opens the essential/wants breakdown" {
+        withLedgerViewModel(clock = FakeClock()) { entryDao, accountDao, categoryDao, viewModel ->
+            val (main, groceries) = seed(accountDao, categoryDao)
+            categoryDao.update(groceries.copy(split = CategorySplit.MostlyNeed))
+            val salaryId = categoryDao.create("Salary", CategoryType.Income)
+            val salary = categoryDao.getAll().first().first { it.id == salaryId }
+            entryDao.create(ExpenseEntry(0, groceries, "Food", main, 1_000)) // 7.50 need, 2.50 want
+            entryDao.create(IncomeEntry(0, salary, "Pay", main, 3_000))
+
+            setContent {
+                LedgerScreen(viewModel = viewModel)
+            }
+
+            onNodeWithTag("viewModeTab-Categories").performClick()
+
+            // Net + 20.00, essentials 7.50, wants 2.50 → essentials-only surplus + 22.50.
+            onNodeWithText("+ 22.50 CHF").assertIsDisplayed()
+            onNodeWithTag("essentialBreakdownInfo").performClick()
+
+            onNodeWithText("Essentials and Wants").assertIsDisplayed()
+            onNodeWithText("+ 7.50 CHF").assertIsDisplayed()
+            onNodeWithText("2.50 CHF").assertIsDisplayed()
+            onNodeWithText("10.00 CHF").assertIsDisplayed()
+            onNodeWithText("30.00 CHF").assertIsDisplayed()
+            // The header net total and the dialog's Net row both show + 20.00.
+            onAllNodesWithText("+ 20.00 CHF").assertCountEquals(2)
+            onNodeWithText("If you only spent on essentials").assertIsDisplayed()
+
+            onNodeWithText("OK").performClick()
+
+            onNodeWithText("Essentials and Wants").assertDoesNotExist()
         }
     }
 })

@@ -364,6 +364,10 @@
     <!-- Needs / wants classification -->
     <string name="classification_need">Essential</string>
     <string name="classification_want">Wants</string>
+    <string name="essential_breakdown_title">Essentials and Wants</string>
+    <string name="essential_breakdown_info">About essentials and wants</string>
+    <string name="essential_breakdown_note">Each expense is split using its category's default and any per-entry override. The signed total is your surplus or deficit if you cut all wants.</string>
+    <string name="essential_breakdown_surplus">If you only spent on essentials</string>
     <string name="first_run_classification_title">Essentials and Wants</string>
     <string name="first_run_classification_body">Every category defaults to Wants. Set a category's default split in Settings, or change an individual expense's split on the entry screen.</string>
     <string name="first_run_classification_want_note">Nice to have — eating out, entertainment, hobbies.</string>

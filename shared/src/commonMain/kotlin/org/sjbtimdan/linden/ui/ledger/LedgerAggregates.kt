@@ -15,10 +15,12 @@ import org.sjbtimdan.linden.domain.accounts.AccountWithBalance
 import org.sjbtimdan.linden.domain.accounts.accountBalancesAtEnd
 import org.sjbtimdan.linden.domain.accounts.accountConversionsMinor
 import org.sjbtimdan.linden.domain.accounts.accountTotalMinor
+import org.sjbtimdan.linden.domain.ledger.EssentialBreakdown
 import org.sjbtimdan.linden.domain.ledger.accountNetInDefaultMinor
 import org.sjbtimdan.linden.domain.ledger.categoryClassificationRows
 import org.sjbtimdan.linden.domain.ledger.classificationSplit
 import org.sjbtimdan.linden.domain.ledger.entriesNetInDefaultMinor
+import org.sjbtimdan.linden.domain.ledger.essentialBreakdown
 import org.sjbtimdan.linden.domain.ledger.periodTotalMinor
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Currency
@@ -313,4 +315,18 @@ internal class LedgerAggregates(
         if (want == 0L) null else net + want
     }.flowOn(policy.computationDispatcher)
         .stateFlow(scope, null, policy.started)
+
+    /** Essential/wants breakdown for the info dialog on the categories view. */
+    val essentialBreakdown: StateFlow<EssentialBreakdown> = combine(
+        categoryEntries,
+        defaultCurrency,
+        rates,
+    ) { entries, currency, rates ->
+        essentialBreakdown(entries, currency, rates)
+    }.flowOn(policy.computationDispatcher)
+        .stateFlow(
+            scope,
+            EssentialBreakdown(null, null, null, null, null, null),
+            policy.started,
+        )
 }

@@ -372,7 +372,7 @@ private fun EssentialRow(label: String, valueMinor: Long?, currency: Currency, h
             text = when {
                 hideTotal -> HIDDEN_AMOUNT
                 valueMinor == null -> "–"
-                else -> formatAmountCompact(valueMinor, currency)
+                else -> formatTotal(valueMinor, currency)
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

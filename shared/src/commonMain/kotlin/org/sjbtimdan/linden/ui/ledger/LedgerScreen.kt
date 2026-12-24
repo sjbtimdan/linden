@@ -15,7 +15,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -32,20 +37,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import org.jetbrains.compose.resources.stringResource
 import org.sjbtimdan.linden.model.Account
 import org.sjbtimdan.linden.model.Category
 import org.sjbtimdan.linden.model.Currency
 import org.sjbtimdan.linden.model.EntryType
+import org.sjbtimdan.linden.resources.Res
+import org.sjbtimdan.linden.resources.essential_breakdown_info
 import org.sjbtimdan.linden.ui.BackHandler
 import org.sjbtimdan.linden.ui.ErrorSnackbar
 import org.sjbtimdan.linden.ui.LocalBottomBarContentPadding
-import org.sjbtimdan.linden.ui.entry.formatAmountCompact
 import org.sjbtimdan.linden.ui.insights.PaceConfidence
 import org.sjbtimdan.linden.ui.screenContainerWithIme
-import kotlin.math.abs
 
 @Composable
 fun LedgerScreen(
@@ -76,6 +83,7 @@ fun LedgerScreen(
     // The surplus/deficit with wants excluded, shown in the header only on the
     // categories view while the period has any wants.
     val totalWithoutWants by viewModel.categoryTotalWithoutWants.collectAsState()
+    val showBreakdownDialog by viewModel.showEssentialBreakdown.collectAsState()
     // The root only needs to know whether the dialog is open, for back handling;
     // its host collects the draft so typing does not recompose the whole ledger.
     val hasDialogFlow = remember(viewModel) {
@@ -151,6 +159,18 @@ fun LedgerScreen(
 
     BackHandler(enabled = hasDialog) {
         viewModel.dismissDialog()
+    }
+
+    BackHandler(enabled = showBreakdownDialog) {
+        viewModel.setEssentialBreakdownShown(false)
+    }
+
+    if (showBreakdownDialog) {
+        EssentialBreakdownDialog(
+            breakdown = viewModel.essentialBreakdown,
+            currency = defaultCurrency,
+            onDismiss = { viewModel.setEssentialBreakdownShown(false) },
+        )
     }
 
     viewModel.ErrorSnackbar(snackbarHostState)
@@ -238,12 +258,26 @@ fun LedgerScreen(
                 )
                 val essentials = totalWithoutWants
                 if (viewMode == LedgerViewMode.Categories && !hideTotal && essentialRelevant && essentials != null) {
-                    val sign = if (essentials < 0) "− " else ""
-                    Text(
-                        text = "$sign${formatAmountCompact(abs(essentials), defaultCurrency)}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = formatTotal(essentials, defaultCurrency),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        IconButton(
+                            onClick = { viewModel.setEssentialBreakdownShown(true) },
+                            modifier = Modifier
+                                .size(32.dp)
+                                .testTag("essentialBreakdownInfo"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Info,
+                                contentDescription = stringResource(Res.string.essential_breakdown_info),
+                                modifier = Modifier.size(16.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
             }
         }
