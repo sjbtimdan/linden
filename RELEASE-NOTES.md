@@ -1,3 +1,13 @@
+## Version 1.7.0
+
+<en-US>
+- Essentials and Wants: every expense now splits into essential spending and wants. Each category has a default split from all Wants to all Essential, and any individual expense can override it with a compact chip on the Entry screen.
+- First-run setup now includes a step introducing Essentials and Wants.
+- The Ledger's Categories view shows essential spending per category and your surplus or deficit if you only spent on essentials, with a breakdown dialog explaining the figures.
+- Insights shows essential spending under monthly expenses and splits the expense bars into essentials and wants.
+- Existing ledgers and older backups keep their classifications automatically; technical upgrades and bug fixes.
+</en-US>
+
 ## Version 1.6.0
 
 <en-US>
